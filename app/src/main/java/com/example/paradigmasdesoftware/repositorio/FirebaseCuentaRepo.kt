@@ -10,4 +10,9 @@ class FirebaseCuentaRepo : CuentaRepo {
         // TODO ATDD: implementar con Firebase
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun hayConexion(): Boolean {
+        // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }

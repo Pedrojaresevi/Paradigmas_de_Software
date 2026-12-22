@@ -1,16 +1,22 @@
 package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.VehiculoRepo
 
 /**
  * SUT (System Under Test) de las HU13–HU16: gestión de vehículos.
  * Contiene la lógica de negocio (validaciones); el repositorio solo persiste.
  *
+ * Recibe los repositorios de los que depende (patrón Repository): comprueba el
+ * estado REAL de la sesión a través de [AutenticacionRepo] y la conexión a la
+ * BBDD a través de [VehiculoRepo] — nunca a través de booleanos del cliente.
+ *
  * ATDD: implementación mínima SIN lógica para que las pruebas de aceptación fallen.
  */
 class VehiculoServicio(
-    private val vehiculoRepo: VehiculoRepo
+    private val vehiculoRepo: VehiculoRepo,
+    private val autenticacionRepo: AutenticacionRepo
 ) {
     suspend fun darAltaVehiculo(vehiculo: Vehiculo): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
