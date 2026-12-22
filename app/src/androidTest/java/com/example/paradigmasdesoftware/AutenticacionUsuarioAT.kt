@@ -5,31 +5,36 @@ import com.example.paradigmasdesoftware.excepciones.InvalidEmailException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.UserAlreadyExistsException
 import com.example.paradigmasdesoftware.excepciones.WeakPasswordException
-import com.example.paradigmasdesoftware.repositorio.FirebaseAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.servicio.AutenticacionServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
  * Pruebas de aceptación de la HU01 (registro de usuarios).
- * Usan la dependencia REAL (Firebase) → extremo a extremo.
+ * Usan un doble en memoria (InMemoryAutRepo): se ejecutan de forma aislada
+ * de Firebase (patrón Repository). El GIVEN prepara el estado real del
+ * repositorio y el THEN verifica que un error no lo altera.
  *
  * ATDD: estos tests deben FALLAR mientras el SUT no esté implementado.
  */
 @RunWith(AndroidJUnit4::class)
 class AutenticacionUsuarioAT {
 
+    private lateinit var repo: InMemoryAutRepo
     private lateinit var servicioAutenticacion: AutenticacionServicio
 
     @Before
     fun setUp() {
-        // Dependencia REAL (Firebase) → prueba de aceptación extremo a extremo
-        servicioAutenticacion = AutenticacionServicio(FirebaseAutRepo())
+        // Doble en memoria (patrón Repository): aislado de Firebase
+        repo = InMemoryAutRepo()
+        servicioAutenticacion = AutenticacionServicio(repo)
     }
 
     // ---------- HU01-E01 (Válido) ----------
@@ -43,21 +48,27 @@ class AutenticacionUsuarioAT {
             // WHEN: se intenta registrarse
             val usuario = servicioAutenticacion.registrar(email, contraseña)
 
-            // THEN: el registro es válido y se devuelve el usuario
+            // THEN: el registro es válido, se devuelve el usuario y queda
+            // registrado en el repositorio
             assertNotNull(usuario)
             assertEquals(email, usuario.email)
+            assertTrue(repo.usuarios.containsKey(email))
         }
     }
 
     // ---------- HU01-E02 (Inválido: contraseña no válida) ----------
-    @Test(expected = WeakPasswordException::class)
+    @Test
     fun HU01_E02() {
-        runBlocking {
-            // GIVEN: hay conexión, usuario válido pero contraseña de 3 caracteres
-            // WHEN: se intenta registrarse
-            // THEN: el registro NO es válido → WeakPasswordException
-            servicioAutenticacion.registrar("pedro@example.com", "abc")
+        // GIVEN: hay conexión, usuario válido pero contraseña de 3 caracteres
+        // WHEN: se intenta registrarse
+        // THEN: el registro NO es válido → WeakPasswordException
+        assertThrows(WeakPasswordException::class.java) {
+            runBlocking {
+                servicioAutenticacion.registrar("pedro@example.com", "abc")
+            }
         }
+        // THEN: no se registró ningún usuario (el estado no se altera)
+        assertTrue(repo.usuarios.isEmpty())
     }
 
     // ---------- HU01-E03 (Inválido: usuario no válido) ----------
@@ -72,11 +83,13 @@ class AutenticacionUsuarioAT {
                 servicioAutenticacion.registrar("esto-no-es-un-email", "12345678")
             }
         }
+        // THEN: no se registró ningún usuario (el estado no se altera)
+        assertTrue(repo.usuarios.isEmpty())
 
         // Caso b: usuario ya registrado
-        // GIVEN: hay conexión y el usuario ya está registrado
+        // GIVEN: hay conexión y el usuario ya está registrado en el repositorio
         runBlocking {
-            servicioAutenticacion.registrar("pedro@example.com", "12345678")
+            repo.registrar("pedro@example.com", "12345678")
         }
         // WHEN: se intenta registrarse otra vez con el mismo email
         // THEN: el registro NO es válido → UserAlreadyExistsException
@@ -85,18 +98,24 @@ class AutenticacionUsuarioAT {
                 servicioAutenticacion.registrar("pedro@example.com", "12345678")
             }
         }
+        // THEN: sigue habiendo un solo usuario (el estado no se altera)
+        assertEquals(1, repo.usuarios.size)
     }
 
     // ---------- HU01-E04 (Inválido: sin conexión) ----------
-    @Test(expected = NoConnectionException::class)
+    @Test
     fun HU01_E04() {
-        runBlocking {
-            // GIVEN: NO hay conexión a la BBDD
-            //   (en la fase de implementación se apuntará a un host muerto,
-            //    p.ej. firebaseAuth.useAuthEmulator("10.0.2.1", 9999))
-            // WHEN: se intenta registrarse
-            // THEN: el registro NO es válido → NoConnectionException
-            servicioAutenticacion.registrar("pedro@example.com", "12345678")
+        // GIVEN: NO hay conexión a la BBDD (estado real del repositorio)
+        repo.conexionDisponible = false
+
+        // WHEN: se intenta registrarse
+        // THEN: el registro NO es válido → NoConnectionException
+        assertThrows(NoConnectionException::class.java) {
+            runBlocking {
+                servicioAutenticacion.registrar("pedro@example.com", "12345678")
+            }
         }
+        // THEN: no se registró ningún usuario (el estado no se altera)
+        assertTrue(repo.usuarios.isEmpty())
     }
 }

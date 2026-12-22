@@ -4,9 +4,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidVehicleDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.Vehiculo
-import com.example.paradigmasdesoftware.repositorio.FirebaseVehiculoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.VehiculoServicio
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -14,20 +18,33 @@ import org.junit.runner.RunWith
 
 /**
  * Pruebas de aceptación de la HU16 (modificación de los datos de un vehículo).
- * Usan la dependencia REAL (Firebase) → extremo a extremo.
+ * Usan dobles en memoria (InMemoryVehiculoRepo e InMemoryAutRepo): se ejecutan
+ * de forma aislada de Firebase (patrón Repository). El GIVEN prepara el estado
+ * real (sesión, conexión, vehículo almacenado) y el THEN verifica que un error
+ * no altera el estado del repositorio.
  *
  * ATDD: estos tests deben FALLAR mientras el SUT no esté implementado.
  */
 @RunWith(AndroidJUnit4::class)
 class ModificarVehiculoAT {
 
+    private lateinit var repoVehiculo: InMemoryVehiculoRepo
+    private lateinit var repoAuth: InMemoryAutRepo
     private lateinit var servicioVehiculo: VehiculoServicio
 
     @Before
     fun setUp() {
-        // Dependencia REAL (Firebase) → prueba de aceptación extremo a extremo
-        servicioVehiculo = VehiculoServicio(FirebaseVehiculoRepo())
+        // Dobles en memoria (patrón Repository): aislados de Firebase
+        repoVehiculo = InMemoryVehiculoRepo()
+        repoAuth = InMemoryAutRepo()
+        servicioVehiculo = VehiculoServicio(repoVehiculo, repoAuth)
     }
+
+    private fun vehiculoOriginal() = Vehiculo(
+        matricula = "1234ABC",
+        marca = "Renault",
+        modelo = "Clio"
+    )
 
     private fun vehiculoDePrueba() = Vehiculo(
         matricula = "1234ABC",
@@ -45,36 +62,54 @@ class ModificarVehiculoAT {
     @Test
     fun HU16_E01() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD, el vehículo está dado de alta
-            // y los nuevos datos del vehículo son válidos
+            // GIVEN: hay sesión activa, el vehículo está dado de alta, hay
+            // conexión y los nuevos datos del vehículo son válidos
+            repoAuth.sesionActiva = true
+            repoVehiculo.vehiculos["1234ABC"] = vehiculoOriginal()
+
             // WHEN: se solicita modificar el vehículo
             val resultado = servicioVehiculo.modificarVehiculo(vehiculoDePrueba())
 
-            // THEN: el vehículo se actualiza correctamente
+            // THEN: el vehículo se actualiza correctamente con los nuevos datos
             assertTrue(resultado)
+            assertEquals("Seat", repoVehiculo.vehiculos["1234ABC"]?.marca)
+            assertEquals("León", repoVehiculo.vehiculos["1234ABC"]?.modelo)
         }
     }
 
     // ---------- HU16-E02 (Inválido: nuevos datos no válidos) ----------
-    @Test(expected = InvalidVehicleDataException::class)
+    @Test
     fun HU16_E02() {
-        runBlocking {
-            // GIVEN: hay conexión a la BBDD pero los NUEVOS datos del
-            // vehículo NO son válidos (matrícula, marca y modelo vacíos)
-            // WHEN: se solicita modificar el vehículo
-            // THEN: el vehículo NO se actualiza → InvalidVehicleDataException
-            servicioVehiculo.modificarVehiculo(vehiculoInvalido())
+        // GIVEN: hay sesión activa, conexión y el vehículo dado de alta, pero
+        // los NUEVOS datos NO son válidos (matrícula, marca y modelo vacíos)
+        repoAuth.sesionActiva = true
+        repoVehiculo.vehiculos["1234ABC"] = vehiculoOriginal()
+
+        // WHEN: se solicita modificar el vehículo
+        // THEN: el vehículo NO se actualiza → InvalidVehicleDataException
+        assertThrows(InvalidVehicleDataException::class.java) {
+            runBlocking { servicioVehiculo.modificarVehiculo(vehiculoInvalido()) }
         }
+        // THEN: el vehículo conserva sus datos originales (el estado no se
+        // altera y no se creó ninguna entrada inválida)
+        assertEquals("Renault", repoVehiculo.vehiculos["1234ABC"]?.marca)
+        assertFalse(repoVehiculo.vehiculos.containsKey(""))
     }
 
     // ---------- HU16-E03 (Inválido: sin conexión a la BBDD) ----------
-    @Test(expected = NoConnectionException::class)
+    @Test
     fun HU16_E03() {
-        runBlocking {
-            // GIVEN: el repositorio NO tiene conexión a la BBDD
-            // WHEN: se solicita modificar el vehículo
-            // THEN: el vehículo NO se actualiza → NoConnectionException
-            servicioVehiculo.modificarVehiculo(vehiculoDePrueba())
+        // GIVEN: hay sesión activa y el vehículo dado de alta, pero NO hay conexión
+        repoAuth.sesionActiva = true
+        repoVehiculo.vehiculos["1234ABC"] = vehiculoOriginal()
+        repoVehiculo.conexionDisponible = false
+
+        // WHEN: se solicita modificar el vehículo
+        // THEN: el vehículo NO se actualiza → NoConnectionException
+        assertThrows(NoConnectionException::class.java) {
+            runBlocking { servicioVehiculo.modificarVehiculo(vehiculoDePrueba()) }
         }
+        // THEN: el vehículo conserva sus datos originales (el estado no se altera)
+        assertEquals("Renault", repoVehiculo.vehiculos["1234ABC"]?.marca)
     }
 }
