@@ -39,14 +39,10 @@ class EliminarVehiculoAT {
     @Test
     fun HU15_E01() {
         runBlocking {
-            // GIVEN: hay sesión activa y conexión a la BBDD
-            val sesionActiva = true
-            val conexionBBDD = true
-
+            // GIVEN: hay sesión activa, el vehículo está dado de alta
+            // y el repositorio tiene conexión a la BBDD
             // WHEN: se solicita eliminar el vehículo
-            val resultado = servicioVehiculo.eliminarVehiculo(
-                vehiculoDePrueba(), sesionActiva, conexionBBDD
-            )
+            val resultado = servicioVehiculo.eliminarVehiculo(vehiculoDePrueba())
 
             // THEN: el vehículo se elimina correctamente
             assertTrue(resultado)
@@ -57,13 +53,11 @@ class EliminarVehiculoAT {
     @Test(expected = NoConnectionException::class)
     fun HU15_E02() {
         runBlocking {
-            // GIVEN: hay sesión activa pero NO hay conexión a la BBDD
-            val sesionActiva = true
-            val conexionBBDD = false
-
+            // GIVEN: hay sesión activa pero el repositorio NO tiene
+            // conexión a la BBDD
             // WHEN: se solicita eliminar el vehículo
             // THEN: el vehículo NO se elimina → NoConnectionException
-            servicioVehiculo.eliminarVehiculo(vehiculoDePrueba(), sesionActiva, conexionBBDD)
+            servicioVehiculo.eliminarVehiculo(vehiculoDePrueba())
         }
     }
 
@@ -71,13 +65,10 @@ class EliminarVehiculoAT {
     @Test(expected = SessionNotActiveException::class)
     fun HU15_E03() {
         runBlocking {
-            // GIVEN: NO hay sesión activa
-            val sesionActiva = false
-            val conexionBBDD = true
-
+            // GIVEN: NO hay sesión activa en el repositorio
             // WHEN: se solicita eliminar el vehículo
             // THEN: el vehículo NO se elimina → SessionNotActiveException
-            servicioVehiculo.eliminarVehiculo(vehiculoDePrueba(), sesionActiva, conexionBBDD)
+            servicioVehiculo.eliminarVehiculo(vehiculoDePrueba())
         }
     }
 }

@@ -16,7 +16,6 @@ import org.junit.runner.RunWith
  * Usan la dependencia REAL (Firebase) → extremo a extremo.
  *
  * ATDD: estos tests deben FALLAR mientras el SUT no esté implementado.
- *
  */
 @RunWith(AndroidJUnit4::class)
 class EliminarCuentaAT {
@@ -33,14 +32,13 @@ class EliminarCuentaAT {
     @Test
     fun HU04_E01() {
         runBlocking {
-            // GIVEN: El usuario está registrado en la BBDD, tiene la sesión activa
-            // y acepta la confirmación del aviso de eliminación.
+            // GIVEN: el usuario está registrado, hay sesión activa y
+            // acepta la confirmación del aviso de eliminación.
             val email = "rayanD@gmail.com"
-            val sesionActiva = true
             val confirmacion = true
 
             // WHEN: se trata de borrar la cuenta
-            val resultado = servicioCuenta.eliminarCuenta(email, confirmacion, sesionActiva)
+            val resultado = servicioCuenta.eliminarCuenta(email, confirmacion)
 
             // THEN: el sistema elimina la cuenta y devuelve verdadero (éxito)
             assertTrue(resultado)
@@ -51,15 +49,14 @@ class EliminarCuentaAT {
     @Test(expected = OperationCancelledException::class)
     fun HU04_E02() {
         runBlocking {
-            // GIVEN: El usuario está registrado y con sesión activa, pero
+            // GIVEN: el usuario está registrado y con sesión activa, pero
             // rechaza o no acepta la confirmación de borrado.
             val email = "rayanD@gmail.com"
-            val sesionActiva = true
             val confirmacion = false
 
             // WHEN: se intenta eliminar la cuenta
             // THEN: Lanza OperationCancelledException
-            servicioCuenta.eliminarCuenta(email, confirmacion, sesionActiva)
+            servicioCuenta.eliminarCuenta(email, confirmacion)
         }
     }
 
@@ -67,15 +64,13 @@ class EliminarCuentaAT {
     @Test(expected = SessionNotActiveException::class)
     fun HU04_E03() {
         runBlocking {
-            // GIVEN: El usuario consta en la BBDD pero intenta realizar la
-            // eliminación sin disponer de una sesión activa.
+            // GIVEN: el usuario consta en la BBDD pero NO dispone de sesión activa
             val email = "rayanD@gmail.com"
-            val sesionActiva = false
             val confirmacion = true
 
             // WHEN: se intenta eliminar la cuenta
-            // THEN: Lanza SessionNotActiveException (o similar para proteger los datos)
-            servicioCuenta.eliminarCuenta(email, confirmacion, sesionActiva)
+            // THEN: Lanza SessionNotActiveException (protege los datos)
+            servicioCuenta.eliminarCuenta(email, confirmacion)
         }
     }
 }
