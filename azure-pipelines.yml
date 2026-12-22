@@ -34,7 +34,7 @@ jobs:
 
   steps:
   # Checkout del repositorio
-  - task: Checkout@self
+  - task: Checkout@v2
     displayName: 'Checkout del repositorio'
 
   # Instalar JDK 17
