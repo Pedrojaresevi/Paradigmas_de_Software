@@ -5,9 +5,14 @@ import com.example.paradigmasdesoftware.excepciones.DatabaseConnectionException
 import com.example.paradigmasdesoftware.excepciones.DuplicateEntityException
 import com.example.paradigmasdesoftware.excepciones.InvalidFormatException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
-import com.example.paradigmasdesoftware.repositorio.FirebaseCuentaRepo
+import com.example.paradigmasdesoftware.modelo.Usuario
+import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryCuentaRepo
 import com.example.paradigmasdesoftware.servicio.CuentaServicio
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -15,88 +20,133 @@ import org.junit.runner.RunWith
 
 /**
  * Pruebas de aceptación de la HU05 (modificar los datos de la cuenta).
- * Usan la dependencia REAL (Firebase) → extremo a extremo.
+ * Usan dobles en memoria (InMemoryCuentaRepo e InMemoryAutRepo): se ejecutan
+ * de forma aislada de Firebase (patrón Repository). El GIVEN prepara el estado
+ * real (cuentas registradas, sesión, conexión) y el THEN verifica que un error
+ * no altera el estado del repositorio.
  *
  * ATDD: estos tests deben FALLAR mientras el SUT no esté implementado.
  */
 @RunWith(AndroidJUnit4::class)
 class ModificarCuentaAT {
 
+    private lateinit var repoCuenta: InMemoryCuentaRepo
+    private lateinit var repoAuth: InMemoryAutRepo
     private lateinit var servicioCuenta: CuentaServicio
 
     @Before
     fun setUp() {
-        // Dependencia REAL (Firebase) → prueba de aceptación extremo a extremo
-        servicioCuenta = CuentaServicio(FirebaseCuentaRepo())
+        // Dobles en memoria (patrón Repository): aislados de Firebase
+        repoCuenta = InMemoryCuentaRepo()
+        repoAuth = InMemoryAutRepo()
+        servicioCuenta = CuentaServicio(repoCuenta, repoAuth)
     }
 
     // ---------- HU05-E01 (Válido: Modificación exitosa) ----------
     @Test
     fun HU05_E01() {
         runBlocking {
-            // GIVEN: hay sesión activa, el formato es válido, no hay duplicados
-            // y el repositorio tiene conexión a la BBDD.
+            // GIVEN: hay sesión activa, el usuario está registrado, el formato
+            // es válido, no hay duplicados y hay conexión a la BBDD
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "rayan_nuevo@gmail.com"
+            repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
+            repoAuth.sesionActiva = true
 
-            // WHEN: Se confirman los cambios.
+            // WHEN: Se confirman los cambios
             val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail)
 
-            // THEN: El sistema actualiza la información y guarda los cambios.
+            // THEN: El sistema actualiza la información con el nuevo correo
             assertTrue(resultado)
+            assertTrue(repoCuenta.usuarios.containsKey(nuevoEmail))
+            assertFalse(repoCuenta.usuarios.containsKey(emailActual))
         }
     }
 
     // ---------- HU05-E02 (Inválido: Correo ya existe / Duplicado) ----------
-    @Test(expected = DuplicateEntityException::class)
+    @Test
     fun HU05_E02() {
+        // GIVEN: hay sesión activa, pero el correo ya pertenece a otro usuario
+        val emailActual = "rayanD@gmail.com"
+        val nuevoEmail = "taliaH@gmail.com" // Correo en uso
         runBlocking {
-            // GIVEN: hay sesión activa, pero el correo ya pertenece a otro usuario.
-            val emailActual = "rayanD@gmail.com"
-            val nuevoEmail = "taliaH@gmail.com" // Correo en uso.
-
-            // WHEN: Intenta modificar su correo.
-            // THEN: Lanza DuplicateEntityException y deniega el cambio.
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
+            repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
+            repoCuenta.usuarios[nuevoEmail] = Usuario(email = nuevoEmail)
+            repoAuth.sesionActiva = true
         }
+
+        // WHEN: Intenta modificar su correo
+        // THEN: Lanza DuplicateEntityException y deniega el cambio
+        assertThrows(DuplicateEntityException::class.java) {
+            runBlocking { servicioCuenta.modificarDatos(emailActual, nuevoEmail) }
+        }
+        // THEN: ambas cuentas siguen intactas (el estado no se altera)
+        assertTrue(repoCuenta.usuarios.containsKey(emailActual))
+        assertTrue(repoCuenta.usuarios.containsKey(nuevoEmail))
+        assertEquals(2, repoCuenta.usuarios.size)
     }
 
     // ---------- HU05-E03 (Inválido: Formato de datos no válido) ----------
-    @Test(expected = InvalidFormatException::class)
+    @Test
     fun HU05_E03() {
+        // GIVEN: hay sesión activa, pero el formato del nuevo correo no es válido
+        val emailActual = "rayanD@gmail.com"
+        val nuevoEmail = "correo-invalido-sin-arroba"
         runBlocking {
-            // GIVEN: el usuario guarda la actualización con un formato de correo no válido.
-            val emailActual = "rayanD@gmail.com"
-            val nuevoEmail = "correo-invalido-sin-arroba"
-
-            // WHEN / THEN: Lanza InvalidFormatException
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
+            repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
+            repoAuth.sesionActiva = true
         }
+
+        // WHEN: Intenta modificar su correo
+        // THEN: Lanza InvalidFormatException
+        assertThrows(InvalidFormatException::class.java) {
+            runBlocking { servicioCuenta.modificarDatos(emailActual, nuevoEmail) }
+        }
+        // THEN: el correo original sigue intacto (el estado no se altera)
+        assertTrue(repoCuenta.usuarios.containsKey(emailActual))
+        assertFalse(repoCuenta.usuarios.containsKey(nuevoEmail))
     }
 
     // ---------- HU05-E04 (Inválido: Fallo de conexión a BBDD) ----------
-    @Test(expected = DatabaseConnectionException::class)
+    @Test
     fun HU05_E04() {
+        // GIVEN: hay sesión activa pero el repositorio NO se conecta a la BBDD
+        val emailActual = "rayanD@gmail.com"
+        val nuevoEmail = "rayan_nuevo@gmail.com"
         runBlocking {
-            // GIVEN: el repositorio NO logra conectarse con la base de datos.
-            val emailActual = "rayanD@gmail.com"
-            val nuevoEmail = "rayan_nuevo@gmail.com"
-
-            // WHEN / THEN: Lanza DatabaseConnectionException
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
+            repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
+            repoAuth.sesionActiva = true
         }
+        repoCuenta.conexionDisponible = false
+
+        // WHEN: Intenta modificar su correo
+        // THEN: Lanza DatabaseConnectionException
+        assertThrows(DatabaseConnectionException::class.java) {
+            runBlocking { servicioCuenta.modificarDatos(emailActual, nuevoEmail) }
+        }
+        // THEN: el correo original sigue intacto (el estado no se altera)
+        assertTrue(repoCuenta.usuarios.containsKey(emailActual))
+        assertFalse(repoCuenta.usuarios.containsKey(nuevoEmail))
     }
 
     // ---------- HU05-E05 (Inválido: Sin sesión activa) ----------
-    @Test(expected = SessionNotActiveException::class)
+    @Test
     fun HU05_E05() {
+        // GIVEN: se solicita la modificación sin contar con una sesión activa
+        val emailActual = "rayanD@gmail.com"
+        val nuevoEmail = "rayan_nuevo@gmail.com"
         runBlocking {
-            // GIVEN: se solicita la modificación sin contar con una sesión activa.
-            val emailActual = "rayanD@gmail.com"
-            val nuevoEmail = "rayan_nuevo@gmail.com"
-
-            // WHEN / THEN: Lanza SessionNotActiveException
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
+            repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
+            repoAuth.sesionActiva = false
         }
+
+        // WHEN: Intenta modificar su correo
+        // THEN: Lanza SessionNotActiveException
+        assertThrows(SessionNotActiveException::class.java) {
+            runBlocking { servicioCuenta.modificarDatos(emailActual, nuevoEmail) }
+        }
+        // THEN: el correo original sigue intacto (el estado no se altera)
+        assertTrue(repoCuenta.usuarios.containsKey(emailActual))
+        assertFalse(repoCuenta.usuarios.containsKey(nuevoEmail))
     }
 }
