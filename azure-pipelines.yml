@@ -80,5 +80,5 @@ jobs:
         condition: succeededOrFailed()
         inputs:
           testResultsFormat: 'JUnit'
-          testResultsFiles: '**/outputs/connected/**/TEST-*.xml'
+          testResultsFiles: '**/outputs/androidTest-results/connected/**/*.xml'
           mergeTestResults: false 
