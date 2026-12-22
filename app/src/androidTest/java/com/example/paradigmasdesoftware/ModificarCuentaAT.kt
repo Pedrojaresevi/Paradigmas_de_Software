@@ -34,14 +34,13 @@ class ModificarCuentaAT {
     @Test
     fun HU05_E01() {
         runBlocking {
-            // GIVEN: Sesión activa, formato válido, sin duplicados y conexión a BBDD.
+            // GIVEN: hay sesión activa, el formato es válido, no hay duplicados
+            // y el repositorio tiene conexión a la BBDD.
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "rayan_nuevo@gmail.com"
-            val sesionActiva = true
-            val conexionBBDD = true
 
             // WHEN: Se confirman los cambios.
-            val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail, sesionActiva, conexionBBDD)
+            val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail)
 
             // THEN: El sistema actualiza la información y guarda los cambios.
             assertTrue(resultado)
@@ -52,15 +51,13 @@ class ModificarCuentaAT {
     @Test(expected = DuplicateEntityException::class)
     fun HU05_E02() {
         runBlocking {
-            // GIVEN: El usuario tiene sesión activa, pero el correo ya pertenece a otro usuario.
+            // GIVEN: hay sesión activa, pero el correo ya pertenece a otro usuario.
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "taliaH@gmail.com" // Correo en uso.
-            val sesionActiva = true
-            val conexionBBDD = true
 
             // WHEN: Intenta modificar su correo.
             // THEN: Lanza DuplicateEntityException y deniega el cambio.
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail, sesionActiva, conexionBBDD)
+            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
         }
     }
 
@@ -68,14 +65,12 @@ class ModificarCuentaAT {
     @Test(expected = InvalidFormatException::class)
     fun HU05_E03() {
         runBlocking {
-            // GIVEN: El usuario intenta guardar la actualización introduciendo datos con un formato no válido.
+            // GIVEN: el usuario guarda la actualización con un formato de correo no válido.
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "correo-invalido-sin-arroba"
-            val sesionActiva = true
-            val conexionBBDD = true
 
             // WHEN / THEN: Lanza InvalidFormatException
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail, sesionActiva, conexionBBDD)
+            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
         }
     }
 
@@ -83,14 +78,12 @@ class ModificarCuentaAT {
     @Test(expected = DatabaseConnectionException::class)
     fun HU05_E04() {
         runBlocking {
-            // GIVEN: El sistema no logra conectarse con la base de datos.
+            // GIVEN: el repositorio NO logra conectarse con la base de datos.
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "rayan_nuevo@gmail.com"
-            val sesionActiva = true
-            val conexionBBDD = false
 
             // WHEN / THEN: Lanza DatabaseConnectionException
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail, sesionActiva, conexionBBDD)
+            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
         }
     }
 
@@ -98,14 +91,12 @@ class ModificarCuentaAT {
     @Test(expected = SessionNotActiveException::class)
     fun HU05_E05() {
         runBlocking {
-            // GIVEN: Se solicita la modificación sin contar con una sesión activa.
+            // GIVEN: se solicita la modificación sin contar con una sesión activa.
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "rayan_nuevo@gmail.com"
-            val sesionActiva = false
-            val conexionBBDD = true
 
             // WHEN / THEN: Lanza SessionNotActiveException
-            servicioCuenta.modificarDatos(emailActual, nuevoEmail, sesionActiva, conexionBBDD)
+            servicioCuenta.modificarDatos(emailActual, nuevoEmail)
         }
     }
 }

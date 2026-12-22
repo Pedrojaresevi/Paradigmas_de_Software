@@ -36,19 +36,19 @@ class DarAltaVehiculoAT {
         modelo = "León"
     )
 
+    private fun vehiculoInvalido() = Vehiculo(
+        matricula = "",
+        marca = "",
+        modelo = ""
+    )
+
     // ---------- HU13-E01 (Válido: alta exitosa) ----------
     @Test
     fun HU13_E01() {
         runBlocking {
             // GIVEN: hay sesión activa, datos del vehículo válidos y conexión a la BBDD
-            val sesionActiva = true
-            val datosValidos = true
-            val conexionBBDD = true
-
             // WHEN: se solicita dar de alta el vehículo
-            val resultado = servicioVehiculo.darAltaVehiculo(
-                vehiculoDePrueba(), sesionActiva, datosValidos, conexionBBDD
-            )
+            val resultado = servicioVehiculo.darAltaVehiculo(vehiculoDePrueba())
 
             // THEN: el vehículo se da de alta correctamente
             assertTrue(resultado)
@@ -59,16 +59,11 @@ class DarAltaVehiculoAT {
     @Test(expected = NoConnectionException::class)
     fun HU13_E02() {
         runBlocking {
-            // GIVEN: hay sesión activa y datos válidos pero NO hay conexión a la BBDD
-            val sesionActiva = true
-            val datosValidos = true
-            val conexionBBDD = false
-
+            // GIVEN: hay sesión activa y datos válidos pero el repositorio
+            // NO tiene conexión a la BBDD
             // WHEN: se solicita dar de alta el vehículo
             // THEN: el vehículo NO se da de alta → NoConnectionException
-            servicioVehiculo.darAltaVehiculo(
-                vehiculoDePrueba(), sesionActiva, datosValidos, conexionBBDD
-            )
+            servicioVehiculo.darAltaVehiculo(vehiculoDePrueba())
         }
     }
 
@@ -76,16 +71,11 @@ class DarAltaVehiculoAT {
     @Test(expected = InvalidVehicleDataException::class)
     fun HU13_E03() {
         runBlocking {
-            // GIVEN: hay sesión activa pero los datos del vehículo NO son válidos
-            val sesionActiva = true
-            val datosValidos = false
-            val conexionBBDD = true
-
+            // GIVEN: hay sesión activa pero los atributos del vehículo NO son válidos
+            // (matrícula, marca y modelo vacíos)
             // WHEN: se solicita dar de alta el vehículo
             // THEN: el vehículo NO se da de alta → InvalidVehicleDataException
-            servicioVehiculo.darAltaVehiculo(
-                vehiculoDePrueba(), sesionActiva, datosValidos, conexionBBDD
-            )
+            servicioVehiculo.darAltaVehiculo(vehiculoInvalido())
         }
     }
 
@@ -93,16 +83,10 @@ class DarAltaVehiculoAT {
     @Test(expected = SessionNotActiveException::class)
     fun HU13_E04() {
         runBlocking {
-            // GIVEN: NO hay sesión activa
-            val sesionActiva = false
-            val datosValidos = true
-            val conexionBBDD = true
-
+            // GIVEN: NO hay sesión activa en el repositorio
             // WHEN: se solicita dar de alta el vehículo
             // THEN: el vehículo NO se da de alta → SessionNotActiveException
-            servicioVehiculo.darAltaVehiculo(
-                vehiculoDePrueba(), sesionActiva, datosValidos, conexionBBDD
-            )
+            servicioVehiculo.darAltaVehiculo(vehiculoDePrueba())
         }
     }
 }

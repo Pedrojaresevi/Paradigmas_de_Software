@@ -35,18 +35,20 @@ class ModificarVehiculoAT {
         modelo = "León"
     )
 
+    private fun vehiculoInvalido() = Vehiculo(
+        matricula = "",
+        marca = "",
+        modelo = ""
+    )
+
     // ---------- HU16-E01 (Válido: actualización exitosa) ----------
     @Test
     fun HU16_E01() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD y los nuevos datos del vehículo son válidos
-            val datosValidos = true
-            val conexionBBDD = true
-
+            // GIVEN: hay conexión a la BBDD, el vehículo está dado de alta
+            // y los nuevos datos del vehículo son válidos
             // WHEN: se solicita modificar el vehículo
-            val resultado = servicioVehiculo.modificarVehiculo(
-                vehiculoDePrueba(), datosValidos, conexionBBDD
-            )
+            val resultado = servicioVehiculo.modificarVehiculo(vehiculoDePrueba())
 
             // THEN: el vehículo se actualiza correctamente
             assertTrue(resultado)
@@ -57,13 +59,11 @@ class ModificarVehiculoAT {
     @Test(expected = InvalidVehicleDataException::class)
     fun HU16_E02() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD pero los NUEVOS datos NO son válidos
-            val datosValidos = false
-            val conexionBBDD = true
-
+            // GIVEN: hay conexión a la BBDD pero los NUEVOS datos del
+            // vehículo NO son válidos (matrícula, marca y modelo vacíos)
             // WHEN: se solicita modificar el vehículo
             // THEN: el vehículo NO se actualiza → InvalidVehicleDataException
-            servicioVehiculo.modificarVehiculo(vehiculoDePrueba(), datosValidos, conexionBBDD)
+            servicioVehiculo.modificarVehiculo(vehiculoInvalido())
         }
     }
 
@@ -71,13 +71,10 @@ class ModificarVehiculoAT {
     @Test(expected = NoConnectionException::class)
     fun HU16_E03() {
         runBlocking {
-            // GIVEN: NO hay conexión a la BBDD
-            val datosValidos = true
-            val conexionBBDD = false
-
+            // GIVEN: el repositorio NO tiene conexión a la BBDD
             // WHEN: se solicita modificar el vehículo
             // THEN: el vehículo NO se actualiza → NoConnectionException
-            servicioVehiculo.modificarVehiculo(vehiculoDePrueba(), datosValidos, conexionBBDD)
+            servicioVehiculo.modificarVehiculo(vehiculoDePrueba())
         }
     }
 }

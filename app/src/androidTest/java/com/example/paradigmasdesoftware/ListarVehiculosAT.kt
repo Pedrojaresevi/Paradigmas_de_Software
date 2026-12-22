@@ -32,11 +32,10 @@ class ListarVehiculosAT {
     @Test
     fun HU14_E01() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD y el usuario tiene vehículos registrados
-            val conexionBBDD = true
-
+            // GIVEN: el usuario tiene vehículos registrados en la BBDD
+            // y el repositorio tiene conexión
             // WHEN: se solicita la lista de vehículos
-            val lista = servicioVehiculo.listarVehiculos(conexionBBDD)
+            val lista = servicioVehiculo.listarVehiculos()
 
             // THEN: la lista se muestra con éxito (no nula)
             assertNotNull(lista)
@@ -47,11 +46,10 @@ class ListarVehiculosAT {
     @Test
     fun HU14_E02() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD pero el usuario NO tiene vehículos registrados
-            val conexionBBDD = true
-
+            // GIVEN: el usuario NO tiene vehículos registrados y el
+            // repositorio tiene conexión
             // WHEN: se solicita la lista de vehículos
-            val lista = servicioVehiculo.listarVehiculos(conexionBBDD)
+            val lista = servicioVehiculo.listarVehiculos()
 
             // THEN: la lista se muestra con éxito (vacía, pero mostrada)
             assertNotNull(lista)
@@ -63,12 +61,10 @@ class ListarVehiculosAT {
     @Test(expected = NoConnectionException::class)
     fun HU14_E03() {
         runBlocking {
-            // GIVEN: NO hay conexión a la BBDD
-            val conexionBBDD = false
-
+            // GIVEN: el repositorio NO tiene conexión a la BBDD
             // WHEN: se solicita la lista de vehículos
             // THEN: la lista NO se muestra → NoConnectionException
-            servicioVehiculo.listarVehiculos(conexionBBDD)
+            servicioVehiculo.listarVehiculos()
         }
     }
 }

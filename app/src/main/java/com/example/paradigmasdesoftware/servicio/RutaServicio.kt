@@ -12,13 +12,11 @@ import com.example.paradigmasdesoftware.repositorio.RutaRepo
 class RutaServicio(
     private val rutaRepo: RutaRepo
 ) {
-    suspend fun calcularPrecioRuta(
-        tipoCombustible: String,
-        combustibleValido: Boolean,
-        distanciaDisponible: Boolean,
-        conexionBBDD: Boolean
-    ): Double {
+    suspend fun calcularPrecioRuta(tipoCombustible: String, distanciaKm: Double): Double {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
+        //   distanciaKm son datos reales de la ruta (no un booleano de control);
+        //   el servicio valida el tipo de combustible, la disponibilidad de la
+        //   ruta y la conexión internamente
         //   HU17-E02 → InvalidFuelTypeException
         //   HU17-E03 → RouteNotAvailableException
         //   HU17-E04 → NoConnectionException

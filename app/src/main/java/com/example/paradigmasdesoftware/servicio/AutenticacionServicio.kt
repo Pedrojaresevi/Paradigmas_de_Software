@@ -28,8 +28,10 @@ class AutenticacionServicio(
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    suspend fun cerrarSesion(sesionActiva: Boolean, conexionBBDD: Boolean, credencialActiva: Boolean): Boolean {
+    suspend fun cerrarSesion(): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
+        //   El servicio comprueba internamente el estado real de la sesión,
+        //   de la conexión y de la credencial (nunca se reciben como parámetros)
         //   HU03-E04 → SessionNotActiveException
         //   HU03-E03 → NoConnectionException
         //   HU03-E02 → InactiveCredentialException

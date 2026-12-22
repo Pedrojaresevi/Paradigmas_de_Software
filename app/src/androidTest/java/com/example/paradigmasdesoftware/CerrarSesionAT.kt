@@ -33,13 +33,9 @@ class CerrarSesionAT {
     @Test
     fun HU03_E01() {
         runBlocking {
-            // GIVEN: hay sesión activa, conexión a la BBDD y la credencial está activa
-            val sesionActiva = true
-            val conexionBBDD = true
-            val credencialActiva = true
-
+            // GIVEN: hay una sesión activa para el usuario en el repositorio
             // WHEN: se solicita cerrar la sesión
-            val resultado = servicioAutenticacion.cerrarSesion(sesionActiva, conexionBBDD, credencialActiva)
+            val resultado = servicioAutenticacion.cerrarSesion()
 
             // THEN: la sesión se cierra correctamente
             assertTrue(resultado)
@@ -50,14 +46,10 @@ class CerrarSesionAT {
     @Test(expected = InactiveCredentialException::class)
     fun HU03_E02() {
         runBlocking {
-            // GIVEN: hay sesión activa y conexión, pero la credencial NO está activa
-            val sesionActiva = true
-            val conexionBBDD = true
-            val credencialActiva = false
-
+            // GIVEN: la credencial del usuario está inactiva en el repositorio
             // WHEN: se solicita cerrar la sesión
             // THEN: la sesión NO se cierra → InactiveCredentialException
-            servicioAutenticacion.cerrarSesion(sesionActiva, conexionBBDD, credencialActiva)
+            servicioAutenticacion.cerrarSesion()
         }
     }
 
@@ -65,14 +57,10 @@ class CerrarSesionAT {
     @Test(expected = NoConnectionException::class)
     fun HU03_E03() {
         runBlocking {
-            // GIVEN: hay sesión activa pero NO hay conexión a la BBDD
-            val sesionActiva = true
-            val conexionBBDD = false
-            val credencialActiva = true
-
+            // GIVEN: hay sesión activa pero el repositorio NO tiene conexión a la BBDD
             // WHEN: se solicita cerrar la sesión
             // THEN: la sesión NO se cierra → NoConnectionException
-            servicioAutenticacion.cerrarSesion(sesionActiva, conexionBBDD, credencialActiva)
+            servicioAutenticacion.cerrarSesion()
         }
     }
 
@@ -80,14 +68,10 @@ class CerrarSesionAT {
     @Test(expected = SessionNotActiveException::class)
     fun HU03_E04() {
         runBlocking {
-            // GIVEN: NO hay sesión activa
-            val sesionActiva = false
-            val conexionBBDD = true
-            val credencialActiva = true
-
+            // GIVEN: NO hay ninguna sesión activa en el repositorio
             // WHEN: se solicita cerrar la sesión
             // THEN: la sesión NO se cierra → SessionNotActiveException
-            servicioAutenticacion.cerrarSesion(sesionActiva, conexionBBDD, credencialActiva)
+            servicioAutenticacion.cerrarSesion()
         }
     }
 }

@@ -12,42 +12,34 @@ import com.example.paradigmasdesoftware.repositorio.VehiculoRepo
 class VehiculoServicio(
     private val vehiculoRepo: VehiculoRepo
 ) {
-    suspend fun darAltaVehiculo(
-        vehiculo: Vehiculo,
-        sesionActiva: Boolean,
-        datosValidos: Boolean,
-        conexionBBDD: Boolean
-    ): Boolean {
+    suspend fun darAltaVehiculo(vehiculo: Vehiculo): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
+        //   El servicio valida internamente los atributos del vehículo, la sesión
+        //   y la conexión (nunca se reciben como booleanos de control)
         //   HU13-E04 → SessionNotActiveException
         //   HU13-E03 → InvalidVehicleDataException
         //   HU13-E02 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    suspend fun listarVehiculos(conexionBBDD: Boolean): List<Vehiculo> {
+    suspend fun listarVehiculos(): List<Vehiculo> {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
+        //   El servicio comprueba internamente la conexión a la BBDD
         //   HU14-E03 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    suspend fun eliminarVehiculo(
-        vehiculo: Vehiculo,
-        sesionActiva: Boolean,
-        conexionBBDD: Boolean
-    ): Boolean {
+    suspend fun eliminarVehiculo(vehiculo: Vehiculo): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
+        //   El servicio comprueba internamente sesión y conexión
         //   HU15-E03 → SessionNotActiveException
         //   HU15-E02 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    suspend fun modificarVehiculo(
-        vehiculo: Vehiculo,
-        datosValidos: Boolean,
-        conexionBBDD: Boolean
-    ): Boolean {
+    suspend fun modificarVehiculo(vehiculo: Vehiculo): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
+        //   El servicio valida internamente los atributos del vehículo y la conexión
         //   HU16-E02 → InvalidVehicleDataException
         //   HU16-E03 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")

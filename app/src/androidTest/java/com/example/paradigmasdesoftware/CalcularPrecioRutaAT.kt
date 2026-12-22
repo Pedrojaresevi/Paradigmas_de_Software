@@ -34,16 +34,13 @@ class CalcularPrecioRutaAT {
     @Test
     fun HU17_E01() {
         runBlocking {
-            // GIVEN: hay conexión, tipo de combustible válido y ruta/distancia disponibles
+            // GIVEN: hay conexión, tipo de combustible válido y una ruta
+            // con distancia disponible
             val tipoCombustible = "gasolina"
-            val combustibleValido = true
-            val distanciaDisponible = true
-            val conexionBBDD = true
+            val distanciaKm = 100.0
 
             // WHEN: se solicita el cálculo del precio de la ruta
-            val precio = servicioRuta.calcularPrecioRuta(
-                tipoCombustible, combustibleValido, distanciaDisponible, conexionBBDD
-            )
+            val precio = servicioRuta.calcularPrecioRuta(tipoCombustible, distanciaKm)
 
             // THEN: el precio se calcula con éxito
             assertTrue(precio >= 0.0)
@@ -56,15 +53,11 @@ class CalcularPrecioRutaAT {
         runBlocking {
             // GIVEN: hay conexión pero el tipo de combustible NO es válido
             val tipoCombustible = "combustible_inexistente"
-            val combustibleValido = false
-            val distanciaDisponible = true
-            val conexionBBDD = true
+            val distanciaKm = 100.0
 
             // WHEN: se solicita el cálculo del precio de la ruta
             // THEN: NO se calcula → InvalidFuelTypeException
-            servicioRuta.calcularPrecioRuta(
-                tipoCombustible, combustibleValido, distanciaDisponible, conexionBBDD
-            )
+            servicioRuta.calcularPrecioRuta(tipoCombustible, distanciaKm)
         }
     }
 
@@ -72,17 +65,14 @@ class CalcularPrecioRutaAT {
     @Test(expected = RouteNotAvailableException::class)
     fun HU17_E03() {
         runBlocking {
-            // GIVEN: hay conexión y combustible válido pero la ruta/distancia NO está disponible
+            // GIVEN: hay conexión y combustible válido pero la ruta NO tiene
+            // distancia disponible (0 km)
             val tipoCombustible = "gasolina"
-            val combustibleValido = true
-            val distanciaDisponible = false
-            val conexionBBDD = true
+            val distanciaKm = 0.0
 
             // WHEN: se solicita el cálculo del precio de la ruta
             // THEN: NO se calcula → RouteNotAvailableException
-            servicioRuta.calcularPrecioRuta(
-                tipoCombustible, combustibleValido, distanciaDisponible, conexionBBDD
-            )
+            servicioRuta.calcularPrecioRuta(tipoCombustible, distanciaKm)
         }
     }
 
@@ -90,17 +80,13 @@ class CalcularPrecioRutaAT {
     @Test(expected = NoConnectionException::class)
     fun HU17_E04() {
         runBlocking {
-            // GIVEN: NO hay conexión a la BBDD/API
+            // GIVEN: el repositorio NO tiene conexión a la BBDD/API
             val tipoCombustible = "gasolina"
-            val combustibleValido = true
-            val distanciaDisponible = true
-            val conexionBBDD = false
+            val distanciaKm = 100.0
 
             // WHEN: se solicita el cálculo del precio de la ruta
             // THEN: NO se calcula → NoConnectionException
-            servicioRuta.calcularPrecioRuta(
-                tipoCombustible, combustibleValido, distanciaDisponible, conexionBBDD
-            )
+            servicioRuta.calcularPrecioRuta(tipoCombustible, distanciaKm)
         }
     }
 }
