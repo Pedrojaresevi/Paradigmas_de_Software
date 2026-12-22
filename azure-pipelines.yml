@@ -23,21 +23,19 @@ pr:
 
 variables:
   JAVA_VERSION: '17'
-  ANDROID_API_LEVEL: '37'
-  AVD_NAME: 'Medium_Phone_API_37.0'
+  ANDROID_API_LEVEL: '34'
+  AVD_NAME: 'test_emulator'
 
 jobs:
   - job: AndroidCI
     displayName: 'Android CI - Pruebas de Aceptación (ATDD)'
     pool:
-      vmImage: 'windows-latest'
+      vmImage: 'macos-latest'
 
     steps:
-      # Checkout del repositorio (sintaxis oficial de Azure)
       - checkout: self
         displayName: 'Checkout del repositorio'
 
-      # Activar JDK 17 preinstalado (tarea oficial de Azure)
       - task: JavaToolInstaller@0
         displayName: 'Instalar JDK 17'
         inputs:
@@ -45,29 +43,38 @@ jobs:
           jdkArchitectureOption: 'x64'
           jdkSourceOption: 'PreInstalled'
 
-      # Compilación del módulo app (Kotlin)
-      - script: gradlew.bat :app:compileDebugKotlin --console=plain
-        displayName: 'Compilar modulo app (Kotlin)'
-        timeoutInMinutes: 120
+      - script: chmod +x gradlew
+        displayName: 'Dar permisos a gradlew'
 
-      # Levantar emulador
+      - script: ./gradlew :app:compileDebugKotlin --console=plain
+        displayName: 'Compilar módulo app (Kotlin)'
+
       - script: |
-          echo Verificando AVD: %AVD_NAME%
-          if not exist "%USERPROFILE%\.android\avd\%AVD_NAME%.avd" (
-            echo no | "%ANDROID_HOME%\cmdline-tools\latest\bin\sdkmanager.bat" "system-images;android-%ANDROID_API_LEVEL%;google_apis;x86_64"
-            echo no | "%ANDROID_HOME%\cmdline-tools\latest\bin\avdmanager.bat" create avd -n %AVD_NAME% -k "system-images;android-%ANDROID_API_LEVEL%;google_apis;x86_64" --force
-          )
-          start /B "" "%ANDROID_HOME%\emulator\emulator.exe" -avd %AVD_NAME% -no-snapshot -no-boot-anim -no-window
-          "%ANDROID_HOME%\platform-tools\adb.exe" wait-for-device
-        displayName: 'Levantar emulador Medium_Phone_API_37.0'
-        timeoutInMinutes: 10
+          set -e
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            ABI="arm64-v8a"
+          else
+            ABI="x86_64"
+          fi
+          SYS_IMG="system-images;android-$(ANDROID_API_LEVEL);google_apis;$ABI"
+          echo "Usando imagen del sistema: $SYS_IMG"
 
-      # Ejecutar pruebas instrumentadas
-      - script: gradlew.bat :app:connectedDebugAndroidTest --console=plain
-        displayName: 'Ejecutar 37 Pruebas de Aceptación (fase roja/verde)'
-        timeoutInMinutes: 360
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$SYS_IMG"
+          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n "$(AVD_NAME)" -k "$SYS_IMG" --force
 
-      # Publicar resultados de tests
+          nohup "$ANDROID_HOME/emulator/emulator" -avd "$(AVD_NAME)" -no-snapshot -no-boot-anim -no-window -no-audio > /dev/null 2>&1 &
+
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          "$ANDROID_HOME/platform-tools/adb" shell 'while [[ -z $(getprop sys.boot_completed | tr -d "\r") ]]; do sleep 2; done; input keyevent 82'
+          echo "Emulador arrancado y listo"
+        displayName: 'Levantar emulador Android (API 34)'
+        timeoutInMinutes: 15
+
+      - script: ./gradlew :app:connectedDebugAndroidTest --console=plain
+        displayName: 'Ejecutar Pruebas de Aceptación'
+
       - task: PublishTestResults@2
         displayName: 'Publicar resultados de tests'
         condition: succeededOrFailed()
