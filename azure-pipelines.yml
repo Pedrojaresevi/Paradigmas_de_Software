@@ -1,0 +1,91 @@
+trigger:
+  branches:
+    include:
+    - main
+    - it-01
+    - it-02
+    - it-03
+    - it-04
+    - it-05
+  paths:
+    include:
+    - app/src/
+
+pr:
+  branches:
+    include:
+    - main
+    - it-01
+    - it-02
+    - it-03
+    - it-04
+    - it-05
+
+variables:
+  JAVA_VERSION: '17'
+  ANDROID_API_LEVEL: '37'
+  AVD_NAME: 'Medium_Phone_API_37.0'
+
+jobs:
+- job: AndroidCI
+  displayName: 'Android CI - Pruebas de Aceptación (ATDD)'
+  pool:
+    vmImage: 'windows-latest'
+
+  steps:
+  # Checkout del repositorio
+  - task: Checkout@self
+    displayName: 'Checkout del repositorio'
+
+  # Instalar JDK 17
+  - task: UseJava@1
+    displayName: 'Instalar JDK 17'
+    inputs:
+      packageType: 'JDK'
+      versionNumber: $(JAVA_VERSION)
+
+  # Configurar Android SDK
+  - task: AndroidSdkSetup@1
+    displayName: 'Configurar Android SDK'
+    inputs:
+      apiLevel: $(ANDROID_API_LEVEL)
+
+  # Permisos gradlew
+  - script: chmod +x gradlew
+    displayName: 'Permisos gradlew'
+
+  # Compilacion del modulo app (Kotlin)
+  - script: |
+      cmd.exe /c "set \"JAVA_HOME=%ProgramFiles%\Adoptium\jdk-17.x64\" && set \"ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk\" && gradlew.bat :app:compileDebugKotlin --console=plain"
+    displayName: 'Compilar modulo app (Kotlin)'
+    timeoutInMinutes: 120
+
+  # Levantar emulador
+  - script: |
+      cmd.exe /c "
+        echo 'Verificando AVD: %AVD_NAME%'
+        if not exist \"%APPDATA%\Android\avd\%AVD_NAME%.avd\" (
+          echo 'AVD no localizado, creando uno nuevo...'
+          echo 'no' | cmd /c \"%ANDROID_HOME%\tools\bin\sdkmanager \\\"system-images;android-%ANDROID_API_LEVEL%;google_apis;x86_64\\\"\\\"
+        )
+        echo 'Iniciando emulador...'
+        emulator -avd %AVD_NAME% -no-snapshot -no-boot-anim -scale 1.0 &
+        echo 'Esperando a que el emulador inicie (máx. 2 min)...'
+        timeout /t 120 /nobreak > nul
+        adb wait-for-device shell getprop sys.boot_completed 2>&1 | find "1" && echo 'EMULADOR LISTO' || echo 'ADVERTENCIA: emulador offline'
+      "
+    displayName: 'Levantar emulador Medium_Phone_API_37.0'
+    timeoutInMinutes: 5
+
+  # Ejecutar pruebas instrumentadas (37 tests de aceptación)
+  - script: cmd.exe /c "set \"JAVA_HOME=%ProgramFiles%\Adoptium\jdk-17.x64\" && set \"ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk\" && gradlew.bat :app:connectedDebugAndroidTest --console=plain"
+    displayName: 'Ejecutar 37 Pruebas de Aceptación (fase roja/verde)'
+    timeoutInMinutes: 360
+
+  # Publicar resultados de tests
+  - task: PublishTestResults@2
+    displayName: 'Publicar resultados de tests'
+    inputs:
+      testResultsFormat: 'JUnit'
+      testFiles: '**/outputs/connected/*/test*.xml'
+      mergeInput: 'false'
