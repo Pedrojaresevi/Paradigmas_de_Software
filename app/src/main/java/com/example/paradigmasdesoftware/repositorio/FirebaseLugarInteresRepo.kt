@@ -12,4 +12,14 @@ class FirebaseLugarInteresRepo : LugarInteresRepo {
         // TODO ATDD: implementar con Firebase Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun listarLugares(): List<LugarInteres> {
+        // TODO ATDD: implementar con Firebase Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    override suspend fun hayConexion(): Boolean {
+        // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }

@@ -45,4 +45,12 @@ class LugarInteresServicio(
         //   HU07-E01 -> geocodificar, crear LugarInteres, guardarlo en lugarInteresRepo y devolverlo
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun listarLugares(): List<LugarInteres> {
+        // TODO ATDD (HU08):
+        //   HU08-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU08-E03 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
+        //   HU08-E01/E02 -> devolver lugarInteresRepo.listarLugares() (lista con datos o vacía)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
