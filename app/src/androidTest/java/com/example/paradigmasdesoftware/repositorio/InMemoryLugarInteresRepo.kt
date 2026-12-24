@@ -1,0 +1,24 @@
+package com.example.paradigmasdesoftware.repositorio
+
+import com.example.paradigmasdesoftware.modelo.LugarInteres
+
+/**
+ * Doble en memoria de [LugarInteresRepo] para ejecutar las pruebas de
+ * aceptación de forma aislada de Firebase (patrón Repository).
+ *
+ * Expone su estado para que el bloque GIVEN prepare los lugares y el bloque
+ * THEN verifique que un error no altera el repositorio.
+ *
+ * Solo persiste: la validación de las coordenadas es responsabilidad del
+ * servicio (SUT), no del repositorio.
+ */
+class InMemoryLugarInteresRepo : LugarInteresRepo {
+
+    /** Lugares almacenados: nombre -> lugar de interés. */
+    val lugares = mutableMapOf<String, LugarInteres>()
+
+    override suspend fun darAltaLugar(lugar: LugarInteres): Boolean {
+        lugares[lugar.nombre] = lugar
+        return true
+    }
+}
