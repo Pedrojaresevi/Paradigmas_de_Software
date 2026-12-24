@@ -17,8 +17,15 @@ class InMemoryLugarInteresRepo : LugarInteresRepo {
     /** Lugares almacenados: nombre -> lugar de interés. */
     val lugares = mutableMapOf<String, LugarInteres>()
 
+    /** Estado real de la conexión (lo consulta el servicio vía hayConexion). */
+    var conexionDisponible = true
+
     override suspend fun darAltaLugar(lugar: LugarInteres): Boolean {
         lugares[lugar.nombre] = lugar
         return true
     }
+
+    override suspend fun listarLugares(): List<LugarInteres> = lugares.values.toList()
+
+    override suspend fun hayConexion(): Boolean = conexionDisponible
 }
