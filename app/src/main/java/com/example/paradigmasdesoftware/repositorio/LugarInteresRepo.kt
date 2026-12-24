@@ -13,6 +13,7 @@ import com.example.paradigmasdesoftware.modelo.LugarInteres
 interface LugarInteresRepo {
     suspend fun darAltaLugar(lugar: LugarInteres): Boolean
     suspend fun listarLugares(): List<LugarInteres>
+    suspend fun eliminarLugar(lugar: LugarInteres): Boolean
 
     // Consulta de estado: el servicio comprueba la conexión real del repositorio
     // en lugar de recibirlo como parámetro booleano del cliente.
