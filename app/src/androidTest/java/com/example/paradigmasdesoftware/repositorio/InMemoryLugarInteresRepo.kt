@@ -27,5 +27,9 @@ class InMemoryLugarInteresRepo : LugarInteresRepo {
 
     override suspend fun listarLugares(): List<LugarInteres> = lugares.values.toList()
 
+    override suspend fun eliminarLugar(lugar: LugarInteres): Boolean {
+        return lugares.remove(lugar.nombre) != null
+    }
+
     override suspend fun hayConexion(): Boolean = conexionDisponible
 }

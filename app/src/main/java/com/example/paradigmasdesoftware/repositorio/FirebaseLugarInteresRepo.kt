@@ -22,4 +22,9 @@ class FirebaseLugarInteresRepo : LugarInteresRepo {
         // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun eliminarLugar(lugar: LugarInteres): Boolean {
+        // TODO ATDD: implementar con Firebase Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }

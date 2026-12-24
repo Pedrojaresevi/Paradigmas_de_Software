@@ -53,4 +53,13 @@ class LugarInteresServicio(
         //   HU08-E01/E02 -> devolver lugarInteresRepo.listarLugares() (lista con datos o vacía)
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun eliminarLugar(lugar: LugarInteres): Boolean {
+        // TODO ATDD (HU09):
+        //   El servicio comprueba internamente sesión y conexión
+        //   HU09-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU09-E02 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
+        //   HU09-E01 -> devolver lugarInteresRepo.eliminarLugar(lugar)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
