@@ -62,4 +62,14 @@ class LugarInteresServicio(
         //   HU09-E01 -> devolver lugarInteresRepo.eliminarLugar(lugar)
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun modificarLugar(lugar: LugarInteres): Boolean {
+        // TODO ATDD (HU10):
+        //   El servicio valida internamente sesión, coordenadas y conexión
+        //   HU10-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU10-E03 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
+        //   HU10-E02 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
+        //   HU10-E01 -> devolver lugarInteresRepo.modificarLugar(lugar)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }

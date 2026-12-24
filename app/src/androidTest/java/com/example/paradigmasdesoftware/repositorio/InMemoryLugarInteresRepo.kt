@@ -31,5 +31,11 @@ class InMemoryLugarInteresRepo : LugarInteresRepo {
         return lugares.remove(lugar.nombre) != null
     }
 
+    override suspend fun modificarLugar(lugar: LugarInteres): Boolean {
+        if (!lugares.containsKey(lugar.nombre)) return false
+        lugares[lugar.nombre] = lugar
+        return true
+    }
+
     override suspend fun hayConexion(): Boolean = conexionDisponible
 }
