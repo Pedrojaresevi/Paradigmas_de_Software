@@ -17,6 +17,7 @@ interface AutenticacionRepo {
 
     // Consultas de estado: el servicio comprueba el estado real del repositorio
     // en lugar de recibirlo como parámetro booleano del cliente.
+    suspend fun hayUsuarioRegistrado(email: String): Boolean
     suspend fun haySesionActiva(): Boolean
     suspend fun hayCredencialActiva(): Boolean
     suspend fun hayConexion(): Boolean

@@ -2,21 +2,24 @@ package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
+import com.example.paradigmasdesoftware.repositorio.GeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
 
 /**
- * SUT (System Under Test) de la HU06: alta de un lugar de interés por
- * coordenadas. Contiene la lógica de negocio (validación de coordenadas y
- * control de sesión); el repositorio solo persiste.
+ * SUT (System Under Test) de las HU06 (alta por coordenadas) y HU07 (alta por
+ * topónimo). Contiene la lógica de negocio (validación de coordenadas,
+ * geocodificación y control de sesión); el repositorio solo persiste.
  *
- * Comprueba el estado REAL de la sesión a través de [AutenticacionRepo],
- * nunca a través de booleanos del cliente.
+ * Comprueba el estado REAL de la sesión y del registro a través de
+ * [AutenticacionRepo], nunca a través de booleanos del cliente.
  *
  * ATDD: implementación mínima SIN lógica para que las pruebas de aceptación fallen.
  */
 class LugarInteresServicio(
     private val lugarInteresRepo: LugarInteresRepo,
-    private val autenticacionRepo: AutenticacionRepo
+    private val autenticacionRepo: AutenticacionRepo,
+    private val geocodificadorRepo: GeocodificadorRepo = FirebaseGeocodificadorRepo()
 ) {
     suspend fun darAltaPorCoordenadas(
         emailUsuario: String,
@@ -28,6 +31,18 @@ class LugarInteresServicio(
         //   HU06-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU06-E02 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
         //   HU06-E01 -> crear LugarInteres, guardarlo en lugarInteresRepo y devolverlo
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    suspend fun darAltaPorToponimo(
+        emailUsuario: String,
+        toponimo: String
+    ): LugarInteres {
+        // TODO ATDD (HU07):
+        //   HU07-E04 -> UserNotFoundException (si !autenticacionRepo.hayUsuarioRegistrado(emailUsuario))
+        //   HU07-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU07-E02 -> ToponymNotFoundException (si geocodificadorRepo.geocodificar(toponimo) == null)
+        //   HU07-E01 -> geocodificar, crear LugarInteres, guardarlo en lugarInteresRepo y devolverlo
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }

@@ -54,6 +54,8 @@ class InMemoryAutRepo : AutenticacionRepo {
         return true
     }
 
+    override suspend fun hayUsuarioRegistrado(email: String): Boolean = usuarios.containsKey(email)
+
     override suspend fun haySesionActiva(): Boolean = sesionActiva
 
     override suspend fun hayCredencialActiva(): Boolean = credencialActiva
