@@ -27,4 +27,9 @@ class FirebaseLugarInteresRepo : LugarInteresRepo {
         // TODO ATDD: implementar con Firebase Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun modificarLugar(lugar: LugarInteres): Boolean {
+        // TODO ATDD: implementar con Firebase Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
