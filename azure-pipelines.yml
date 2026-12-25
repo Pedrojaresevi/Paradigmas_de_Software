@@ -1,0 +1,84 @@
+trigger:
+  branches:
+    include:
+      - main
+      - it-01
+      - it-02
+      - it-03
+      - it-04
+      - it-05
+  paths:
+    include:
+      - app/src/
+
+pr:
+  branches:
+    include:
+      - main
+      - it-01
+      - it-02
+      - it-03
+      - it-04
+      - it-05
+
+variables:
+  JAVA_VERSION: '17'
+  ANDROID_API_LEVEL: '34'
+  AVD_NAME: 'test_emulator'
+
+jobs:
+  - job: AndroidCI
+    displayName: 'Android CI - Pruebas de Aceptación (ATDD)'
+    pool:
+      vmImage: 'macos-latest'
+
+    steps:
+      - checkout: self
+        displayName: 'Checkout del repositorio'
+
+      - task: JavaToolInstaller@0
+        displayName: 'Instalar JDK 17'
+        inputs:
+          versionSpec: $(JAVA_VERSION)
+          jdkArchitectureOption: 'x64'
+          jdkSourceOption: 'PreInstalled'
+
+      - script: chmod +x gradlew
+        displayName: 'Dar permisos a gradlew'
+
+      - script: ./gradlew :app:compileDebugKotlin --console=plain
+        displayName: 'Compilar módulo app (Kotlin)'
+
+      - script: |
+          set -e
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            ABI="arm64-v8a"
+          else
+            ABI="x86_64"
+          fi
+          SYS_IMG="system-images;android-$(ANDROID_API_LEVEL);google_apis;$ABI"
+          echo "Usando imagen del sistema: $SYS_IMG"
+
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$SYS_IMG"
+          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n "$(AVD_NAME)" -k "$SYS_IMG" --force
+
+          nohup "$ANDROID_HOME/emulator/emulator" -avd "$(AVD_NAME)" -no-snapshot -no-boot-anim -no-window -no-audio > /dev/null 2>&1 &
+
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          "$ANDROID_HOME/platform-tools/adb" shell 'while [[ -z $(getprop sys.boot_completed | tr -d "\r") ]]; do sleep 2; done; input keyevent 82'
+          echo "Emulador arrancado y listo"
+        displayName: 'Levantar emulador Android (API 34)'
+        timeoutInMinutes: 15
+
+      - script: ./gradlew :app:connectedDebugAndroidTest --console=plain
+        displayName: 'Ejecutar Pruebas de Aceptación'
+
+      - task: PublishTestResults@2
+        displayName: 'Publicar resultados de tests'
+        condition: succeededOrFailed()
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '**/outputs/androidTest-results/connected/**/*.xml'
+          mergeTestResults: false 
