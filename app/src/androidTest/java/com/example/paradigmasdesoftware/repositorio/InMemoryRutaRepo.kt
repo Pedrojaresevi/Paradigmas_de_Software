@@ -1,16 +1,29 @@
 package com.example.paradigmasdesoftware.repositorio
 
+import com.example.paradigmasdesoftware.modelo.Vehiculo
+
 /**
  * Doble en memoria de [RutaRepo] para ejecutar las pruebas de aceptación
  * de forma aislada de Firebase (patrón Repository).
  *
- * El cálculo del precio no es persistencia, por lo que este repositorio solo
- * expone el estado de conexión real que consulta el servicio.
+ * Expone su estado para que el bloque GIVEN prepare la conexión y la
+ * preferencia de vehículo por defecto, y el THEN verifique que la preferencia
+ * queda guardada o que un error no la persiste.
  */
 class InMemoryRutaRepo : RutaRepo {
 
     /** Estado real de la conexión (lo consulta el servicio vía hayConexion). */
     var conexionDisponible = true
 
+    /** Preferencia de vehículo por defecto guardada (la consulta el servicio). */
+    var vehiculoPorDefecto: Vehiculo? = null
+
     override suspend fun hayConexion(): Boolean = conexionDisponible
+
+    override suspend fun guardarVehiculoPorDefecto(vehiculo: Vehiculo): Boolean {
+        vehiculoPorDefecto = vehiculo
+        return true
+    }
+
+    override suspend fun consultarVehiculoPorDefecto(): Vehiculo? = vehiculoPorDefecto
 }
