@@ -3,8 +3,10 @@ package com.example.paradigmasdesoftware.servicio
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseMapaRepo
 import com.example.paradigmasdesoftware.repositorio.GeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.MapaRepo
 
 /**
  * SUT (System Under Test) de las HU06 (alta por coordenadas) y HU07 (alta por
@@ -19,7 +21,8 @@ import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
 class LugarInteresServicio(
     private val lugarInteresRepo: LugarInteresRepo,
     private val autenticacionRepo: AutenticacionRepo,
-    private val geocodificadorRepo: GeocodificadorRepo = FirebaseGeocodificadorRepo()
+    private val geocodificadorRepo: GeocodificadorRepo = FirebaseGeocodificadorRepo(),
+    private val mapaRepo: MapaRepo = FirebaseMapaRepo()
 ) {
     suspend fun darAltaPorCoordenadas(
         emailUsuario: String,
@@ -86,6 +89,16 @@ class LugarInteresServicio(
         //   HU11-E03 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
         //   HU11-E02 -> InvalidPlaceDataException (si nombre está vacío)
         //   HU11-E01 -> crear LugarInteres desde el clic, guardarlo y devolverlo
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    suspend fun listarMarcadoresMapa(): List<LugarInteres> {
+        // TODO ATDD (HU12):
+        //   El servicio comprueba internamente sesión, conexión y servicio de mapas
+        //   HU12-E05 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU12-E04 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
+        //   HU12-E03 -> MapServiceUnavailableException (si !mapaRepo.hayDisponible())
+        //   HU12-E01/E02 -> devolver lugarInteresRepo.listarLugares() (con datos o vacía)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
