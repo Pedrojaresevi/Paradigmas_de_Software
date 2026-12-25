@@ -1,5 +1,7 @@
 package com.example.paradigmasdesoftware.repositorio
 
+import com.example.paradigmasdesoftware.modelo.Vehiculo
+
 /**
  * Implementación real contra Firebase (Firestore).
  * ATDD: sin implementar todavía, lanza error para que las pruebas de aceptación fallen.
@@ -7,6 +9,16 @@ package com.example.paradigmasdesoftware.repositorio
 class FirebaseRutaRepo : RutaRepo {
     override suspend fun hayConexion(): Boolean {
         // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    override suspend fun guardarVehiculoPorDefecto(vehiculo: Vehiculo): Boolean {
+        // TODO ATDD (HU27): implementar escribiendo Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    override suspend fun consultarVehiculoPorDefecto(): Vehiculo? {
+        // TODO ATDD (HU27): implementar leyendo Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
