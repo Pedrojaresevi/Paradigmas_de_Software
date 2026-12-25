@@ -72,4 +72,20 @@ class LugarInteresServicio(
         //   HU10-E01 -> devolver lugarInteresRepo.modificarLugar(lugar)
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun darAltaPorClicMapa(
+        emailUsuario: String,
+        nombre: String,
+        latitud: Double,
+        longitud: Double
+    ): LugarInteres {
+        // TODO ATDD (HU11):
+        //   El servicio valida internamente conexión, coordenadas y datos
+        //   (la sesión NO se valida: no aparece en los escenarios de la HU11)
+        //   HU11-E04 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
+        //   HU11-E03 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
+        //   HU11-E02 -> InvalidPlaceDataException (si nombre está vacío)
+        //   HU11-E01 -> crear LugarInteres desde el clic, guardarlo y devolverlo
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
