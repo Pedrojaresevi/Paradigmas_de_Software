@@ -3,23 +3,15 @@ package com.example.paradigmasdesoftware.servicio
 import com.example.paradigmasdesoftware.repositorio.RutaRepo
 
 /**
- * SUT (System Under Test) de la HU17: cálculo del precio de la ruta
- * según el tipo de combustible empleado.
+ * SUT (System Under Test) de la gestión de rutas.
  * Contiene la lógica de negocio (validaciones); el repositorio solo persiste.
  *
  * ATDD: implementación mínima SIN lógica para que las pruebas de aceptación fallen.
+ *
+ * Nota: la HU17 (selección del tipo de combustible del vehículo) vive ahora en
+ * [VehiculoServicio], porque el combustible es un atributo del vehículo. Los
+ * métodos de rutas se añadirán con las historias que los requieran.
  */
 class RutaServicio(
     private val rutaRepo: RutaRepo
-) {
-    suspend fun calcularPrecioRuta(tipoCombustible: String, distanciaKm: Double): Double {
-        // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
-        //   distanciaKm son datos reales de la ruta (no un booleano de control);
-        //   el servicio valida el tipo de combustible, la disponibilidad de la
-        //   ruta y la conexión internamente
-        //   HU17-E02 → InvalidFuelTypeException
-        //   HU17-E03 → RouteNotAvailableException
-        //   HU17-E04 → NoConnectionException
-        throw NotImplementedError("SUT sin implementar todavía")
-    }
-}
+)

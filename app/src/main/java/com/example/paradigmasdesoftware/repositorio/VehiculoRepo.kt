@@ -16,6 +16,15 @@ interface VehiculoRepo {
     suspend fun eliminarVehiculo(vehiculo: Vehiculo): Boolean
     suspend fun modificarVehiculo(vehiculo: Vehiculo): Boolean
 
+    /**
+     * Persiste el tipo de combustible o energía seleccionado como preferencia
+     * del vehículo (HU17).
+     */
+    suspend fun guardarTipoCombustible(vehiculo: Vehiculo, tipoCombustible: String): Boolean
+
+    /** Consulta: el servicio comprueba que el vehículo existe (HU17). */
+    suspend fun existeVehiculo(matricula: String): Boolean
+
     /** Consulta: el servicio comprueba la conexión real antes de operar. */
     suspend fun hayConexion(): Boolean
 }
