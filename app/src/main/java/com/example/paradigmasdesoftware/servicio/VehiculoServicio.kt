@@ -50,4 +50,15 @@ class VehiculoServicio(
         //   HU16-E03 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun guardarTipoCombustible(vehiculo: Vehiculo, tipoCombustible: String): Boolean {
+        // TODO ATDD (HU17):
+        //   El servicio valida internamente conexión, vehículo y tipo de combustible
+        //   (la sesión NO se valida: no aparece en los escenarios de la HU17)
+        //   HU17-E04 → NoConnectionException (si !vehiculoRepo.hayConexion())
+        //   HU17-E03 → VehicleNotFoundException (si !vehiculoRepo.existeVehiculo(vehiculo.matricula))
+        //   HU17-E02 → InvalidFuelTypeException (si tipoCombustible vacío o no soportado)
+        //   HU17-E01 → devolver vehiculoRepo.guardarTipoCombustible(vehiculo, tipoCombustible)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
