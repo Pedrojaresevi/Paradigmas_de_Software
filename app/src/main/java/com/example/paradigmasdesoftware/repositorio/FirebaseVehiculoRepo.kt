@@ -27,6 +27,16 @@ class FirebaseVehiculoRepo : VehiculoRepo {
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    override suspend fun guardarTipoCombustible(vehiculo: Vehiculo, tipoCombustible: String): Boolean {
+        // TODO ATDD (HU17): implementar con Firebase en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    override suspend fun existeVehiculo(matricula: String): Boolean {
+        // TODO ATDD (HU17): implementar con Firebase en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     override suspend fun hayConexion(): Boolean {
         // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")

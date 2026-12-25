@@ -36,5 +36,15 @@ class InMemoryVehiculoRepo : VehiculoRepo {
         return true
     }
 
+    /** Preferencias de combustible guardadas: matrícula -> tipo de combustible. */
+    val combustibles = mutableMapOf<String, String>()
+
+    override suspend fun guardarTipoCombustible(vehiculo: Vehiculo, tipoCombustible: String): Boolean {
+        combustibles[vehiculo.matricula] = tipoCombustible
+        return true
+    }
+
+    override suspend fun existeVehiculo(matricula: String): Boolean = vehiculos.containsKey(matricula)
+
     override suspend fun hayConexion(): Boolean = conexionDisponible
 }
