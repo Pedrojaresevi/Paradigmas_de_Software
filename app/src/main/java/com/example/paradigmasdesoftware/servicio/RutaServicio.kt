@@ -1,6 +1,11 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.EnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
 import com.example.paradigmasdesoftware.repositorio.RutaRepo
 
 /**
@@ -13,7 +18,9 @@ import com.example.paradigmasdesoftware.repositorio.RutaRepo
  * [VehiculoServicio], porque el combustible es un atributo del vehículo.
  */
 class RutaServicio(
-    private val rutaRepo: RutaRepo
+    private val rutaRepo: RutaRepo,
+    private val lugarInteresRepo: LugarInteresRepo = FirebaseLugarInteresRepo(),
+    private val enrutamientoRepo: EnrutamientoRepo = FirebaseEnrutamientoRepo()
 ) {
     suspend fun establecerVehiculoPorDefecto(vehiculo: Vehiculo?): Boolean {
         // TODO ATDD (HU27):
@@ -22,6 +29,19 @@ class RutaServicio(
         //   HU27-E02 -> InvalidVehicleDataException (si vehiculo == null o matrícula vacía)
         //   HU27-E03 -> NoConnectionException (si !rutaRepo.hayConexion())
         //   HU27-E01 -> devolver rutaRepo.guardarVehiculoPorDefecto(vehiculo)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    suspend fun obtenerRuta(origen: String, destino: String, metodoMovilidad: String): Ruta {
+        // TODO ATDD (HU18):
+        //   El servicio comprueba internamente conexión, lugares y método de movilidad
+        //   Métodos soportados: "coche", "a_pie", "bicicleta"
+        //   HU18-E05 -> NoConnectionException (si !enrutamientoRepo.hayConexion())
+        //   HU18-E02 -> PlaceNotFoundException (si origen o destino no están dados de alta
+        //               en lugarInteresRepo.listarLugares())
+        //   HU18-E03 -> InvalidMobilityMethodException (si metodoMovilidad no es soportado)
+        //   HU18-E04 -> RouteNotAvailableException (si enrutamientoRepo.calcularRuta(...) es null)
+        //   HU18-E01 -> devolver la ruta calculada (trayecto, distancia y duración)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
