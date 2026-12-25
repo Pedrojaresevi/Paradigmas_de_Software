@@ -22,4 +22,14 @@ class RutaServicio(
         //   HU17-E04 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun invertirRuta(): Boolean {
+        // TODO ATDD (HU27):
+        //   El servicio comprueba internamente los puntos y la conexión
+        //   HU27-E04 -> NoConnectionException (si !rutaRepo.hayConexion())
+        //   HU27-E02 -> RoutePointsNotDefinedException (si origen o destino es null)
+        //   HU27-E03 -> RouteNotAvailableException (si !rutaRepo.hayRutaInversa())
+        //   HU27-E01 -> guardarPuntos(destino, origen) intercambiados y devolver true
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
