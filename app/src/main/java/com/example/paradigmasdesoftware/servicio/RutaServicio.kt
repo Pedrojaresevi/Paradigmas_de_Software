@@ -3,6 +3,7 @@ package com.example.paradigmasdesoftware.servicio
 import com.example.paradigmasdesoftware.modelo.Calorias
 import com.example.paradigmasdesoftware.modelo.CosteCombustible
 import com.example.paradigmasdesoftware.modelo.Ruta
+import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.EnrutamientoRepo
@@ -90,6 +91,16 @@ class RutaServicio(
         //   HU22-E03 -> RouteNotAvailableException (si ruta == null o distanciaKm <= 0)
         //   HU22-E02 -> InvalidRouteDataException (si nombre está vacío)
         //   HU22-E01 -> rutaRepo.guardarRuta(RutaGuardada(nombre, ruta))
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    suspend fun listarRutasGuardadas(): List<RutaGuardada> {
+        // TODO ATDD (HU23):
+        //   El servicio comprueba internamente la conexión con la BBDD
+        //   (la sesión NO se valida: no aparece en los escenarios de la HU23)
+        //   HU23-E03 -> NoConnectionException (si !rutaRepo.hayConexion())
+        //   HU23-E01/E02 -> devolver rutaRepo.consultarRutasGuardadas()
+        //                   (con datos completos o lista vacía)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
