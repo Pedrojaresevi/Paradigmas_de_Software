@@ -20,6 +20,14 @@ interface EnrutamientoRepo {
         metodoMovilidad: String
     ): Ruta?
 
+    /** Calcula la ruta optimizada según el criterio elegido (HU21). */
+    suspend fun calcularRutaOptimizada(
+        origen: LugarInteres,
+        destino: LugarInteres,
+        metodoMovilidad: String,
+        criterio: String
+    ): Ruta?
+
     /** Consulta: estado real de la API de enrutamiento (HU18-E05). */
     suspend fun hayConexion(): Boolean
 }
