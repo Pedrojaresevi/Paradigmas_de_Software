@@ -32,4 +32,9 @@ class FirebaseRutaRepo : RutaRepo {
         // TODO ATDD (HU23): implementar leyendo Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun eliminarRuta(nombre: String): Boolean {
+        // TODO ATDD (HU24): implementar borrando en Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }

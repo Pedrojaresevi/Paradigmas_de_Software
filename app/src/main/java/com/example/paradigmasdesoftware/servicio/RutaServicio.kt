@@ -103,4 +103,13 @@ class RutaServicio(
         //                   (con datos completos o lista vacía)
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun eliminarRuta(nombre: String): Boolean {
+        // TODO ATDD (HU24):
+        //   El servicio valida internamente sesión y conexión
+        //   HU24-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU24-E02 -> NoConnectionException (si !rutaRepo.hayConexion())
+        //   HU24-E01 -> devolver rutaRepo.eliminarRuta(nombre)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
