@@ -23,6 +23,16 @@ class FirebaseRutaRepo : RutaRepo {
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    override suspend fun guardarTipoRutaPorDefecto(tipo: String): Boolean {
+        // TODO ATDD (HU28): implementar escribiendo Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    override suspend fun consultarTipoRutaPorDefecto(): String? {
+        // TODO ATDD (HU28): implementar leyendo Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     override suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean {
         // TODO ATDD (HU22): implementar escribiendo Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
