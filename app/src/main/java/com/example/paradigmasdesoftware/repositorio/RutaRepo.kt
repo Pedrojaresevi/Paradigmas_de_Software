@@ -27,4 +27,7 @@ interface RutaRepo {
 
     /** Consulta: devuelve todas las rutas guardadas del usuario (HU23). */
     suspend fun consultarRutasGuardadas(): List<RutaGuardada>
+
+    /** Elimina del historial la ruta guardada con el nombre indicado (HU24). */
+    suspend fun eliminarRuta(nombre: String): Boolean
 }
