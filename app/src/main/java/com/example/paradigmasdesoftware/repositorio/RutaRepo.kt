@@ -1,5 +1,7 @@
 package com.example.paradigmasdesoftware.repositorio
 
+import com.example.paradigmasdesoftware.modelo.Ruta
+import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 
 /**
@@ -7,9 +9,8 @@ import com.example.paradigmasdesoftware.modelo.Vehiculo
  * Permite intercambiar la implementación real (Firebase) por un doble en memoria
  * en las pruebas de aceptación.
  *
- * IMPORTANTE: este repositorio solo expone consultas y la preferencia de
- * vehículo por defecto; el resto de operaciones de guardado de rutas se
- * añadirán con las historias que las requieran.
+ * IMPORTANTE: este repositorio solo expone consultas y operaciones de guardado;
+ * las operaciones que falten se añadirán con las historias que las requieran.
  */
 interface RutaRepo {
     /** Consulta: el servicio comprueba la conexión real antes de operar. */
@@ -20,4 +21,7 @@ interface RutaRepo {
 
     /** Consulta: devuelve el vehículo por defecto o null si no hay preferencia (HU27). */
     suspend fun consultarVehiculoPorDefecto(): Vehiculo?
+
+    /** Persiste una ruta calculada con su nombre para consultarla más adelante (HU22). */
+    suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean
 }
