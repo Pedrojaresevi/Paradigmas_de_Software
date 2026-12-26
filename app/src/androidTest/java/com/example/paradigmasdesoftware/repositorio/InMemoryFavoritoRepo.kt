@@ -20,9 +20,12 @@ class InMemoryFavoritoRepo : FavoritoRepo {
         return true
     }
 
-    override suspend fun hayConexion(): Boolean = conexionDisponible
+    override suspend fun desmarcarFavorito(tipo: String, idElemento: String): Boolean {
+        return favoritos.remove(tipo to idElemento)
+    }
 
-    /** Consulta para el bloque THEN: ¿está el elemento marcado como favorito? */
-    fun esFavorito(tipo: String, idElemento: String): Boolean =
+    override suspend fun esFavorito(tipo: String, idElemento: String): Boolean =
         (tipo to idElemento) in favoritos
+
+    override suspend fun hayConexion(): Boolean = conexionDisponible
 }
