@@ -27,6 +27,15 @@ class FirebaseEnrutamientoRepo : EnrutamientoRepo {
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    override suspend fun calcularRutasAlternativas(
+        origen: LugarInteres,
+        destino: LugarInteres,
+        metodoMovilidad: String
+    ): List<Ruta> {
+        // TODO ATDD (HU21b): implementar llamando a la API de rutas en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     override suspend fun hayConexion(): Boolean {
         // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")

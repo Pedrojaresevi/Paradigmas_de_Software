@@ -75,6 +75,31 @@ class RutaServicio(
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    suspend fun obtenerRutaEconomica(
+        origen: String,
+        destino: String,
+        metodoMovilidad: String,
+        consumoMedioL100km: Double
+    ): Ruta {
+        // TODO ATDD (HU21b):
+        //   El servicio valida internamente sesión, puntos y disponibilidad de la API
+        //   (la sesión SÍ se valida: aparece en los escenarios de la HU21)
+        //   Orden: sesión -> datos -> API
+        //   HU21b-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU21b-E03 -> PlaceNotFoundException (si origen o destino no están dados de alta
+        //               en lugarInteresRepo.listarLugares())
+        //   HU21b-E02 -> MapServiceUnavailableException (si !enrutamientoRepo.hayConexion())
+        //   HU21b-E01 -> calcular el coste de cada alternativa de
+        //               enrutamientoRepo.calcularRutasAlternativas(...) con la
+        //               fórmula de la HU19 (distancia x consumoMedio x precio de
+        //               precioCombustibleRepo.consultarPrecioCombustible()) y
+        //               devolver la de menor coste;
+        //               RouteNotAvailableException si no hay alternativas;
+        //               FuelPriceNotAvailableException si el precio no responde
+        //               (ver HU19-E02)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     suspend fun calcularCosteCombustible(
         vehiculo: Vehiculo?,
         ruta: Ruta?,
