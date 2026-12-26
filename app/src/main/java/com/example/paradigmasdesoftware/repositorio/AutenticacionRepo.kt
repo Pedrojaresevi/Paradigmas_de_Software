@@ -21,4 +21,7 @@ interface AutenticacionRepo {
     suspend fun haySesionActiva(): Boolean
     suspend fun hayCredencialActiva(): Boolean
     suspend fun hayConexion(): Boolean
+
+    /** Reactiva la sesión persistida tras un reinicio inesperado (HU32). */
+    suspend fun restaurarSesion(): Boolean
 }
