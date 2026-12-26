@@ -1,5 +1,6 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.modelo.Calorias
 import com.example.paradigmasdesoftware.modelo.CosteCombustible
 import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.Vehiculo
@@ -66,6 +67,18 @@ class RutaServicio(
         //   HU19-E02 -> FuelPriceNotAvailableException (si consultarPrecioCombustible() == null)
         //   HU19-E01 -> litros = distanciaKm * consumoMedioL100km / 100
         //               coste = litros * precioPorLitro
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    suspend fun calcularCalorias(ruta: Ruta?): Calorias? {
+        // TODO ATDD (HU20):
+        //   El servicio valida internamente conexión, datos y método de movilidad
+        //   (la sesión NO se valida: no aparece en los escenarios de la HU20)
+        //   HU20-E04 -> NoConnectionException (si !rutaRepo.hayConexion())
+        //   HU20-E03 -> InvalidRouteDataException (si ruta == null o distanciaKm <= 0)
+        //   HU20-E02 -> devolver null si ruta.metodoMovilidad no es "a_pie" ni "bicicleta"
+        //               (método a motor: no aplica la métrica de esfuerzo)
+        //   HU20-E01 -> kcal = distanciaKm * factor ("a_pie": 55.0, "bicicleta": 28.0)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
