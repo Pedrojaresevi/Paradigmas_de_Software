@@ -1,14 +1,15 @@
 package com.example.paradigmasdesoftware.repositorio
 
+import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 
 /**
  * Doble en memoria de [RutaRepo] para ejecutar las pruebas de aceptación
  * de forma aislada de Firebase (patrón Repository).
  *
- * Expone su estado para que el bloque GIVEN prepare la conexión y la
+ * Expone su estado para que el GIVEN prepare la conexión y la
  * preferencia de vehículo por defecto, y el THEN verifique que la preferencia
- * queda guardada o que un error no la persiste.
+ * o la ruta quedan guardadas o que un error no las persiste.
  */
 class InMemoryRutaRepo : RutaRepo {
 
@@ -18,6 +19,9 @@ class InMemoryRutaRepo : RutaRepo {
     /** Preferencia de vehículo por defecto guardada (la consulta el servicio). */
     var vehiculoPorDefecto: Vehiculo? = null
 
+    /** Rutas guardadas del usuario (las verifica el THEN) (HU22). */
+    val rutasGuardadas = mutableListOf<RutaGuardada>()
+
     override suspend fun hayConexion(): Boolean = conexionDisponible
 
     override suspend fun guardarVehiculoPorDefecto(vehiculo: Vehiculo): Boolean {
@@ -26,4 +30,9 @@ class InMemoryRutaRepo : RutaRepo {
     }
 
     override suspend fun consultarVehiculoPorDefecto(): Vehiculo? = vehiculoPorDefecto
+
+    override suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean {
+        rutasGuardadas.add(rutaGuardada)
+        return true
+    }
 }

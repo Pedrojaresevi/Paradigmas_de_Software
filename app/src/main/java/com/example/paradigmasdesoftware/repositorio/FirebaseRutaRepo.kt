@@ -1,5 +1,6 @@
 package com.example.paradigmasdesoftware.repositorio
 
+import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 
 /**
@@ -19,6 +20,11 @@ class FirebaseRutaRepo : RutaRepo {
 
     override suspend fun consultarVehiculoPorDefecto(): Vehiculo? {
         // TODO ATDD (HU27): implementar leyendo Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    override suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean {
+        // TODO ATDD (HU22): implementar escribiendo Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }

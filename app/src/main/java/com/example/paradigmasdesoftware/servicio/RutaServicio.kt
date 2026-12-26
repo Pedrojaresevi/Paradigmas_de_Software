@@ -81,4 +81,15 @@ class RutaServicio(
         //   HU20-E01 -> kcal = distanciaKm * factor ("a_pie": 55.0, "bicicleta": 28.0)
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun guardarRuta(nombre: String, ruta: Ruta?): Boolean {
+        // TODO ATDD (HU22):
+        //   El servicio valida internamente conexión, ruta y nombre
+        //   (la sesión NO se valida: no aparece en los escenarios de la HU22)
+        //   HU22-E04 -> NoConnectionException (si !rutaRepo.hayConexion())
+        //   HU22-E03 -> RouteNotAvailableException (si ruta == null o distanciaKm <= 0)
+        //   HU22-E02 -> InvalidRouteDataException (si nombre está vacío)
+        //   HU22-E01 -> rutaRepo.guardarRuta(RutaGuardada(nombre, ruta))
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
