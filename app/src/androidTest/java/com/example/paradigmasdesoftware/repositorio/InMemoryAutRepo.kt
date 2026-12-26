@@ -61,4 +61,9 @@ class InMemoryAutRepo : AutenticacionRepo {
     override suspend fun hayCredencialActiva(): Boolean = credencialActiva
 
     override suspend fun hayConexion(): Boolean = conexionDisponible
+
+    override suspend fun restaurarSesion(): Boolean {
+        sesionActiva = true
+        return true
+    }
 }
