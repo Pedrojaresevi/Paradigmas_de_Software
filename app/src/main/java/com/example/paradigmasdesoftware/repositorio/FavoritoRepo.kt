@@ -13,6 +13,12 @@ interface FavoritoRepo {
     /** Marca como favorito el elemento indicado y devuelve si el guardado fue exitoso (HU26). */
     suspend fun marcarFavorito(tipo: String, idElemento: String): Boolean
 
+    /** Desmarca como favorito el elemento indicado (HU29). */
+    suspend fun desmarcarFavorito(tipo: String, idElemento: String): Boolean
+
+    /** Consulta: ¿el elemento tiene la marca de favorito? (HU29-E03). */
+    suspend fun esFavorito(tipo: String, idElemento: String): Boolean
+
     /** Consulta: estado real de la conexión con la BBDD (HU26-E02). */
     suspend fun hayConexion(): Boolean
 }

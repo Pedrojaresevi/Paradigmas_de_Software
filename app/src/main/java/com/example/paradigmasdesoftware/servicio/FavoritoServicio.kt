@@ -31,4 +31,17 @@ class FavoritoServicio(
         //   (LugarInteresServicio, VehiculoServicio y RutaServicio)
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun desmarcarFavorito(tipo: String, idElemento: String): Boolean {
+        // TODO ATDD (HU29):
+        //   El servicio valida internamente sesión, conexión y la marca actual
+        //   (la sesión SÍ se valida: aparece en los escenarios de la HU29)
+        //   Orden: sesión -> conexión -> marca
+        //   HU29-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU29-E02 -> NoConnectionException (si !favoritoRepo.hayConexion())
+        //   HU29-E03 -> NotFavoriteException (si !favoritoRepo.esFavorito(tipo, idElemento))
+        //   HU29-E01 -> devolver favoritoRepo.desmarcarFavorito(tipo, idElemento)
+        //   Fase verde: el elemento se reordena fuera del inicio del listado
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
