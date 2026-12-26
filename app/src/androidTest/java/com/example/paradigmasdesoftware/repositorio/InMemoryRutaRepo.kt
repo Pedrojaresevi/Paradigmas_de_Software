@@ -41,4 +41,8 @@ class InMemoryRutaRepo : RutaRepo {
     override suspend fun eliminarRuta(nombre: String): Boolean {
         return rutasGuardadas.removeAll { it.nombre == nombre }
     }
+
+    override suspend fun consultarRuta(nombre: String): RutaGuardada? {
+        return rutasGuardadas.find { it.nombre == nombre }
+    }
 }
