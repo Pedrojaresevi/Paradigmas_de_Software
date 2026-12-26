@@ -24,4 +24,7 @@ interface RutaRepo {
 
     /** Persiste una ruta calculada con su nombre para consultarla más adelante (HU22). */
     suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean
+
+    /** Consulta: devuelve todas las rutas guardadas del usuario (HU23). */
+    suspend fun consultarRutasGuardadas(): List<RutaGuardada>
 }

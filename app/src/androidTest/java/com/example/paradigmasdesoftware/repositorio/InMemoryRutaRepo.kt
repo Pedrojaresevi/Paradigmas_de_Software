@@ -35,4 +35,6 @@ class InMemoryRutaRepo : RutaRepo {
         rutasGuardadas.add(rutaGuardada)
         return true
     }
+
+    override suspend fun consultarRutasGuardadas(): List<RutaGuardada> = rutasGuardadas
 }

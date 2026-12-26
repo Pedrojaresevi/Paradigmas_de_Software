@@ -27,4 +27,9 @@ class FirebaseRutaRepo : RutaRepo {
         // TODO ATDD (HU22): implementar escribiendo Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun consultarRutasGuardadas(): List<RutaGuardada> {
+        // TODO ATDD (HU23): implementar leyendo Firestore en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
