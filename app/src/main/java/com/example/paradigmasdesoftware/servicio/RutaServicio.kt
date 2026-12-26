@@ -112,4 +112,15 @@ class RutaServicio(
         //   HU24-E01 -> devolver rutaRepo.eliminarRuta(nombre)
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun consultarRuta(nombre: String): RutaGuardada? {
+        // TODO ATDD (HU25):
+        //   El servicio valida internamente sesión y conexión
+        //   HU25-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU25-E02 -> NoConnectionException (si !rutaRepo.hayConexion())
+        //   HU25-E01 -> devolver la ruta guardada con su trazado y métricas
+        //               (trazado, distancia y duración; el coste se calcula
+        //               con la HU19) o null si no existe
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }

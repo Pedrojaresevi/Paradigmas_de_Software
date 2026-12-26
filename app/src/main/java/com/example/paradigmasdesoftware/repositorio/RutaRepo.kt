@@ -30,4 +30,7 @@ interface RutaRepo {
 
     /** Elimina del historial la ruta guardada con el nombre indicado (HU24). */
     suspend fun eliminarRuta(nombre: String): Boolean
+
+    /** Consulta: devuelve la ruta guardada con el nombre indicado o null si no existe (HU25). */
+    suspend fun consultarRuta(nombre: String): RutaGuardada?
 }
