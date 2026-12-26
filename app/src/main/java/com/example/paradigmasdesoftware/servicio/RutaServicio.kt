@@ -1,11 +1,16 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.modelo.CosteCombustible
 import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.EnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseAutRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.FirebasePrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.PrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.RutaRepo
 
 /**
@@ -20,7 +25,9 @@ import com.example.paradigmasdesoftware.repositorio.RutaRepo
 class RutaServicio(
     private val rutaRepo: RutaRepo,
     private val lugarInteresRepo: LugarInteresRepo = FirebaseLugarInteresRepo(),
-    private val enrutamientoRepo: EnrutamientoRepo = FirebaseEnrutamientoRepo()
+    private val enrutamientoRepo: EnrutamientoRepo = FirebaseEnrutamientoRepo(),
+    private val autenticacionRepo: AutenticacionRepo = FirebaseAutRepo(),
+    private val precioCombustibleRepo: PrecioCombustibleRepo = FirebasePrecioCombustibleRepo()
 ) {
     suspend fun establecerVehiculoPorDefecto(vehiculo: Vehiculo?): Boolean {
         // TODO ATDD (HU27):
@@ -42,6 +49,23 @@ class RutaServicio(
         //   HU18-E03 -> InvalidMobilityMethodException (si metodoMovilidad no es soportado)
         //   HU18-E04 -> RouteNotAvailableException (si enrutamientoRepo.calcularRuta(...) es null)
         //   HU18-E01 -> devolver la ruta calculada (trayecto, distancia y duración)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    suspend fun calcularCosteCombustible(
+        vehiculo: Vehiculo?,
+        ruta: Ruta?,
+        consumoMedioL100km: Double
+    ): CosteCombustible {
+        // TODO ATDD (HU19):
+        //   El servicio valida internamente sesión, datos y API de precios
+        //   HU19-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU19-E03 -> InvalidVehicleDataException (si vehiculo == null o matrícula vacía)
+        //   HU19-E03 -> InvalidRouteDataException (si ruta == null, distanciaKm <= 0
+        //               o consumoMedioL100km <= 0)
+        //   HU19-E02 -> FuelPriceNotAvailableException (si consultarPrecioCombustible() == null)
+        //   HU19-E01 -> litros = distanciaKm * consumoMedioL100km / 100
+        //               coste = litros * precioPorLitro
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
