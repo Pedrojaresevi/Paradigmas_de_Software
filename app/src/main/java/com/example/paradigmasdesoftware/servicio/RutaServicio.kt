@@ -54,6 +54,27 @@ class RutaServicio(
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    suspend fun obtenerRutaOptimizada(
+        origen: String,
+        destino: String,
+        metodoMovilidad: String,
+        criterio: String
+    ): Ruta {
+        // TODO ATDD (HU21a):
+        //   El servicio valida internamente sesión, puntos y disponibilidad de la API
+        //   (la sesión SÍ se valida: aparece en los escenarios de la HU21)
+        //   Orden: sesión -> datos -> API
+        //   HU21a-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU21a-E03 -> PlaceNotFoundException (si origen o destino no están dados de alta
+        //               en lugarInteresRepo.listarLugares())
+        //   HU21a-E02 -> MapServiceUnavailableException (si !enrutamientoRepo.hayConexion())
+        //   HU21a-E01 -> devolver enrutamientoRepo.calcularRutaOptimizada(...,
+        //               criterio) con el trayecto optimizado según el criterio
+        //               elegido ("rapida" -> menor duración, "corta" -> menor
+        //               distancia); RouteNotAvailableException si es null
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     suspend fun calcularCosteCombustible(
         vehiculo: Vehiculo?,
         ruta: Ruta?,

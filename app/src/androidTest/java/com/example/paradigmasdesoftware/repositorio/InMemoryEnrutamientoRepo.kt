@@ -35,5 +35,40 @@ class InMemoryEnrutamientoRepo : EnrutamientoRepo {
         )
     }
 
+    override suspend fun calcularRutaOptimizada(
+        origen: LugarInteres,
+        destino: LugarInteres,
+        metodoMovilidad: String,
+        criterio: String
+    ): Ruta? {
+        // Trayecto irrealizable: la API no devuelve ruta
+        if (!rutaPosible) return null
+        // Simula la respuesta de la API honrando el criterio seleccionado:
+        // "rapida" -> menor duración, "corta" -> menor distancia
+        return when (criterio) {
+            "rapida" -> Ruta(
+                origen = origen.nombre,
+                destino = destino.nombre,
+                metodoMovilidad = metodoMovilidad,
+                distanciaKm = 12.4,
+                duracionMinutos = 15.0
+            )
+            "corta" -> Ruta(
+                origen = origen.nombre,
+                destino = destino.nombre,
+                metodoMovilidad = metodoMovilidad,
+                distanciaKm = 9.8,
+                duracionMinutos = 18.0
+            )
+            else -> Ruta(
+                origen = origen.nombre,
+                destino = destino.nombre,
+                metodoMovilidad = metodoMovilidad,
+                distanciaKm = 12.4,
+                duracionMinutos = 18.0
+            )
+        }
+    }
+
     override suspend fun hayConexion(): Boolean = conexionDisponible
 }
