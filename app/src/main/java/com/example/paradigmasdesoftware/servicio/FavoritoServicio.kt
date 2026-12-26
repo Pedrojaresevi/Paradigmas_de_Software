@@ -44,4 +44,18 @@ class FavoritoServicio(
         //   Fase verde: el elemento se reordena fuera del inicio del listado
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    suspend fun filtrarFavoritos(tipo: String, idsElementos: List<String>): List<String> {
+        // TODO ATDD (HU30):
+        //   El servicio valida internamente la conexión con la BBDD
+        //   (la sesión NO se valida: no aparece en los escenarios de la HU30)
+        //   HU30-E03 -> NoConnectionException (si !favoritoRepo.hayConexion())
+        //   HU30-E01 -> devolver los idsElementos que estén marcados como
+        //               favorito del tipo indicado (filtrando con
+        //               favoritoRepo.esFavorito(tipo, id) y conservando el
+        //               orden de la lista original; sin mezclar tipos)
+        //   HU30-E02 -> devolver lista vacía si ningún elemento es favorito
+        //               (sin excepción: búsqueda vacía válida)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
