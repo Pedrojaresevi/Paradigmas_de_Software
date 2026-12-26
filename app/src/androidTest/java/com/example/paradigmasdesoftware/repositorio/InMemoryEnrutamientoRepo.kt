@@ -70,5 +70,32 @@ class InMemoryEnrutamientoRepo : EnrutamientoRepo {
         }
     }
 
+    override suspend fun calcularRutasAlternativas(
+        origen: LugarInteres,
+        destino: LugarInteres,
+        metodoMovilidad: String
+    ): List<Ruta> {
+        // Sin ruta posible: la API no devuelve alternativas
+        if (!rutaPosible) return emptyList()
+        // Simula dos alternativas reales de la API: una más rápida y otra
+        // más corta (esta última cuesta menos en combustible)
+        return listOf(
+            Ruta(
+                origen = origen.nombre,
+                destino = destino.nombre,
+                metodoMovilidad = metodoMovilidad,
+                distanciaKm = 12.4,
+                duracionMinutos = 18.0
+            ),
+            Ruta(
+                origen = origen.nombre,
+                destino = destino.nombre,
+                metodoMovilidad = metodoMovilidad,
+                distanciaKm = 9.8,
+                duracionMinutos = 22.0
+            )
+        )
+    }
+
     override suspend fun hayConexion(): Boolean = conexionDisponible
 }

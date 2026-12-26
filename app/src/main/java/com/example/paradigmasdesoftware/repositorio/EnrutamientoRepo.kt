@@ -28,6 +28,13 @@ interface EnrutamientoRepo {
         criterio: String
     ): Ruta?
 
+    /** Devuelve las rutas alternativas entre dos puntos para elegir la más económica (HU21b). */
+    suspend fun calcularRutasAlternativas(
+        origen: LugarInteres,
+        destino: LugarInteres,
+        metodoMovilidad: String
+    ): List<Ruta>
+
     /** Consulta: estado real de la API de enrutamiento (HU18-E05). */
     suspend fun hayConexion(): Boolean
 }
