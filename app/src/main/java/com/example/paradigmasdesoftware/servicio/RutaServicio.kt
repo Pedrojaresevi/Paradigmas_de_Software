@@ -41,6 +41,25 @@ class RutaServicio(
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    suspend fun establecerTipoRutaPorDefecto(tipo: String): Boolean {
+        // TODO ATDD (HU28):
+        //   El servicio valida internamente la selección y la conexión
+        //   (la sesión NO se valida: no aparece en los escenarios de la HU28)
+        //   Tipos soportados: "rapida", "corta", "economica"
+        //   HU28-E02 -> InvalidRouteDataException (si el tipo no está soportado)
+        //   HU28-E03 -> NoConnectionException (si !rutaRepo.hayConexion())
+        //   HU28-E01 -> devolver rutaRepo.guardarTipoRutaPorDefecto(tipo)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    suspend fun obtenerTipoRutaPorDefecto(): String? {
+        // TODO ATDD (HU28):
+        //   Preferencia que se aplica por defecto en nuevas búsquedas de ruta;
+        //   en fase verde se delega en rutaRepo.consultarTipoRutaPorDefecto()
+        //   y la usan obtenerRutaOptimizada / obtenerRutaEconomica (HU21)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     suspend fun obtenerRuta(origen: String, destino: String, metodoMovilidad: String): Ruta {
         // TODO ATDD (HU18):
         //   El servicio comprueba internamente conexión, lugares y método de movilidad

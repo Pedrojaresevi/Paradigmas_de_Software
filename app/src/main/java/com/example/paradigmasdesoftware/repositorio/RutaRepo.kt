@@ -22,6 +22,12 @@ interface RutaRepo {
     /** Consulta: devuelve el vehículo por defecto o null si no hay preferencia (HU27). */
     suspend fun consultarVehiculoPorDefecto(): Vehiculo?
 
+    /** Persiste el tipo de ruta por defecto: "rapida", "corta" o "economica" (HU28). */
+    suspend fun guardarTipoRutaPorDefecto(tipo: String): Boolean
+
+    /** Consulta: devuelve el tipo de ruta por defecto o null si no hay preferencia (HU28). */
+    suspend fun consultarTipoRutaPorDefecto(): String?
+
     /** Persiste una ruta calculada con su nombre para consultarla más adelante (HU22). */
     suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean
 
