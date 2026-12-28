@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.MapServiceUnavailableExcepti
 import com.example.paradigmasdesoftware.excepciones.PlaceNotFoundException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -103,8 +104,32 @@ class ObtenerRutaEconomicaAT {
             assertEquals("coche", economica.metodoMovilidad)
             assertEquals(9.8, economica.distanciaKm, 0.0001)
             // Estado: la selección consulta el precio real del combustible
-            // (API de precios de Minetur), no solo la distancia
-            assertTrue(repoPrecio.consultas >= 1)
+            // (API de precios de Minetur) EXACTAMENTE UNA VEZ, no solo la
+            // distancia: sin precio no hay forma de saber cuál sale más barata
+            assertEquals(1, repoPrecio.consultas)
+
+            // THEN: el coste de la alternativa elegida es el de la fórmula de
+            // la HU19 (distancia x consumo x precio) y es MENOR que el de la
+            // alternativa de 12.4 km, que es la que se descarta
+            val vehiculo = Vehiculo(
+                matricula = "1234ABC",
+                marca = "Seat",
+                modelo = "León",
+                emailUsuario = "ana@uji.es"
+            )
+            val costeElegido = servicioRuta.calcularCosteCombustible(
+                vehiculo = vehiculo,
+                ruta = economica,
+                consumoMedioL100km = 7.0
+            )
+            val costeDescartado = servicioRuta.calcularCosteCombustible(
+                vehiculo = vehiculo,
+                ruta = economica.copy(distanciaKm = 12.4),
+                consumoMedioL100km = 7.0
+            )
+            assertEquals(9.8 * 7.0 / 100 * 1.45, costeElegido.costeEuros, 0.0001)
+            assertEquals(12.4 * 7.0 / 100 * 1.45, costeDescartado.costeEuros, 0.0001)
+            assertTrue(costeElegido.costeEuros < costeDescartado.costeEuros)
         }
     }
 
