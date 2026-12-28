@@ -51,6 +51,12 @@ class InMemoryRutaRepo : RutaRepo {
     override suspend fun consultarTipoRutaPorDefecto(emailUsuario: String): String? =
         tiposRutaPorDefecto[emailUsuario]
 
+    override suspend fun limpiarPreferencias(emailUsuario: String) {
+        vehiculosPorDefecto.remove(emailUsuario)
+        modosMovilidadPorDefecto.remove(emailUsuario)
+        tiposRutaPorDefecto.remove(emailUsuario)
+    }
+
     override suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean {
         rutasGuardadas.add(rutaGuardada)
         return true

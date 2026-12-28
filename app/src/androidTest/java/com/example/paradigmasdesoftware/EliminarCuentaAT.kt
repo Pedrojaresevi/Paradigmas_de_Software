@@ -17,7 +17,9 @@ import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.CuentaServicio
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -63,23 +65,33 @@ class EliminarCuentaAT {
         )
     }
 
-    /** Rellena el repositorio con datos PROPIOS del usuario indicado. */
-    private suspend fun crearDatosDelUsuario(email: String) {
-        repoLugar.lugares["Valencia"] = LugarInteres(
-            nombre = "Valencia",
+    /**
+     * Rellena el repositorio con datos PROPIOS del usuario indicado: un
+     * lugar, un vehículo, una ruta guardada y un favorito. Las claves se
+     * reciben para poder sembrar TAMBIÉN los datos de otra persona (HU04-E01)
+     * sin que se solapen con los del usuario principal.
+     */
+    private suspend fun crearDatosDelUsuario(
+        email: String,
+        nombreLugar: String = "Valencia",
+        matricula: String = "1234ABC",
+        nombreRuta: String = "Ir a la playa"
+    ) {
+        repoLugar.lugares[nombreLugar] = LugarInteres(
+            nombre = nombreLugar,
             latitud = 39.4699,
             longitud = -0.3763,
             emailUsuario = email
         )
-        repoVehiculo.vehiculos["1234ABC"] = Vehiculo(
-            matricula = "1234ABC",
+        repoVehiculo.vehiculos[matricula] = Vehiculo(
+            matricula = matricula,
             marca = "Seat",
             modelo = "León",
             emailUsuario = email
         )
         repoRuta.guardarRuta(
             RutaGuardada(
-                nombre = "Ir a la playa",
+                nombre = nombreRuta,
                 ruta = Ruta(
                     origen = "Playa de Burriana",
                     destino = "Castillo de Sagunto",
@@ -90,7 +102,7 @@ class EliminarCuentaAT {
                 emailUsuario = email
             )
         )
-        repoFavorito.marcarFavorito(email, "lugar", "Valencia")
+        repoFavorito.marcarFavorito(email, "lugar", nombreLugar)
     }
 
     // ---------- HU04-E01 (Válido: Eliminación confirmada) ----------
@@ -99,13 +111,25 @@ class EliminarCuentaAT {
         runBlocking {
             // GIVEN: el usuario está registrado y hay sesión activa;
             // acepta la confirmación del aviso de eliminación y tiene datos
-            // propios en la aplicación
+            // propios en la aplicación, además de su preferencia de ruta
             val email = "rayanD@gmail.com"
             repoCuenta.usuarios[email] = Usuario(email = email)
             // la sesión es SUYA: es rayanD quien está logueado
             repoAuth.usuarioEnSesion = Usuario(email = email)
             val confirmacion = true
             crearDatosDelUsuario(email)
+            repoRuta.guardarTipoRutaPorDefecto(email, "rapida")
+
+            // GIVEN: y OTRA PERSONA tiene también sus datos en la aplicación
+            val otroEmail = "pedroJ@gmail.com"
+            repoCuenta.usuarios[otroEmail] = Usuario(email = otroEmail)
+            crearDatosDelUsuario(
+                otroEmail,
+                nombreLugar = "Bilbao",
+                matricula = "5555XYZ",
+                nombreRuta = "Ruta de Pedro"
+            )
+            repoRuta.guardarTipoRutaPorDefecto(otroEmail, "economica")
 
             // WHEN: se trata de borrar la cuenta
             val resultado = servicioCuenta.eliminarCuenta(email, confirmacion)
@@ -113,11 +137,25 @@ class EliminarCuentaAT {
             // THEN: la cuenta se elimina correctamente
             assertTrue(resultado)
             assertFalse(repoCuenta.usuarios.containsKey(email))
-            // THEN: JUNTO CON TODOS SUS DATOS ASOCIADOS no queda nada suyo
-            assertTrue(repoLugar.lugares.isEmpty())
-            assertTrue(repoVehiculo.vehiculos.isEmpty())
-            assertTrue(repoRuta.rutasGuardadas.isEmpty())
-            assertTrue(repoFavorito.favoritos.isEmpty())
+            // THEN: JUNTO CON TODOS SUS DATOS ASOCIADOS no queda nada SUYO
+            assertTrue(repoLugar.lugares.values.none { it.emailUsuario == email })
+            assertTrue(repoVehiculo.vehiculos.values.none { it.emailUsuario == email })
+            assertTrue(repoRuta.rutasGuardadas.none { it.emailUsuario == email })
+            assertEquals(0, repoFavorito.listarFavoritos(email).size)
+            // ...tampoco sus preferencias por defecto (HU27 y HU28)
+            assertNull(repoRuta.consultarVehiculoPorDefecto(email))
+            assertNull(repoRuta.consultarTipoRutaPorDefecto(email))
+            // THEN: y se CIERRA LA SESIÓN ACTIVA (HU04-E01 Then del PDF:
+            // "cierra la sesión activa")
+            assertFalse(repoAuth.sesionActiva)
+            // THEN: los datos de OTRA PERSONA permanecen intactos (una
+            // implementación que borrara todo lo que hay en la BBDD no sirve)
+            assertTrue(repoCuenta.usuarios.containsKey(otroEmail))
+            assertTrue(repoLugar.lugares.containsKey("Bilbao"))
+            assertTrue(repoVehiculo.vehiculos.containsKey("5555XYZ"))
+            assertTrue(repoRuta.rutasGuardadas.any { it.nombre == "Ruta de Pedro" })
+            assertEquals(true, repoFavorito.esFavorito(otroEmail, "lugar", "Bilbao"))
+            assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto(otroEmail))
         }
     }
 

@@ -36,7 +36,15 @@ class CuentaServicio(
         //             el de autenticacionRepo.obtenerUsuarioActual(): nadie
         //             puede borrar la cuenta de otra persona
         // HU04-E01 -> eliminar la cuenta Y todos sus datos asociados:
-        //             lugares, vehículos, rutas guardadas y favoritos
+        //             lugares, vehículos, rutas guardadas, favoritos y
+        //             preferencias por defecto (rutaRepo.limpiarPreferencias).
+        //             SOLO los datos de ESTE email: los de cualquier otra
+        //             persona permanecen intactos (una implementación que
+        //             borrara todo lo que hay en la BBDD no valdría)
+        //             y, al terminar, CERRAR LA SESIÓN ACTIVA
+        //             (HU04-E01 Then del PDF: "junto con todos sus datos
+        //             asociados, cierra la sesión activa")
+        //             -> autenticacionRepo.cerrarSesion()
         throw NotImplementedError("SUT sin implementar todavía")
     }
 

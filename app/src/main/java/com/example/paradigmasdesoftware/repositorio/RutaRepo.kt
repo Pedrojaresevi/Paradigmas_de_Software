@@ -44,6 +44,15 @@ interface RutaRepo {
     /** Consulta: tipo de ruta por defecto de ese usuario o null si no hay preferencia (HU28). */
     suspend fun consultarTipoRutaPorDefecto(emailUsuario: String): String?
 
+    /**
+     * Borra TODAS las preferencias por defecto del usuario indicado (HU27 y
+     * HU28): vehículo, modo de transporte y tipo de ruta. Se usa al eliminar
+     * la cuenta (HU04-E01: "todos sus datos asociados") y al reetiquetar los
+     * datos cuando el usuario cambia su correo (HU05-E01), de modo que no
+     * queda ninguna preferencia huérfana bajo el correo viejo.
+     */
+    suspend fun limpiarPreferencias(emailUsuario: String)
+
     /** Persiste una ruta calculada con su nombre para consultarla más adelante (HU22). */
     suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean
 

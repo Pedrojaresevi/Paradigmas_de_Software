@@ -46,6 +46,13 @@ class FirebaseRutaRepo : RutaRepo {
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    override suspend fun limpiarPreferencias(emailUsuario: String) {
+        // TODO ATDD (HU04/HU05): implementar borrando las preferencias de ESTE
+        // usuario en Firestore (vehículo, modo de transporte y tipo de ruta)
+        // en mini-iteraciones; las de otra cuenta jamás se tocan
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     override suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean {
         // TODO ATDD (HU22): implementar escribiendo Firestore en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
