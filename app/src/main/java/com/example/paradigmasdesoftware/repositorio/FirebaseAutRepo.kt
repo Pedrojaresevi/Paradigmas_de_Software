@@ -43,6 +43,11 @@ class FirebaseAutRepo : AutenticacionRepo {
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    override suspend fun obtenerUsuarioActual(): Usuario? {
+        // TODO ATDD: implementar consultando FirebaseAuth.currentUser en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
     override suspend fun restaurarSesion(): Boolean {
         // TODO ATDD (HU32): implementar reactivando la sesión en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")

@@ -22,6 +22,13 @@ interface AutenticacionRepo {
     suspend fun hayCredencialActiva(): Boolean
     suspend fun hayConexion(): Boolean
 
+    /**
+     * Consulta: devuelve el usuario que tiene la sesión abierta o null si no
+     * hay nadie logueado. Es la identidad con la que cada servicio decide qué
+     * datos son SUYOS: nadie puede leer los datos de otra persona.
+     */
+    suspend fun obtenerUsuarioActual(): Usuario?
+
     /** Reactiva la sesión persistida tras un reinicio inesperado (HU32). */
     suspend fun restaurarSesion(): Boolean
 }

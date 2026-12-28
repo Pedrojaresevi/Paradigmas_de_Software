@@ -3,9 +3,17 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.OperationCancelledException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
+import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.modelo.Ruta
+import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Usuario
+import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryCuentaRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.CuentaServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
@@ -29,6 +37,10 @@ class EliminarCuentaAT {
 
     private lateinit var repoCuenta: InMemoryCuentaRepo
     private lateinit var repoAuth: InMemoryAutRepo
+    private lateinit var repoLugar: InMemoryLugarInteresRepo
+    private lateinit var repoVehiculo: InMemoryVehiculoRepo
+    private lateinit var repoRuta: InMemoryRutaRepo
+    private lateinit var repoFavorito: InMemoryFavoritoRepo
     private lateinit var servicioCuenta: CuentaServicio
 
     @Before
@@ -36,7 +48,48 @@ class EliminarCuentaAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoCuenta = InMemoryCuentaRepo()
         repoAuth = InMemoryAutRepo()
-        servicioCuenta = CuentaServicio(repoCuenta, repoAuth)
+        repoLugar = InMemoryLugarInteresRepo()
+        repoVehiculo = InMemoryVehiculoRepo()
+        repoRuta = InMemoryRutaRepo()
+        repoFavorito = InMemoryFavoritoRepo()
+        servicioCuenta = CuentaServicio(
+            repoCuenta,
+            repoAuth,
+            repoLugar,
+            repoVehiculo,
+            repoRuta,
+            repoFavorito
+        )
+    }
+
+    /** Rellena el repositorio con datos PROPIOS del usuario indicado. */
+    private suspend fun crearDatosDelUsuario(email: String) {
+        repoLugar.lugares["Valencia"] = LugarInteres(
+            nombre = "Valencia",
+            latitud = 39.4699,
+            longitud = -0.3763,
+            emailUsuario = email
+        )
+        repoVehiculo.vehiculos["1234ABC"] = Vehiculo(
+            matricula = "1234ABC",
+            marca = "Seat",
+            modelo = "León",
+            emailUsuario = email
+        )
+        repoRuta.guardarRuta(
+            RutaGuardada(
+                nombre = "Ir a la playa",
+                ruta = Ruta(
+                    origen = "Playa de Burriana",
+                    destino = "Castillo de Sagunto",
+                    metodoMovilidad = "coche",
+                    distanciaKm = 12.4,
+                    duracionMinutos = 18.0
+                ),
+                emailUsuario = email
+            )
+        )
+        repoFavorito.marcarFavorito(email, "lugar", "Valencia")
     }
 
     // ---------- HU04-E01 (Válido: Eliminación confirmada) ----------
@@ -44,11 +97,13 @@ class EliminarCuentaAT {
     fun HU04_E01() {
         runBlocking {
             // GIVEN: el usuario está registrado y hay sesión activa;
-            // acepta la confirmación del aviso de eliminación
+            // acepta la confirmación del aviso de eliminación y tiene datos
+            // propios en la aplicación
             val email = "rayanD@gmail.com"
             repoCuenta.usuarios[email] = Usuario(email = email)
             repoAuth.sesionActiva = true
             val confirmacion = true
+            crearDatosDelUsuario(email)
 
             // WHEN: se trata de borrar la cuenta
             val resultado = servicioCuenta.eliminarCuenta(email, confirmacion)
@@ -56,6 +111,11 @@ class EliminarCuentaAT {
             // THEN: la cuenta se elimina correctamente
             assertTrue(resultado)
             assertFalse(repoCuenta.usuarios.containsKey(email))
+            // THEN: JUNTO CON TODOS SUS DATOS ASOCIADOS no queda nada suyo
+            assertTrue(repoLugar.lugares.isEmpty())
+            assertTrue(repoVehiculo.vehiculos.isEmpty())
+            assertTrue(repoRuta.rutasGuardadas.isEmpty())
+            assertTrue(repoFavorito.favoritos.isEmpty())
         }
     }
 

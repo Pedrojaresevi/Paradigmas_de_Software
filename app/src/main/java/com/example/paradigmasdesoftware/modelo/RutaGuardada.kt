@@ -6,5 +6,7 @@ package com.example.paradigmasdesoftware.modelo
  */
 data class RutaGuardada(
     val nombre: String,
-    val ruta: Ruta
+    val ruta: Ruta,
+    /** Email del usuario propietario de la ruta guardada (aislamiento por usuario). */
+    val emailUsuario: String = ""
 )

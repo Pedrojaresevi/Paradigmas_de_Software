@@ -45,9 +45,9 @@ class FiltrarFavoritosAT {
             // GIVEN: hay conexión a la BBDD y existen elementos marcados como
             // favorito en cada lista consultada
             repoFavorito.conexionDisponible = true
-            repoFavorito.favoritos.add("lugar" to "Playa de Burriana")
-            repoFavorito.favoritos.add("lugar" to "Castillo de Sagunto")
-            repoFavorito.favoritos.add("vehiculo" to "1234ABC")
+            repoFavorito.marcarFavorito("ana@uji.es", "lugar", "Playa de Burriana")
+            repoFavorito.marcarFavorito("ana@uji.es", "lugar", "Castillo de Sagunto")
+            repoFavorito.marcarFavorito("ana@uji.es", "vehiculo", "1234ABC")
 
             // WHEN: se aplica el filtro por favoritos a la lista de lugares
             val lugares = servicioFavorito.filtrarFavoritos(
@@ -105,7 +105,7 @@ class FiltrarFavoritosAT {
             // GIVEN: se solicita el filtrado por favoritos pero ocurre una
             // pérdida de conexión con la base de datos
             repoFavorito.conexionDisponible = false
-            repoFavorito.favoritos.add("lugar" to "Playa de Burriana")
+            repoFavorito.marcarFavorito("ana@uji.es", "lugar", "Playa de Burriana")
 
             // WHEN: se intenta filtrar sin conexión
             // THEN: NO se filtra → NoConnectionException

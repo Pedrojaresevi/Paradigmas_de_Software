@@ -41,10 +41,10 @@ class DesmarcarFavoritoAT {
     }
 
     /** Prepara el estado real: los tres tipos ya marcados como favoritos. */
-    private fun marcarFavoritosPrevios() {
-        repoFavorito.favoritos.add("lugar" to "Playa de Burriana")
-        repoFavorito.favoritos.add("vehiculo" to "1234ABC")
-        repoFavorito.favoritos.add("ruta" to "Ir a la playa")
+    private suspend fun marcarFavoritosPrevios() {
+        repoFavorito.marcarFavorito("ana@uji.es", "lugar", "Playa de Burriana")
+        repoFavorito.marcarFavorito("ana@uji.es", "vehiculo", "1234ABC")
+        repoFavorito.marcarFavorito("ana@uji.es", "ruta", "Ir a la playa")
     }
 
     // ---------- HU29-E01 (Válido: favorito desmarcado con éxito) ----------
@@ -69,9 +69,9 @@ class DesmarcarFavoritoAT {
             // Estado: la condición de favorito queda retirada (el elemento
             // sale del inicio de la lista)
             assertEquals(0, repoFavorito.favoritos.size)
-            assertEquals(false, repoFavorito.esFavorito("lugar", "Playa de Burriana"))
-            assertEquals(false, repoFavorito.esFavorito("vehiculo", "1234ABC"))
-            assertEquals(false, repoFavorito.esFavorito("ruta", "Ir a la playa"))
+            assertEquals(false, repoFavorito.esFavorito("ana@uji.es", "lugar", "Playa de Burriana"))
+            assertEquals(false, repoFavorito.esFavorito("ana@uji.es", "vehiculo", "1234ABC"))
+            assertEquals(false, repoFavorito.esFavorito("ana@uji.es", "ruta", "Ir a la playa"))
         }
     }
 
@@ -92,7 +92,7 @@ class DesmarcarFavoritoAT {
             }
             // Estado: no hubo actualización solo local: la marca sigue en el
             // servidor (evita desincronización)
-            assertEquals(true, repoFavorito.esFavorito("lugar", "Playa de Burriana"))
+            assertEquals(true, repoFavorito.esFavorito("ana@uji.es", "lugar", "Playa de Burriana"))
             assertEquals(3, repoFavorito.favoritos.size)
         }
     }

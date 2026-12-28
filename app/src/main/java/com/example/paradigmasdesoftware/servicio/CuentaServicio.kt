@@ -2,6 +2,10 @@ package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.CuentaRepo
+import com.example.paradigmasdesoftware.repositorio.FavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.RutaRepo
+import com.example.paradigmasdesoftware.repositorio.VehiculoRepo
 
 /**
  * Servicio de negocio de la cuenta de usuario (HU04 y HU05).
@@ -9,16 +13,26 @@ import com.example.paradigmasdesoftware.repositorio.CuentaRepo
  * Recibe los repositorios de los que depende (patrón Repository): comprueba el
  * estado REAL de la sesión a través de [AutenticacionRepo] y la conexión a la
  * BBDD a través de [CuentaRepo] — nunca a través de booleanos del cliente.
+ *
+ * Recibe además los almacenes de los datos DEL USUARIO (lugares, vehículos,
+ * rutas y favoritos): al eliminar la cuenta hay que borrarlos junto con ella,
+ * para que no queden datos huérfanos de una persona que ya no existe (HU04).
  */
 class CuentaServicio(
     private val cuentaRepo: CuentaRepo,
-    private val autenticacionRepo: AutenticacionRepo
+    private val autenticacionRepo: AutenticacionRepo,
+    private val lugarInteresRepo: LugarInteresRepo,
+    private val vehiculoRepo: VehiculoRepo,
+    private val rutaRepo: RutaRepo,
+    private val favoritoRepo: FavoritoRepo
 ) {
     suspend fun eliminarCuenta(email: String, confirmacion: Boolean): Boolean {
         // TODO ATDD: implementar lógica
         // El servicio comprueba internamente el estado real de la sesión
         // HU04-E02 -> throw OperationCancelledException()
         // HU04-E03 -> throw SessionNotActiveException()
+        // HU04-E01 -> eliminar la cuenta Y todos sus datos asociados:
+        //             lugares, vehículos, rutas guardadas y favoritos
         throw NotImplementedError("SUT sin implementar todavía")
     }
 

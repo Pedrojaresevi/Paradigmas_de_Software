@@ -9,6 +9,7 @@ import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -54,14 +55,23 @@ class ListarLugaresAT {
             repoAuth.sesionActiva = true
             repoLugar.lugares["Valencia"] = lugarDePrueba("Valencia")
             repoLugar.lugares["Burriana"] = lugarDePrueba("Burriana")
+            // ...y un lugar que es de OTRA persona: no es suyo, no lo verá
+            repoLugar.lugares["Madrid"] = LugarInteres(
+                nombre = "Madrid",
+                latitud = 40.4168,
+                longitud = -3.7038,
+                emailUsuario = "otra_persona@uji.es"
+            )
 
             // WHEN: se solicita la lista de lugares
             val lista = servicioLugar.listarLugares()
 
-            // THEN: se devuelven todos los lugares guardados
+            // THEN: se devuelven solo sus lugares guardados
             assertEquals(2, lista.size)
             assertTrue(lista.any { it.nombre == "Valencia" })
             assertTrue(lista.any { it.nombre == "Burriana" })
+            // THEN: el lugar de otra persona no aparece en su lista
+            assertFalse(lista.any { it.nombre == "Madrid" })
         }
     }
 

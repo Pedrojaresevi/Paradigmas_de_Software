@@ -59,9 +59,9 @@ class MarcarFavoritoAT {
             assertEquals(true, rutaOk)
             // Estado: los tres quedan registrados como favoritos para ser
             // posicionados al inicio de los listados
-            assertEquals(true, repoFavorito.esFavorito("lugar", "Playa de Burriana"))
-            assertEquals(true, repoFavorito.esFavorito("vehiculo", "1234ABC"))
-            assertEquals(true, repoFavorito.esFavorito("ruta", "Ir a la playa"))
+            assertEquals(true, repoFavorito.esFavorito("ana@uji.es", "lugar", "Playa de Burriana"))
+            assertEquals(true, repoFavorito.esFavorito("ana@uji.es", "vehiculo", "1234ABC"))
+            assertEquals(true, repoFavorito.esFavorito("ana@uji.es", "ruta", "Ir a la playa"))
         }
     }
 
@@ -80,7 +80,7 @@ class MarcarFavoritoAT {
                 runBlocking { servicioFavorito.marcarFavorito("lugar", "Playa de Burriana") }
             }
             // Estado: la preferencia no se actualizó en el servidor
-            assertEquals(false, repoFavorito.esFavorito("lugar", "Playa de Burriana"))
+            assertEquals(false, repoFavorito.esFavorito("ana@uji.es", "lugar", "Playa de Burriana"))
             assertEquals(0, repoFavorito.favoritos.size)
         }
     }

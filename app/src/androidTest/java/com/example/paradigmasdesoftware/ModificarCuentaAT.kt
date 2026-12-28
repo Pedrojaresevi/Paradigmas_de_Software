@@ -8,6 +8,10 @@ import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryCuentaRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.CuentaServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -32,6 +36,10 @@ class ModificarCuentaAT {
 
     private lateinit var repoCuenta: InMemoryCuentaRepo
     private lateinit var repoAuth: InMemoryAutRepo
+    private lateinit var repoLugar: InMemoryLugarInteresRepo
+    private lateinit var repoVehiculo: InMemoryVehiculoRepo
+    private lateinit var repoRuta: InMemoryRutaRepo
+    private lateinit var repoFavorito: InMemoryFavoritoRepo
     private lateinit var servicioCuenta: CuentaServicio
 
     @Before
@@ -39,7 +47,18 @@ class ModificarCuentaAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoCuenta = InMemoryCuentaRepo()
         repoAuth = InMemoryAutRepo()
-        servicioCuenta = CuentaServicio(repoCuenta, repoAuth)
+        repoLugar = InMemoryLugarInteresRepo()
+        repoVehiculo = InMemoryVehiculoRepo()
+        repoRuta = InMemoryRutaRepo()
+        repoFavorito = InMemoryFavoritoRepo()
+        servicioCuenta = CuentaServicio(
+            repoCuenta,
+            repoAuth,
+            repoLugar,
+            repoVehiculo,
+            repoRuta,
+            repoFavorito
+        )
     }
 
     // ---------- HU05-E01 (Válido: Modificación exitosa) ----------
