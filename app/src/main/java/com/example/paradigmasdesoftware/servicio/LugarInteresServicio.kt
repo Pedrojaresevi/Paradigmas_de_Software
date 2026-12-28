@@ -2,6 +2,8 @@ package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
+import com.example.paradigmasdesoftware.repositorio.FavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseMapaRepo
 import com.example.paradigmasdesoftware.repositorio.GeocodificadorRepo
@@ -22,7 +24,8 @@ class LugarInteresServicio(
     private val lugarInteresRepo: LugarInteresRepo,
     private val autenticacionRepo: AutenticacionRepo,
     private val geocodificadorRepo: GeocodificadorRepo = FirebaseGeocodificadorRepo(),
-    private val mapaRepo: MapaRepo = FirebaseMapaRepo()
+    private val mapaRepo: MapaRepo = FirebaseMapaRepo(),
+    private val favoritoRepo: FavoritoRepo = FirebaseFavoritoRepo()
 ) {
     suspend fun darAltaPorCoordenadas(
         emailUsuario: String,
@@ -53,7 +56,11 @@ class LugarInteresServicio(
         // TODO ATDD (HU08):
         //   HU08-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU08-E03 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
-        //   HU08-E01/E02 -> devolver lugarInteresRepo.listarLugares() (lista con datos o vacía)
+        //   HU08-E01/E02 -> devolver SOLO los lugares del usuario de
+        //                   autenticacionRepo.obtenerUsuarioActual() (los de
+        //                   otra persona no se muestran nunca), colocando
+        //                   primero sus favoritos y, entre ellos, el más
+        //                   reciente (HU26)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
@@ -98,7 +105,7 @@ class LugarInteresServicio(
         //   HU12-E05 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU12-E04 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
         //   HU12-E03 -> MapServiceUnavailableException (si !mapaRepo.hayDisponible())
-        //   HU12-E01/E02 -> devolver lugarInteresRepo.listarLugares() (con datos o vacía)
+        //   HU12-E01/E02 -> devolver solo los marcadores del usuario actual
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }

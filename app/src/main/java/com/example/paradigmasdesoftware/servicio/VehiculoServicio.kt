@@ -2,6 +2,8 @@ package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
+import com.example.paradigmasdesoftware.repositorio.FavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.VehiculoRepo
 
 /**
@@ -16,7 +18,8 @@ import com.example.paradigmasdesoftware.repositorio.VehiculoRepo
  */
 class VehiculoServicio(
     private val vehiculoRepo: VehiculoRepo,
-    private val autenticacionRepo: AutenticacionRepo
+    private val autenticacionRepo: AutenticacionRepo,
+    private val favoritoRepo: FavoritoRepo = FirebaseFavoritoRepo()
 ) {
     suspend fun darAltaVehiculo(vehiculo: Vehiculo): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
@@ -32,6 +35,8 @@ class VehiculoServicio(
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
         //   El servicio comprueba internamente la conexión a la BBDD
         //   HU14-E03 → NoConnectionException
+        //   Además: solo los vehículos del usuario actual, con sus favoritos
+        //   primero y el más reciente de ellos en cabeza (HU26)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 

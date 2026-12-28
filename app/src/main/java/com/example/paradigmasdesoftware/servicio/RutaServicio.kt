@@ -7,8 +7,10 @@ import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.EnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.FavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseAutRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.FirebaseFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseLugarInteresRepo
 import com.example.paradigmasdesoftware.repositorio.FirebasePrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
@@ -29,7 +31,8 @@ class RutaServicio(
     private val lugarInteresRepo: LugarInteresRepo = FirebaseLugarInteresRepo(),
     private val enrutamientoRepo: EnrutamientoRepo = FirebaseEnrutamientoRepo(),
     private val autenticacionRepo: AutenticacionRepo = FirebaseAutRepo(),
-    private val precioCombustibleRepo: PrecioCombustibleRepo = FirebasePrecioCombustibleRepo()
+    private val precioCombustibleRepo: PrecioCombustibleRepo = FirebasePrecioCombustibleRepo(),
+    private val favoritoRepo: FavoritoRepo = FirebaseFavoritoRepo()
 ) {
     suspend fun establecerVehiculoPorDefecto(vehiculo: Vehiculo?): Boolean {
         // TODO ATDD (HU27):
@@ -164,8 +167,10 @@ class RutaServicio(
         //   El servicio comprueba internamente la conexión con la BBDD
         //   (la sesión NO se valida: no aparece en los escenarios de la HU23)
         //   HU23-E03 -> NoConnectionException (si !rutaRepo.hayConexion())
-        //   HU23-E01/E02 -> devolver rutaRepo.consultarRutasGuardadas()
-        //                   (con datos completos o lista vacía)
+        //   HU23-E01/E02 -> devolver SOLO las rutas del usuario actual (las
+        //                   de otra persona no aparecen en su perfil), con
+        //                   sus favoritas primero y la más reciente en
+        //                   cabeza (HU26)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
