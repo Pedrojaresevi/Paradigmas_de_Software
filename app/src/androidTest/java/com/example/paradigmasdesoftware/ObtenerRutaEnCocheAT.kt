@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.InvalidMobilityMethodExcepti
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.PlaceNotFoundException
 import com.example.paradigmasdesoftware.excepciones.RouteNotAvailableException
+import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
@@ -13,6 +14,7 @@ import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -83,6 +85,10 @@ class ObtenerRutaEnCocheAT {
             assertEquals("coche", ruta.metodoMovilidad)
             assertEquals(12.4, ruta.distanciaKm, 0.0001)
             assertEquals(18.0, ruta.duracionMinutos, 0.0001)
+            // THEN: además llega el TRAZADO completo para dibujarlo en el mapa
+            assertTrue(ruta.trazado.isNotEmpty())
+            assertEquals(Coordenadas(39.8667, -0.0833), ruta.trazado.first())
+            assertEquals(Coordenadas(39.6783, -0.2767), ruta.trazado.last())
         }
     }
 

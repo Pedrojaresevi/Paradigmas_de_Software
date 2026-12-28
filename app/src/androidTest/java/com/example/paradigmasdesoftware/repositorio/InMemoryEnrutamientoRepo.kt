@@ -1,5 +1,6 @@
 package com.example.paradigmasdesoftware.repositorio
 
+import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.modelo.Ruta
 
@@ -31,7 +32,12 @@ class InMemoryEnrutamientoRepo : EnrutamientoRepo {
             destino = destino.nombre,
             metodoMovilidad = metodoMovilidad,
             distanciaKm = 12.4,
-            duracionMinutos = 18.0
+            duracionMinutos = 18.0,
+            trazado = listOf(
+                Coordenadas(39.8667, -0.0833),
+                Coordenadas(39.7764, -0.1731),
+                Coordenadas(39.6783, -0.2767)
+            )
         )
     }
 
@@ -51,21 +57,36 @@ class InMemoryEnrutamientoRepo : EnrutamientoRepo {
                 destino = destino.nombre,
                 metodoMovilidad = metodoMovilidad,
                 distanciaKm = 12.4,
-                duracionMinutos = 15.0
+                duracionMinutos = 15.0,
+                trazado = listOf(
+                    Coordenadas(39.8667, -0.0833),
+                    Coordenadas(39.7764, -0.1731),
+                    Coordenadas(39.6783, -0.2767)
+                )
             )
             "corta" -> Ruta(
                 origen = origen.nombre,
                 destino = destino.nombre,
                 metodoMovilidad = metodoMovilidad,
                 distanciaKm = 9.8,
-                duracionMinutos = 18.0
+                duracionMinutos = 18.0,
+                trazado = listOf(
+                    Coordenadas(39.8667, -0.0833),
+                    Coordenadas(39.7764, -0.1731),
+                    Coordenadas(39.6783, -0.2767)
+                )
             )
             else -> Ruta(
                 origen = origen.nombre,
                 destino = destino.nombre,
                 metodoMovilidad = metodoMovilidad,
                 distanciaKm = 12.4,
-                duracionMinutos = 18.0
+                duracionMinutos = 18.0,
+                trazado = listOf(
+                    Coordenadas(39.8667, -0.0833),
+                    Coordenadas(39.7764, -0.1731),
+                    Coordenadas(39.6783, -0.2767)
+                )
             )
         }
     }
@@ -85,14 +106,24 @@ class InMemoryEnrutamientoRepo : EnrutamientoRepo {
                 destino = destino.nombre,
                 metodoMovilidad = metodoMovilidad,
                 distanciaKm = 12.4,
-                duracionMinutos = 18.0
+                duracionMinutos = 18.0,
+                trazado = listOf(
+                    Coordenadas(39.8667, -0.0833),
+                    Coordenadas(39.7764, -0.1731),
+                    Coordenadas(39.6783, -0.2767)
+                )
             ),
             Ruta(
                 origen = origen.nombre,
                 destino = destino.nombre,
                 metodoMovilidad = metodoMovilidad,
                 distanciaKm = 9.8,
-                duracionMinutos = 22.0
+                duracionMinutos = 22.0,
+                trazado = listOf(
+                    Coordenadas(39.8667, -0.0833),
+                    Coordenadas(39.7764, -0.1731),
+                    Coordenadas(39.6783, -0.2767)
+                )
             )
         )
     }

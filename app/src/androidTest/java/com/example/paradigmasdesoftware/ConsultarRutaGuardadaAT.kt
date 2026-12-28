@@ -3,9 +3,12 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
+import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.RutaGuardada
+import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryPrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
@@ -24,9 +27,11 @@ import org.junit.runner.RunWith
  * conexión y ruta guardada) y el THEN verifica la información devuelta o que
  * un error impide la consulta sin tocar el repositorio.
  *
- * Nota: el coste de combustible no se almacena en la ruta guardada; se
- * calcula bajo demanda con la HU19. Aquí se verifican las métricas persistidas
- * (trazado, distancia y duración).
+ * Nota: el coste de combustible NO se almacena en la ruta guardada; se
+ * calcula bajo demanda con la HU19 en el momento en que el usuario lo pide,
+ * porque el precio de la gasolina cambia. Aquí se verifican las métricas
+ * persistidas (trazado, distancia y duración) y que el coste se puede pedir
+ * en ese mismo instante.
  *
  * ATDD: estos tests deben FALLAR mientras el SUT no esté implementado.
  */
@@ -35,6 +40,7 @@ class ConsultarRutaGuardadaAT {
 
     private lateinit var repoAut: InMemoryAutRepo
     private lateinit var repoRuta: InMemoryRutaRepo
+    private lateinit var repoPrecio: InMemoryPrecioCombustibleRepo
     private lateinit var servicioRuta: RutaServicio
 
     @Before
@@ -42,7 +48,12 @@ class ConsultarRutaGuardadaAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoAut = InMemoryAutRepo()
         repoRuta = InMemoryRutaRepo()
-        servicioRuta = RutaServicio(repoRuta, autenticacionRepo = repoAut)
+        repoPrecio = InMemoryPrecioCombustibleRepo()
+        servicioRuta = RutaServicio(
+            repoRuta,
+            autenticacionRepo = repoAut,
+            precioCombustibleRepo = repoPrecio
+        )
     }
 
     private fun ruta() = Ruta(
@@ -50,12 +61,30 @@ class ConsultarRutaGuardadaAT {
         destino = "Castillo de Sagunto",
         metodoMovilidad = "coche",
         distanciaKm = 12.4,
-        duracionMinutos = 18.0
+        duracionMinutos = 18.0,
+        trazado = listOf(
+            Coordenadas(39.8667, -0.0833),
+            Coordenadas(39.7764, -0.1731),
+            Coordenadas(39.6783, -0.2767)
+        )
+    )
+
+    private fun vehiculo() = Vehiculo(
+        matricula = "1234ABC",
+        marca = "Seat",
+        modelo = "León",
+        emailUsuario = "ana@uji.es"
     )
 
     /** Prepara el historial real del usuario en el repositorio. */
     private suspend fun guardarHistorial() {
-        repoRuta.guardarRuta(RutaGuardada(nombre = "Ir a la playa", ruta = ruta()))
+        repoRuta.guardarRuta(
+            RutaGuardada(
+                nombre = "Ir a la playa",
+                ruta = ruta(),
+                emailUsuario = "ana@uji.es"
+            )
+        )
     }
 
     // ---------- HU25-E01 (Válido: información completa recuperada) ----------
@@ -79,6 +108,22 @@ class ConsultarRutaGuardadaAT {
             assertEquals("coche", consulta.ruta.metodoMovilidad)
             assertEquals(12.4, consulta.ruta.distanciaKm, 0.0001)
             assertEquals(18.0, consulta.ruta.duracionMinutos, 0.0001)
+            // THEN: el trazado llega completo para poder dibujarlo en el mapa
+            assertEquals(3, consulta.ruta.trazado.size)
+            assertEquals(Coordenadas(39.8667, -0.0833), consulta.ruta.trazado.first())
+
+            // THEN: el coste NO está guardado: se calcula BAJO DEMANDA con el
+            // precio vigente en el momento de la consulta (el precio de la
+            // gasolina fluctúa, por eso no se persiste con la ruta)
+            val coste = servicioRuta.calcularCosteCombustible(
+                vehiculo = vehiculo(),
+                ruta = consulta.ruta,
+                consumoMedioL100km = 7.0
+            )
+            assertNotNull(coste)
+            // Se consultó la API de precios exactamente en ese instante
+            assertEquals(1, repoPrecio.consultas)
+            assertEquals(1.45, coste.precioPorLitro, 0.0001)
         }
     }
 

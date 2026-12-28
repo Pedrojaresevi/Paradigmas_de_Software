@@ -9,5 +9,12 @@ data class Ruta(
     val destino: String,
     val metodoMovilidad: String,
     val distanciaKm: Double,
-    val duracionMinutos: Double
+    val duracionMinutos: Double,
+    /**
+     * Puntos que dibujan el trayecto completo en el mapa (HU18 y HU25):
+     * es el "trazado" que se pide visualizar. NO se guarda el coste ni las
+     * calorías: esos se calculan bajo demanda cuando el usuario los pide,
+     * porque el precio de la gasolina y el esfuerzo cambian con el tiempo.
+     */
+    val trazado: List<Coordenadas> = emptyList()
 )
