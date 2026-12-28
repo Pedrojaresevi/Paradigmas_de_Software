@@ -1,0 +1,140 @@
+trigger:
+  branches:
+    include:
+      - main
+      - it-01
+      - it-02
+      - it-03
+      - it-04
+      - it-05
+  paths:
+    include:
+      - app/src/
+      - azure-pipelines.yml
+
+pr:
+  branches:
+    include:
+      - main
+      - it-01
+      - it-02
+      - it-03
+      - it-04
+      - it-05
+
+variables:
+  JAVA_VERSION: '17'
+  ANDROID_API_LEVEL: '34'
+  AVD_NAME: 'test_emulator'
+
+jobs:
+  - job: AndroidCI
+    displayName: 'Android CI - Pruebas de Aceptación (ATDD)'
+    pool:
+      vmImage: 'macos-latest'
+
+    steps:
+      - checkout: self
+        displayName: 'Checkout del repositorio'
+
+      - task: JavaToolInstaller@0
+        displayName: 'Instalar JDK 17'
+        inputs:
+          versionSpec: $(JAVA_VERSION)
+          jdkArchitectureOption: 'x64'
+          jdkSourceOption: 'PreInstalled'
+
+      - script: chmod +x gradlew
+        displayName: 'Dar permisos a gradlew'
+
+      - script: ./gradlew :app:compileDebugKotlin --console=plain
+        displayName: 'Compilar módulo app (Kotlin)'
+
+      - script: |
+          set -e
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            ABI="arm64-v8a"
+          else
+            ABI="x86_64"
+          fi
+          SYS_IMG="system-images;android-$(ANDROID_API_LEVEL);google_apis;$ABI"
+          echo "Usando imagen del sistema: $SYS_IMG"
+
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$SYS_IMG"
+          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n "$(AVD_NAME)" -k "$SYS_IMG" --force
+
+          nohup "$ANDROID_HOME/emulator/emulator" -avd "$(AVD_NAME)" -no-snapshot -no-boot-anim -no-window -no-audio > /dev/null 2>&1 &
+
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" wait-for-device
+          "$ADB" shell 'while [[ -z $(getprop sys.boot_completed | tr -d "\r") ]]; do sleep 2; done'
+
+          # Un emulador recién arrancado todavía NO está operativo: hay que
+          # esperar a que el sistema de servicios responda antes de lanzar
+          # las pruebas, o Gradle no llega a ejecutar NINGÚN test.
+          for intento in $(seq 1 60); do
+            CHECK=$("$ADB" shell service check package 2>/dev/null | tr -d '\r')
+            if [ "$CHECK" = "Service package: found" ]; then
+              break
+            fi
+            sleep 2
+          done
+          CHECK=$("$ADB" shell service check package 2>/dev/null | tr -d '\r')
+          echo "service check package -> $CHECK"
+          if [ "$CHECK" != "Service package: found" ]; then
+            echo "El emulador no quedo operativo: el servicio package no responde."
+            "$ADB" shell getprop sys.boot_completed || true
+            exit 1
+          fi
+
+          "$ADB" shell input keyevent 82
+          echo "Emulador arrancado y operativo"
+        displayName: 'Levantar emulador Android (API 34)'
+        timeoutInMinutes: 15
+
+      - script: ./gradlew :app:connectedDebugAndroidTest --console=plain
+        displayName: 'Ejecutar Pruebas de Aceptación'
+
+      # Guardia anti "verde silencioso": si los tests no llegaron a ejecutarse
+      # (emulador caído, 0 tests, XML ausente), el build tiene que salir ROJO.
+      - script: |
+          set -e
+          XML_DIR="app/build/outputs/androidTest-results/connected"
+          XML=""
+          while IFS= read -r -d '' fichero; do
+            XML="$fichero"
+            break
+          done < <(find "$XML_DIR" -name '*.xml' -print0 2>/dev/null || true)
+
+          if [ -z "$XML" ]; then
+            echo "FALLO: no se encontro ningun XML de resultados en $XML_DIR."
+            echo "Las pruebas de aceptacion no se ejecutaron (0 tests)."
+            exit 1
+          fi
+
+          # Se lee la raiz <testsuites tests="N"> (NO se suman los <testsuite>
+          # anidados, que duplicarian la cuenta y enmascararian un 0).
+          TOTAL=$(sed -n 's/^<testsuites[^>]*[[:space:]]tests="\([0-9][0-9]*\)".*/\1/p' "$XML" | head -1)
+          if [ -z "$TOTAL" ]; then
+            TOTAL=$(sed -n 's/^<testsuite[^>]*[[:space:]]tests="\([0-9][0-9]*\)".*/\1/p' "$XML" | head -1)
+          fi
+
+          if [ -z "$TOTAL" ] || [ "$TOTAL" -eq 0 ]; then
+            echo "FALLO: el fichero $XML no declara NINGUN test ejecutado."
+            exit 1
+          fi
+
+          echo "Guardia correcta: $TOTAL pruebas de aceptacion ejecutadas."
+        displayName: 'Verificar que las pruebas se ejecutaron de verdad'
+        condition: succeededOrFailed()
+
+      - task: PublishTestResults@2
+        displayName: 'Publicar resultados de tests'
+        condition: succeededOrFailed()
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '**/outputs/androidTest-results/connected/**/*.xml'
+          mergeTestResults: false
+          failTaskOnMissingResultsFile: true 
