@@ -6,7 +6,11 @@ import com.example.paradigmasdesoftware.excepciones.DuplicateEntityException
 import com.example.paradigmasdesoftware.excepciones.InvalidFormatException
 import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
+import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.modelo.Ruta
+import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Usuario
+import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryCuentaRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -17,6 +21,7 @@ import com.example.paradigmasdesoftware.servicio.CuentaServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -67,12 +72,51 @@ class ModificarCuentaAT {
     fun HU05_E01() {
         runBlocking {
             // GIVEN: hay sesión activa, el usuario está registrado, el formato
-            // es válido, no hay duplicados y hay conexión a la BBDD
+            // es válido, no hay duplicados y hay conexión a la BBDD; tiene
+            // además sus datos y su preferencia de ruta en la aplicación
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "rayan_nuevo@gmail.com"
+            val otroEmail = "pedroJ@gmail.com"
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
+            repoCuenta.usuarios[otroEmail] = Usuario(email = otroEmail)
             // la sesión es SUYA: es rayanD quien está logueado
             repoAuth.usuarioEnSesion = Usuario(email = emailActual)
+            repoLugar.lugares["Valencia"] = LugarInteres(
+                nombre = "Valencia",
+                latitud = 39.4699,
+                longitud = -0.3763,
+                emailUsuario = emailActual
+            )
+            repoVehiculo.vehiculos["1234ABC"] = Vehiculo(
+                matricula = "1234ABC",
+                marca = "Seat",
+                modelo = "León",
+                emailUsuario = emailActual
+            )
+            repoRuta.guardarRuta(
+                RutaGuardada(
+                    nombre = "Ir a la playa",
+                    ruta = Ruta(
+                        origen = "Playa de Burriana",
+                        destino = "Castillo de Sagunto",
+                        metodoMovilidad = "coche",
+                        distanciaKm = 12.4,
+                        duracionMinutos = 18.0
+                    ),
+                    emailUsuario = emailActual
+                )
+            )
+            repoFavorito.marcarFavorito(emailActual, "lugar", "Valencia")
+            repoRuta.guardarTipoRutaPorDefecto(emailActual, "rapida")
+
+            // GIVEN: y OTRA PERSONA tiene también sus datos en la aplicación
+            repoLugar.lugares["Bilbao"] = LugarInteres(
+                nombre = "Bilbao",
+                latitud = 43.2630,
+                longitud = -2.9350,
+                emailUsuario = otroEmail
+            )
+            repoRuta.guardarTipoRutaPorDefecto(otroEmail, "economica")
 
             // WHEN: Se confirman los cambios
             val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail)
@@ -81,6 +125,25 @@ class ModificarCuentaAT {
             assertTrue(resultado)
             assertTrue(repoCuenta.usuarios.containsKey(nuevoEmail))
             assertFalse(repoCuenta.usuarios.containsKey(emailActual))
+
+            // THEN: la SESIÓN pasa a identificarse con el correo nuevo (si
+            // no, el usuario perdería el acceso a sus datos al cambiarlo)
+            assertEquals(nuevoEmail, repoAuth.usuarioEnSesion?.email)
+            assertEquals(nuevoEmail, repoAuth.sesionPersistida?.email)
+
+            // THEN: TODOS sus datos quedan reetiquetados con el correo nuevo
+            // (el correo es la llave de propiedad: nada queda huérfano)
+            assertEquals(nuevoEmail, repoLugar.lugares["Valencia"]?.emailUsuario)
+            assertEquals(nuevoEmail, repoVehiculo.vehiculos["1234ABC"]?.emailUsuario)
+            assertEquals(nuevoEmail, repoRuta.rutasGuardadas[0].emailUsuario)
+            assertEquals(true, repoFavorito.esFavorito(nuevoEmail, "lugar", "Valencia"))
+            assertEquals(0, repoFavorito.listarFavoritos(emailActual).size)
+            assertEquals("rapida", repoRuta.consultarTipoRutaPorDefecto(nuevoEmail))
+            assertNull(repoRuta.consultarTipoRutaPorDefecto(emailActual))
+
+            // THEN: los datos de OTRA PERSONA siguen con su correo intactos
+            assertEquals(otroEmail, repoLugar.lugares["Bilbao"]?.emailUsuario)
+            assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto(otroEmail))
         }
     }
 

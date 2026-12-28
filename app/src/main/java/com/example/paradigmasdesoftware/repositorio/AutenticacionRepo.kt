@@ -30,6 +30,18 @@ interface AutenticacionRepo {
     suspend fun obtenerUsuarioActual(): Usuario?
 
     /**
+     * Mueve la identidad de la sesión (y la persistida) al nuevo correo
+     * cuando el usuario cambia el suyo (HU05-E01). Si la sesión siguiera
+     * apuntando al correo viejo, en cuanto confirmara el cambio perdería el
+     * acceso a todos sus datos, que a partir de ese momento llevan el correo
+     * nuevo.
+     *
+     * @param nuevoEmail correo recién confirmado para la cuenta.
+     * @return false si no había ninguna sesión abierta.
+     */
+    suspend fun actualizarEmailSesion(nuevoEmail: String): Boolean
+
+    /**
      * Reactiva la sesión persistida tras un reinicio inesperado (HU32).
      *
      * @param email identidad que había quedado guardada en el estado de la

@@ -94,6 +94,13 @@ class InMemoryAutRepo : AutenticacionRepo {
     override suspend fun obtenerUsuarioActual(): Usuario? =
         if (sesionActiva) usuarioEnSesion else null
 
+    override suspend fun actualizarEmailSesion(nuevoEmail: String): Boolean {
+        val habiaSesion = usuarioEnSesion != null
+        usuarioEnSesion = usuarioEnSesion?.copy(email = nuevoEmail)
+        sesionPersistida = sesionPersistida?.copy(email = nuevoEmail)
+        return habiaSesion
+    }
+
     override suspend fun restaurarSesion(email: String?): Boolean {
         val usuario = if (email != null) {
             usuarios[email] ?: return false

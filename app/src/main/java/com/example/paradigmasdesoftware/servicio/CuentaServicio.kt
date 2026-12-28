@@ -55,6 +55,16 @@ class CuentaServicio(
         // Nuevo (E06) -> throw NotAccountOwnerException() si emailActual no es
         //             el de autenticacionRepo.obtenerUsuarioActual(): nadie
         //             puede cambiar el correo de otra persona
+        // HU05-E01 -> además de cambiar la cuenta, el correo es la LLAVE de
+        //             propiedad de los datos, así que hay que:
+        //             1) actualizar la identidad de la sesión al correo nuevo
+        //                (autenticacionRepo.actualizarEmailSesion), y
+        //             2) reetiquetar SOLO sus datos del correo viejo al nuevo:
+        //                lugares, vehículos, rutas guardadas, favoritos y
+        //                preferencias por defecto (rutaRepo.limpiarPreferencias
+        //                tras copiarlas). Si no, los datos quedan huérfanos y
+        //                quien se registre con el correo viejo los heredaría.
+        //                Los datos de otras cuentas no se tocan.
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
