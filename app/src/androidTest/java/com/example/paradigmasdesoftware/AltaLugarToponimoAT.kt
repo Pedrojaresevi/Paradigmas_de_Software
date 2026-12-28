@@ -6,8 +6,10 @@ import com.example.paradigmasdesoftware.excepciones.ToponymNotFoundException
 import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
 import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryMapaRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -41,7 +43,13 @@ class AltaLugarToponimoAT {
         repoLugar = InMemoryLugarInteresRepo()
         repoAuth = InMemoryAutRepo()
         repoGeocodificador = InMemoryGeocodificadorRepo()
-        servicioLugar = LugarInteresServicio(repoLugar, repoAuth, repoGeocodificador)
+        servicioLugar = LugarInteresServicio(
+            repoLugar,
+            repoAuth,
+            repoGeocodificador,
+            mapaRepo = InMemoryMapaRepo(),
+            favoritoRepo = InMemoryFavoritoRepo()
+        )
     }
 
     // ---------- HU07-E01 (Válido: topónimo geocodificado con éxito) ----------

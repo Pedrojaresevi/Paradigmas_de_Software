@@ -7,7 +7,9 @@ import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryPrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
@@ -50,7 +52,9 @@ class ObtenerRutaOptimizadaAT {
             repoRuta,
             repoLugar,
             repoEnrutamiento,
-            autenticacionRepo = repoAut
+            autenticacionRepo = repoAut,
+            precioCombustibleRepo = InMemoryPrecioCombustibleRepo(),
+            favoritoRepo = InMemoryFavoritoRepo()
         )
     }
 

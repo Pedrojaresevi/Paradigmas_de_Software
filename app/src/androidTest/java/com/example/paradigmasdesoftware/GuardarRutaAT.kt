@@ -5,6 +5,11 @@ import com.example.paradigmasdesoftware.excepciones.InvalidRouteDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.RouteNotAvailableException
 import com.example.paradigmasdesoftware.modelo.Ruta
+import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryPrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
@@ -36,7 +41,14 @@ class GuardarRutaAT {
     fun setUp() {
         // Doble en memoria (patrón Repository): aislado de Firebase
         repoRuta = InMemoryRutaRepo()
-        servicioRuta = RutaServicio(repoRuta)
+        servicioRuta = RutaServicio(
+            repoRuta,
+            lugarInteresRepo = InMemoryLugarInteresRepo(),
+            enrutamientoRepo = InMemoryEnrutamientoRepo(),
+            autenticacionRepo = InMemoryAutRepo(),
+            precioCombustibleRepo = InMemoryPrecioCombustibleRepo(),
+            favoritoRepo = InMemoryFavoritoRepo()
+        )
     }
 
     private fun rutaCalculada(distanciaKm: Double = 12.4) = Ruta(

@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.InvalidVehicleDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.VehiculoServicio
 import kotlinx.coroutines.runBlocking
@@ -37,7 +38,11 @@ class ModificarVehiculoAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoVehiculo = InMemoryVehiculoRepo()
         repoAuth = InMemoryAutRepo()
-        servicioVehiculo = VehiculoServicio(repoVehiculo, repoAuth)
+        servicioVehiculo = VehiculoServicio(
+            repoVehiculo,
+            repoAuth,
+            favoritoRepo = InMemoryFavoritoRepo()
+        )
     }
 
     private fun vehiculoOriginal() = Vehiculo(

@@ -6,6 +6,8 @@ import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryMapaRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
@@ -42,7 +44,13 @@ class VerMarcadoresMapaAT {
         repoLugar = InMemoryLugarInteresRepo()
         repoMapa = InMemoryMapaRepo()
         repoAuth = InMemoryAutRepo()
-        servicioLugar = LugarInteresServicio(repoLugar, repoAuth, mapaRepo = repoMapa)
+        servicioLugar = LugarInteresServicio(
+            repoLugar,
+            repoAuth,
+            geocodificadorRepo = InMemoryGeocodificadorRepo(),
+            mapaRepo = repoMapa,
+            favoritoRepo = InMemoryFavoritoRepo()
+        )
     }
 
     private fun lugar(nombre: String, latitud: Double, longitud: Double) = LugarInteres(

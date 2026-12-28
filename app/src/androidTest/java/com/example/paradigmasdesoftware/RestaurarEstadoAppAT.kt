@@ -8,6 +8,7 @@ import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEstadoRepo
 import com.example.paradigmasdesoftware.servicio.EstadoAppServicio
 import kotlinx.coroutines.runBlocking
@@ -42,7 +43,7 @@ class RestaurarEstadoAppAT {
     fun setUp() {
         // Doble en memoria (patrón Repository): aislado de Firebase y del dispositivo
         repoEstado = InMemoryEstadoRepo()
-        servicioEstado = EstadoAppServicio(repoEstado)
+        servicioEstado = EstadoAppServicio(repoEstado, autenticacionRepo = InMemoryAutRepo())
     }
 
     // ---------- HU31-E01 (Válido: restauración exitosa) ----------

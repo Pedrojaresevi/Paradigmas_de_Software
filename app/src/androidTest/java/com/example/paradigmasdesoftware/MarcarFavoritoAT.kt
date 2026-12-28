@@ -11,7 +11,9 @@ import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryMapaRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.FavoritoServicio
@@ -63,6 +65,8 @@ class MarcarFavoritoAT {
         servicioLugar = LugarInteresServicio(
             repoLugar,
             repoAut,
+            geocodificadorRepo = InMemoryGeocodificadorRepo(),
+            mapaRepo = InMemoryMapaRepo(),
             favoritoRepo = repoFavorito
         )
     }

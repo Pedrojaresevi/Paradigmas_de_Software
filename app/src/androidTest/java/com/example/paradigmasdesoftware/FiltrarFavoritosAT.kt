@@ -4,6 +4,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.FavoritoServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -40,7 +43,13 @@ class FiltrarFavoritosAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoFavorito = InMemoryFavoritoRepo()
         repoAut = InMemoryAutRepo()
-        servicioFavorito = FavoritoServicio(repoFavorito, autenticacionRepo = repoAut)
+        servicioFavorito = FavoritoServicio(
+            repoFavorito,
+            autenticacionRepo = repoAut,
+            lugarInteresRepo = InMemoryLugarInteresRepo(),
+            vehiculoRepo = InMemoryVehiculoRepo(),
+            rutaRepo = InMemoryRutaRepo()
+        )
     }
 
     // ---------- HU30-E01 (Válido: lista filtrada con los favoritos) ----------

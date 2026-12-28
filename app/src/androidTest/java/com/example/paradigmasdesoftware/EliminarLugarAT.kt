@@ -5,7 +5,10 @@ import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryMapaRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertThrows
@@ -35,7 +38,13 @@ class EliminarLugarAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoLugar = InMemoryLugarInteresRepo()
         repoAuth = InMemoryAutRepo()
-        servicioLugar = LugarInteresServicio(repoLugar, repoAuth)
+        servicioLugar = LugarInteresServicio(
+            repoLugar,
+            repoAuth,
+            geocodificadorRepo = InMemoryGeocodificadorRepo(),
+            mapaRepo = InMemoryMapaRepo(),
+            favoritoRepo = InMemoryFavoritoRepo()
+        )
     }
 
     private fun lugarDePrueba() = LugarInteres(

@@ -9,6 +9,7 @@ import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryPrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
@@ -60,7 +61,8 @@ class CalcularCosteCombustibleAT {
             InMemoryLugarInteresRepo(),
             InMemoryEnrutamientoRepo(),
             repoAut,
-            repoPrecio
+            repoPrecio,
+            favoritoRepo = InMemoryFavoritoRepo()
         )
     }
 

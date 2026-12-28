@@ -7,8 +7,11 @@ import com.example.paradigmasdesoftware.excepciones.PlaceNotFoundException
 import com.example.paradigmasdesoftware.excepciones.RouteNotAvailableException
 import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryPrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
@@ -46,7 +49,14 @@ class ObtenerRutaEnCocheAT {
         repoLugar = InMemoryLugarInteresRepo()
         repoRuta = InMemoryRutaRepo()
         repoEnrutamiento = InMemoryEnrutamientoRepo()
-        servicioRuta = RutaServicio(repoRuta, repoLugar, repoEnrutamiento)
+        servicioRuta = RutaServicio(
+            repoRuta,
+            repoLugar,
+            repoEnrutamiento,
+            autenticacionRepo = InMemoryAutRepo(),
+            precioCombustibleRepo = InMemoryPrecioCombustibleRepo(),
+            favoritoRepo = InMemoryFavoritoRepo()
+        )
     }
 
     private fun lugar(nombre: String) = LugarInteres(

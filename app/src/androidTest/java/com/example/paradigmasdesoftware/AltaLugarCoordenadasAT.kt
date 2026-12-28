@@ -4,7 +4,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryMapaRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -35,7 +38,13 @@ class AltaLugarCoordenadasAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoLugar = InMemoryLugarInteresRepo()
         repoAuth = InMemoryAutRepo()
-        servicioLugar = LugarInteresServicio(repoLugar, repoAuth)
+        servicioLugar = LugarInteresServicio(
+            repoLugar,
+            repoAuth,
+            geocodificadorRepo = InMemoryGeocodificadorRepo(),
+            mapaRepo = InMemoryMapaRepo(),
+            favoritoRepo = InMemoryFavoritoRepo()
+        )
     }
 
     // ---------- HU06-E01 (Válido: alta con coordenadas válidas) ----------

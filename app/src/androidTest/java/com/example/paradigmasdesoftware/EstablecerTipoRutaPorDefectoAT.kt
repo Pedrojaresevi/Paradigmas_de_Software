@@ -6,7 +6,9 @@ import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryPrecioCombustibleRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
@@ -49,7 +51,9 @@ class EstablecerTipoRutaPorDefectoAT {
             repoRuta,
             repoLugar,
             repoEnrutamiento,
-            autenticacionRepo = repoAut
+            autenticacionRepo = repoAut,
+            precioCombustibleRepo = InMemoryPrecioCombustibleRepo(),
+            favoritoRepo = InMemoryFavoritoRepo()
         )
     }
 
