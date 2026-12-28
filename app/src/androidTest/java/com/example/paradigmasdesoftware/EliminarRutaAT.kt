@@ -59,10 +59,14 @@ class EliminarRutaAT {
         duracionMinutos = 18.0
     )
 
-    /** Prepara el historial real del usuario en el repositorio. */
+    /** Prepara el historial real de Ana en el repositorio (ella tiene sesión). */
     private suspend fun guardarHistorial() {
-        repoRuta.guardarRuta(RutaGuardada(nombre = "Ir a la playa", ruta = ruta()))
-        repoRuta.guardarRuta(RutaGuardada(nombre = "Visitar el castillo", ruta = ruta()))
+        repoRuta.guardarRuta(
+            RutaGuardada(nombre = "Ir a la playa", ruta = ruta(), emailUsuario = "ana@uji.es")
+        )
+        repoRuta.guardarRuta(
+            RutaGuardada(nombre = "Visitar el castillo", ruta = ruta(), emailUsuario = "ana@uji.es")
+        )
     }
 
     // ---------- HU24-E01 (Válido: ruta eliminada con éxito) ----------

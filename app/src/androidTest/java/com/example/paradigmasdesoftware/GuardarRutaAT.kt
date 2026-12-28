@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.InvalidRouteDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.RouteNotAvailableException
 import com.example.paradigmasdesoftware.modelo.Ruta
+import com.example.paradigmasdesoftware.repositorio.EMAIL_SESION_PRUEBA
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -27,7 +28,9 @@ import org.junit.runner.RunWith
  * nombre) y el THEN verifica que la ruta quedó persistida o que un error
  * impide el guardado sin tocar el repositorio.
  *
- * La sesión NO se valida: no aparece en los escenarios de la HU22.
+ * La sesión NO se valida en los escenarios de la HU22, pero el GIVEN del
+ * caso válido sí la activa: el Then del PDF guarda la ruta "en la cuenta del
+ * usuario", y el dueño lo decide la sesión.
  *
  * ATDD: estos tests deben FALLAR mientras el SUT no esté implementado.
  */
@@ -35,17 +38,19 @@ import org.junit.runner.RunWith
 class GuardarRutaAT {
 
     private lateinit var repoRuta: InMemoryRutaRepo
+    private lateinit var repoAut: InMemoryAutRepo
     private lateinit var servicioRuta: RutaServicio
 
     @Before
     fun setUp() {
         // Doble en memoria (patrón Repository): aislado de Firebase
         repoRuta = InMemoryRutaRepo()
+        repoAut = InMemoryAutRepo()
         servicioRuta = RutaServicio(
             repoRuta,
             lugarInteresRepo = InMemoryLugarInteresRepo(),
             enrutamientoRepo = InMemoryEnrutamientoRepo(),
-            autenticacionRepo = InMemoryAutRepo(),
+            autenticacionRepo = repoAut,
             precioCombustibleRepo = InMemoryPrecioCombustibleRepo(),
             favoritoRepo = InMemoryFavoritoRepo()
         )
@@ -63,8 +68,10 @@ class GuardarRutaAT {
     @Test
     fun HU22_E01() {
         runBlocking {
-            // GIVEN: hay conexión con la BBDD, existe una ruta calculada
-            // válida y se ingresa un nombre válido
+            // GIVEN: hay sesión activa (el usuario es ana@uji.es), hay
+            // conexión con la BBDD, existe una ruta calculada válida y se
+            // ingresa un nombre válido
+            repoAut.sesionActiva = true
             repoRuta.conexionDisponible = true
 
             // WHEN: se guarda la ruta con su nombre
@@ -79,6 +86,9 @@ class GuardarRutaAT {
             assertEquals("Ir a la playa", repoRuta.rutasGuardadas[0].nombre)
             assertEquals("Playa de Burriana", repoRuta.rutasGuardadas[0].ruta.origen)
             assertEquals(12.4, repoRuta.rutasGuardadas[0].ruta.distanciaKm, 0.0001)
+            // THEN: y queda guardada EN LA CUENTA DEL USUARIO (el Then del
+            // PDF: "almacena la ruta ... en la cuenta del usuario"), no suelta
+            assertEquals(EMAIL_SESION_PRUEBA, repoRuta.rutasGuardadas[0].emailUsuario)
         }
     }
 
