@@ -3,6 +3,7 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.PlaceNotFoundException
+import com.example.paradigmasdesoftware.excepciones.RouteNotAvailableException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.excepciones.VehicleNotFoundException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
@@ -210,8 +211,8 @@ class MarcarFavoritoAT {
     @Test
     fun HU26_E05() {
         runBlocking {
-            // GIVEN: hay sesión activa (ana@uji.es) y conexión, y el
-            // elemento existe en la BBDD PERO PERTENECE A OTRA PERSONA
+            // GIVEN: hay sesión activa (ana@uji.es) y conexión, y los tres
+            // tipos de elemento existen en la BBDD PERO SON DE OTRA PERSONA
             repoAut.sesionActiva = true
             repoFavorito.conexionDisponible = true
             repoLugar.lugares["Jardín de Pedro"] = LugarInteres(
@@ -220,12 +221,41 @@ class MarcarFavoritoAT {
                 longitud = -0.0833,
                 emailUsuario = "pedro@uji.es"
             )
+            repoVehiculo.vehiculos["5555XYZ"] = Vehiculo(
+                matricula = "5555XYZ",
+                marca = "Renault",
+                modelo = "Clio",
+                emailUsuario = "pedro@uji.es"
+            )
+            repoRuta.guardarRuta(
+                RutaGuardada(
+                    nombre = "Ruta de Pedro",
+                    ruta = Ruta(
+                        origen = "Bilbao",
+                        destino = "Bilbao",
+                        metodoMovilidad = "coche",
+                        distanciaKm = 5.0,
+                        duracionMinutos = 10.0
+                    ),
+                    emailUsuario = "pedro@uji.es"
+                )
+            )
 
-            // WHEN: ana intenta marcar como favorito el lugar de pedro
+            // WHEN: ana intenta marcar como favorito el LUGAR de pedro
             // THEN: la existencia se comprueba sobre SUS DATOS VISIBLES, así
             // que cuenta como inexistente → PlaceNotFoundException
             assertThrows(PlaceNotFoundException::class.java) {
                 runBlocking { servicioFavorito.marcarFavorito("lugar", "Jardín de Pedro") }
+            }
+            // WHEN: ana intenta marcar el VEHÍCULO de pedro
+            // THEN: NO se guarda → VehicleNotFoundException
+            assertThrows(VehicleNotFoundException::class.java) {
+                runBlocking { servicioFavorito.marcarFavorito("vehiculo", "5555XYZ") }
+            }
+            // WHEN: ana intenta marcar la RUTA de pedro
+            // THEN: NO se guarda → RouteNotAvailableException
+            assertThrows(RouteNotAvailableException::class.java) {
+                runBlocking { servicioFavorito.marcarFavorito("ruta", "Ruta de Pedro") }
             }
             // Estado: nada de otra persona queda marcado desde su cuenta
             assertEquals(0, repoFavorito.favoritos.size)

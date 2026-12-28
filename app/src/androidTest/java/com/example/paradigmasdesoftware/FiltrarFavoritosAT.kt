@@ -159,4 +159,29 @@ class FiltrarFavoritosAT {
             }
         }
     }
+
+    // ---------- HU30-E04 (Válido: los favoritos de otra persona no salen) ----------
+    @Test
+    fun HU30_E04() {
+        runBlocking {
+            // GIVEN: hay conexión; ana tiene SUS favoritos y pedro tiene los
+            // SUYOS marcados en la misma BBDD
+            repoAut.sesionActiva = true
+            repoFavorito.conexionDisponible = true
+            repoFavorito.marcarFavorito("ana@uji.es", "lugar", "Playa de Burriana")
+            repoFavorito.marcarFavorito("pedro@uji.es", "lugar", "Castillo de Sagunto")
+            repoFavorito.marcarFavorito("pedro@uji.es", "lugar", "Plaza Mayor")
+
+            // WHEN: ana filtra su lista de lugares por favoritos (la lista
+            // recibida contiene también los de pedro)
+            val lugares = servicioFavorito.filtrarFavoritos(
+                tipo = "lugar",
+                idsElementos = listOf("Playa de Burriana", "Castillo de Sagunto", "Plaza Mayor")
+            )
+
+            // THEN: solo SALEN LOS SUYOS: los favoritos de otra persona no se
+            // cuelan en su listado aunque estén marcados en la misma BBDD
+            assertEquals(listOf("Playa de Burriana"), lugares)
+        }
+    }
 }

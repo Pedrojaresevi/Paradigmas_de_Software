@@ -236,4 +236,30 @@ class DesmarcarFavoritoAT {
             assertEquals(0, repoFavorito.favoritos.size)
         }
     }
+
+    // ---------- HU29-E06 (Inválido: el elemento es de otra cuenta) ----------
+    @Test
+    fun HU29_E06() {
+        runBlocking {
+            // GIVEN: hay sesión activa (ana@uji.es) y conexión, y el
+            // elemento existe en la BBDD PERO ES DE OTRA PERSONA
+            repoAut.sesionActiva = true
+            repoFavorito.conexionDisponible = true
+            repoLugar.lugares["Jardín de Pedro"] = LugarInteres(
+                nombre = "Jardín de Pedro",
+                latitud = 39.8667,
+                longitud = -0.0833,
+                emailUsuario = "pedro@uji.es"
+            )
+
+            // WHEN: ana intenta desmarcar el LUGAR de pedro
+            // THEN: la existencia se comprueba sobre SUS DATOS VISIBLES, así
+            // que cuenta como inexistente → PlaceNotFoundException
+            assertThrows(PlaceNotFoundException::class.java) {
+                runBlocking { servicioFavorito.desmarcarFavorito("lugar", "Jardín de Pedro") }
+            }
+            // Estado: ninguna marca de otra persona se toca desde su cuenta
+            assertEquals(0, repoFavorito.favoritos.size)
+        }
+    }
 }
