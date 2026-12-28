@@ -15,6 +15,7 @@ import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -97,6 +98,17 @@ class EstablecerVehiculoPorDefectoAT {
             assertTrue(guardado)
             assertEquals(vehiculo, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
 
+            // WHEN: se pide una ruta SIN indicar el método de movilidad
+            registrarLugares()
+            val rutaConVehiculo = servicioRuta.obtenerRuta(
+                origen = "Playa de Burriana",
+                destino = "Castillo de Sagunto"
+            )
+
+            // THEN: se aplica SOLA la preferencia guardada: el vehículo por
+            // defecto se traduce en "coche"
+            assertEquals("coche", rutaConVehiculo.metodoMovilidad)
+
             // WHEN: además se guarda un MODO DE TRANSPORTE suelto ("bicicleta"
             // no es un vehículo con matrícula, pero sí una opción válida)
             val modoGuardado = servicioRuta.establecerVehiculoPorDefecto(
@@ -141,6 +153,17 @@ class EstablecerVehiculoPorDefectoAT {
             // Estado: la preferencia de ana sigue intacta en su cuenta
             assertEquals(vehiculoAna, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
             assertEquals("a_pie", repoRuta.consultarModoMovilidadPorDefecto("ana@uji.es"))
+
+            // WHEN: pedro pide una ruta SIN indicar el método de movilidad
+            registrarLugares()
+            val rutaPedro = servicioRuta.obtenerRuta(
+                origen = "Playa de Burriana",
+                destino = "Castillo de Sagunto"
+            )
+
+            // THEN: el SERVICIO usa la preferencia del USUARIO ACTUAL: el
+            // "a_pie" de ana no se aplica nunca en la cuenta de pedro
+            assertNotEquals("a_pie", rutaPedro.metodoMovilidad)
         }
     }
 
