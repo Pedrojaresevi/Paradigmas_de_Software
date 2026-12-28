@@ -34,13 +34,22 @@ class RutaServicio(
     private val precioCombustibleRepo: PrecioCombustibleRepo = FirebasePrecioCombustibleRepo(),
     private val favoritoRepo: FavoritoRepo = FirebaseFavoritoRepo()
 ) {
-    suspend fun establecerVehiculoPorDefecto(vehiculo: Vehiculo?): Boolean {
+    suspend fun establecerVehiculoPorDefecto(
+        vehiculo: Vehiculo?,
+        modoMovilidad: String? = null
+    ): Boolean {
         // TODO ATDD (HU27):
         //   El servicio valida internamente la selección y la conexión
         //   (la sesión NO se valida: no aparece en los escenarios de la HU27)
-        //   HU27-E02 -> InvalidVehicleDataException (si vehiculo == null o matrícula vacía)
+        //   La preferencia es un VEHÍCULO (matrícula) O un MODO DE TRANSPORTE
+        //   suelto ("coche", "a_pie", "bicicleta"): HU27 pide "vehículo/modo"
+        //   HU27-E02 -> InvalidVehicleDataException (si no hay ni vehículo ni
+        //               modo, o si el vehículo tiene la matrícula vacía)
         //   HU27-E03 -> NoConnectionException (si !rutaRepo.hayConexion())
         //   HU27-E01 -> devolver rutaRepo.guardarVehiculoPorDefecto(vehiculo)
+        //               o rutaRepo.guardarModoMovilidadPorDefecto(modoMovilidad)
+        //   La preferencia se aplica SOLA en los futuros cálculos: si
+        //   obtenerRuta no recibe método, se usa la guardada aquí
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
@@ -63,16 +72,18 @@ class RutaServicio(
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    suspend fun obtenerRuta(origen: String, destino: String, metodoMovilidad: String): Ruta {
+    suspend fun obtenerRuta(origen: String, destino: String, metodoMovilidad: String? = null): Ruta {
         // TODO ATDD (HU18):
         //   El servicio comprueba internamente conexión, lugares y método de movilidad
         //   Métodos soportados: "coche", "a_pie", "bicicleta"
+        //   Si metodoMovilidad es null se aplica la preferencia guardada en la
+        //   HU27 (vehículo -> "coche", o el modo "coche"/"a_pie"/"bicicleta")
         //   HU18-E05 -> NoConnectionException (si !enrutamientoRepo.hayConexion())
         //   HU18-E02 -> PlaceNotFoundException (si origen o destino no están dados de alta
         //               en lugarInteresRepo.listarLugares())
         //   HU18-E03 -> InvalidMobilityMethodException (si metodoMovilidad no es soportado)
         //   HU18-E04 -> RouteNotAvailableException (si enrutamientoRepo.calcularRuta(...) es null)
-        //   HU18-E01 -> devolver la ruta calculada (trayecto, distancia y duración)
+        //   HU18-E01 -> devolver la ruta calculada (trayecto, trazado, distancia y duración)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
@@ -80,12 +91,14 @@ class RutaServicio(
         origen: String,
         destino: String,
         metodoMovilidad: String,
-        criterio: String
+        criterio: String? = null
     ): Ruta {
         // TODO ATDD (HU21a):
         //   El servicio valida internamente sesión, puntos y disponibilidad de la API
         //   (la sesión SÍ se valida: aparece en los escenarios de la HU21)
         //   Orden: sesión -> datos -> API
+        //   Si criterio es null se aplica el tipo de ruta por defecto de la
+        //   HU28 ("rapida" o "corta"; "economica" se resuelve con HU21b)
         //   HU21a-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU21a-E03 -> PlaceNotFoundException (si origen o destino no están dados de alta
         //               en lugarInteresRepo.listarLugares())

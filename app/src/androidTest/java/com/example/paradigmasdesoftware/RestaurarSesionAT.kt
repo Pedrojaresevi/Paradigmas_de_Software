@@ -3,6 +3,8 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.LocalStorageException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.modelo.EstadoAplicacion
+import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEstadoRepo
 import com.example.paradigmasdesoftware.servicio.EstadoAppServicio
@@ -44,11 +46,13 @@ class RestaurarSesionAT {
     @Test
     fun HU32_E01() {
         runBlocking {
-            // GIVEN: existe estado previo guardado, el almacenamiento local es
-            // funcional y hay conexión con el repositorio tras el reinicio
-            repoEstado.estadoPrevioGuardado = true
+            // GIVEN: existe estado previo guardado con la identidad de quien
+            // tenía la sesión, el almacenamiento local es funcional y hay
+            // conexión con el repositorio tras el reinicio
+            repoAut.usuarios["pedro@uji.es"] = Usuario(email = "pedro@uji.es")
             repoEstado.almacenamientoLocalFuncional = true
             repoEstado.conexionDisponible = true
+            repoEstado.guardarEstado(EstadoAplicacion(emailSesion = "pedro@uji.es"))
             // La sesión se perdió con el cierre involuntario
             repoAut.sesionActiva = false
 
@@ -57,8 +61,9 @@ class RestaurarSesionAT {
 
             // THEN: la restauración se confirma
             assertEquals(true, restaurada)
-            // Estado: la sesión vuelve a estar activa
+            // Estado: la sesión vuelve a estar activa Y ES DEL MISMO USUARIO
             assertEquals(true, repoAut.sesionActiva)
+            assertEquals("pedro@uji.es", repoAut.usuarioEnSesion?.email)
         }
     }
 

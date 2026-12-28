@@ -3,9 +3,15 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.LocalStorageException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.modelo.EstadoAplicacion
+import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.modelo.Ruta
+import com.example.paradigmasdesoftware.modelo.RutaGuardada
+import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEstadoRepo
 import com.example.paradigmasdesoftware.servicio.EstadoAppServicio
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -43,18 +49,54 @@ class RestaurarEstadoAppAT {
     @Test
     fun HU31_E01() {
         runBlocking {
-            // GIVEN: existe estado previo guardado, el almacenamiento local
+            // GIVEN: existe estado previo guardado con los contenidos y el
+            // aspecto reales de la última sesión; el almacenamiento local
             // funciona y hay conexión con el repositorio
-            repoEstado.estadoPrevioGuardado = true
             repoEstado.almacenamientoLocalFuncional = true
             repoEstado.conexionDisponible = true
+            val estadoPrevio = EstadoAplicacion(
+                aspecto = "oscuro",
+                lugares = listOf(
+                    LugarInteres(
+                        nombre = "Valencia",
+                        latitud = 39.4699,
+                        longitud = -0.3763,
+                        emailUsuario = "pedro@uji.es"
+                    )
+                ),
+                vehiculos = listOf(
+                    Vehiculo(
+                        matricula = "1234ABC",
+                        marca = "Seat",
+                        modelo = "León",
+                        emailUsuario = "pedro@uji.es"
+                    )
+                ),
+                rutas = listOf(
+                    RutaGuardada(
+                        nombre = "Ir a la playa",
+                        ruta = Ruta(
+                            origen = "Playa de Burriana",
+                            destino = "Castillo de Sagunto",
+                            metodoMovilidad = "coche",
+                            distanciaKm = 12.4,
+                            duracionMinutos = 18.0
+                        ),
+                        emailUsuario = "pedro@uji.es"
+                    )
+                ),
+                emailSesion = "pedro@uji.es"
+            )
+            repoEstado.guardarEstado(estadoPrevio)
 
             // WHEN: se solicita la restauración al iniciar la aplicación
             val restaurado = servicioEstado.restaurarEstadoApp()
 
-            // THEN: el sistema restaura contenidos idénticos a la última sesión
+            // THEN: lo restaurado es EXACTAMENTE lo que había la última vez
             assertTrue(restaurado)
-            assertTrue(repoEstado.estadoRestaurado)
+            assertEquals(estadoPrevio, repoEstado.estadoActual)
+            assertEquals("oscuro", repoEstado.estadoActual?.aspecto)
+            assertEquals(listOf("Valencia"), repoEstado.estadoActual?.lugares?.map { it.nombre })
         }
     }
 

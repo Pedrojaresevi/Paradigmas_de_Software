@@ -3,6 +3,10 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidRouteDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryLugarInteresRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryRutaRepo
 import com.example.paradigmasdesoftware.servicio.RutaServicio
 import kotlinx.coroutines.runBlocking
@@ -29,14 +33,32 @@ import org.junit.runner.RunWith
 class EstablecerTipoRutaPorDefectoAT {
 
     private lateinit var repoRuta: InMemoryRutaRepo
+    private lateinit var repoLugar: InMemoryLugarInteresRepo
+    private lateinit var repoEnrutamiento: InMemoryEnrutamientoRepo
+    private lateinit var repoAut: InMemoryAutRepo
     private lateinit var servicioRuta: RutaServicio
 
     @Before
     fun setUp() {
-        // Doble en memoria (patrón Repository): aislado de Firebase
+        // Dobles en memoria (patrón Repository): aislados de Firebase y de la API
         repoRuta = InMemoryRutaRepo()
-        servicioRuta = RutaServicio(repoRuta)
+        repoLugar = InMemoryLugarInteresRepo()
+        repoEnrutamiento = InMemoryEnrutamientoRepo()
+        repoAut = InMemoryAutRepo()
+        servicioRuta = RutaServicio(
+            repoRuta,
+            repoLugar,
+            repoEnrutamiento,
+            autenticacionRepo = repoAut
+        )
     }
+
+    private fun lugar(nombre: String) = LugarInteres(
+        nombre = nombre,
+        latitud = 39.8667,
+        longitud = -0.0833,
+        emailUsuario = "ana@uji.es"
+    )
 
     // ---------- HU28-E01 (Válido: preferencia guardada con éxito) ----------
     @Test
@@ -59,6 +81,22 @@ class EstablecerTipoRutaPorDefectoAT {
             // por defecto en nuevas búsquedas
             assertEquals("economica", repoRuta.tipoRutaPorDefecto)
             assertEquals("economica", servicioRuta.obtenerTipoRutaPorDefecto())
+
+            // WHEN: se deja "rapida" como preferencia y se pide una ruta SIN
+            // indicar el criterio a mano
+            repoAut.sesionActiva = true
+            servicioRuta.establecerTipoRutaPorDefecto("rapida")
+            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
+            repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto")
+            val ruta = servicioRuta.obtenerRutaOptimizada(
+                origen = "Playa de Burriana",
+                destino = "Castillo de Sagunto",
+                metodoMovilidad = "coche"
+            )
+
+            // THEN: se aplica SOLA la preferencia guardada: "rapida" devuelve
+            // la variante de menor duración (15 min en el doble de la API)
+            assertEquals(15.0, ruta.duracionMinutos, 0.0001)
         }
     }
 

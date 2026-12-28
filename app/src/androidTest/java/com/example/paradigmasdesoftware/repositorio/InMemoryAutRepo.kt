@@ -94,8 +94,14 @@ class InMemoryAutRepo : AutenticacionRepo {
     override suspend fun obtenerUsuarioActual(): Usuario? =
         if (sesionActiva) usuarioEnSesion else null
 
-    override suspend fun restaurarSesion(): Boolean {
-        sesionActiva = true
+    override suspend fun restaurarSesion(email: String?): Boolean {
+        val usuario = if (email != null) {
+            usuarios[email] ?: return false
+        } else {
+            sesionPersistida ?: return false
+        }
+        sesionPersistida = usuario
+        usuarioEnSesion = usuario
         return true
     }
 }

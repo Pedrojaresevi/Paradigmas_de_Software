@@ -1,5 +1,7 @@
 package com.example.paradigmasdesoftware.repositorio
 
+import com.example.paradigmasdesoftware.modelo.EstadoAplicacion
+
 /**
  * Contrato de persistencia del estado de la aplicación (patrón Repository).
  * Permite intercambiar la implementación real (almacenamiento local + Firebase)
@@ -17,6 +19,12 @@ interface EstadoRepo {
 
     /** Consulta: el servicio comprueba la conexión real antes de operar. */
     suspend fun hayConexion(): Boolean
+
+    /** Persiste el estado actual de la aplicación: contenidos, aspecto y sesión (HU31). */
+    suspend fun guardarEstado(estado: EstadoAplicacion): Boolean
+
+    /** Consulta: devuelve el estado guardado o null si no hay nada persistido (HU31/HU32). */
+    suspend fun consultarEstado(): EstadoAplicacion?
 
     /**
      * Restaura el estado previo guardado. Devuelve false si la restauración

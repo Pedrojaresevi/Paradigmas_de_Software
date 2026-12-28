@@ -37,7 +37,9 @@ class EstadoAppServicio(
         //   HU32-E03 -> LocalStorageException (si !estadoRepo.almacenamientoLocalDisponible())
         //   HU32-E04 -> devolver false sin excepción si !estadoRepo.hayEstadoPrevio()
         //              (no hay historial previo: se despliega la configuración por defecto)
-        //   HU32-E01 -> devolver autenticacionRepo.restaurarSesion()
+        //   HU32-E01 -> devolver autenticacionRepo.restaurarSesion(emailSesion), pasando
+        //              el email que quedó guardado en estadoRepo.consultarEstado():
+        //              la sesión vuelve a ser DE ESA MISMA PERSONA, no una cualquiera
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }

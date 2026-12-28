@@ -29,6 +29,11 @@ interface AutenticacionRepo {
      */
     suspend fun obtenerUsuarioActual(): Usuario?
 
-    /** Reactiva la sesión persistida tras un reinicio inesperado (HU32). */
-    suspend fun restaurarSesion(): Boolean
+    /**
+     * Reactiva la sesión persistida tras un reinicio inesperado (HU32).
+     *
+     * @param email identidad que había quedado guardada en el estado de la
+     *             aplicación; null si solo hay la credencial persistida.
+     */
+    suspend fun restaurarSesion(email: String? = null): Boolean
 }
