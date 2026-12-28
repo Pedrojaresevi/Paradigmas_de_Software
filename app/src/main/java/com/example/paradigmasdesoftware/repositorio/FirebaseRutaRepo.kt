@@ -13,33 +13,36 @@ class FirebaseRutaRepo : RutaRepo {
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    override suspend fun guardarVehiculoPorDefecto(vehiculo: Vehiculo): Boolean {
-        // TODO ATDD (HU27): implementar escribiendo Firestore en mini-iteraciones
+    override suspend fun guardarVehiculoPorDefecto(emailUsuario: String, vehiculo: Vehiculo): Boolean {
+        // TODO ATDD (HU27): implementar escribiendo Firestore BAJO EL EMAIL DEL USUARIO
+        // en mini-iteraciones (cada cuenta tiene su propia preferencia)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    override suspend fun consultarVehiculoPorDefecto(): Vehiculo? {
-        // TODO ATDD (HU27): implementar leyendo Firestore en mini-iteraciones
+    override suspend fun consultarVehiculoPorDefecto(emailUsuario: String): Vehiculo? {
+        // TODO ATDD (HU27): implementar leyendo Firestore DEL USUARIO indicado en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    override suspend fun guardarModoMovilidadPorDefecto(modo: String): Boolean {
-        // TODO ATDD (HU27): implementar escribiendo Firestore en mini-iteraciones
+    override suspend fun guardarModoMovilidadPorDefecto(emailUsuario: String, modo: String): Boolean {
+        // TODO ATDD (HU27): implementar escribiendo Firestore BAJO EL EMAIL DEL USUARIO
+        // en mini-iteraciones (cada cuenta tiene su propia preferencia)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    override suspend fun consultarModoMovilidadPorDefecto(): String? {
-        // TODO ATDD (HU27): implementar leyendo Firestore en mini-iteraciones
+    override suspend fun consultarModoMovilidadPorDefecto(emailUsuario: String): String? {
+        // TODO ATDD (HU27): implementar leyendo Firestore DEL USUARIO indicado en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    override suspend fun guardarTipoRutaPorDefecto(tipo: String): Boolean {
-        // TODO ATDD (HU28): implementar escribiendo Firestore en mini-iteraciones
+    override suspend fun guardarTipoRutaPorDefecto(emailUsuario: String, tipo: String): Boolean {
+        // TODO ATDD (HU28): implementar escribiendo Firestore BAJO EL EMAIL DEL USUARIO
+        // en mini-iteraciones (cada cuenta tiene su propia preferencia)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
-    override suspend fun consultarTipoRutaPorDefecto(): String? {
-        // TODO ATDD (HU28): implementar leyendo Firestore en mini-iteraciones
+    override suspend fun consultarTipoRutaPorDefecto(emailUsuario: String): String? {
+        // TODO ATDD (HU28): implementar leyendo Firestore DEL USUARIO indicado en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
 

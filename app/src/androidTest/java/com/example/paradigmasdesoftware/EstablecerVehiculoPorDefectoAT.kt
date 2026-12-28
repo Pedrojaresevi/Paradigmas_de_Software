@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidVehicleDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
@@ -82,19 +83,19 @@ class EstablecerVehiculoPorDefectoAT {
     @Test
     fun HU27_E01() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD y el usuario selecciona un
-            // vehículo/método de transporte válido
+            // GIVEN: hay sesión activa (el usuario es ana@uji.es), hay
+            // conexión a la BBDD y selecciona un vehículo/método válido
+            repoAut.sesionActiva = true
             repoRuta.conexionDisponible = true
             val vehiculo = vehiculoDePrueba()
 
             // WHEN: se guarda la preferencia de vehículo por defecto
             val guardado = servicioRuta.establecerVehiculoPorDefecto(vehiculo)
 
-            // THEN: la preferencia queda almacenada y es consultable para
-            // futuros cálculos de rutas
+            // THEN: la preferencia queda almacenada EN SU CUENTA y es
+            // consultable para futuros cálculos de rutas
             assertTrue(guardado)
-            assertEquals(vehiculo, repoRuta.vehiculoPorDefecto)
-            assertEquals(vehiculo, repoRuta.consultarVehiculoPorDefecto())
+            assertEquals(vehiculo, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
 
             // WHEN: además se guarda un MODO DE TRANSPORTE suelto ("bicicleta"
             // no es un vehículo con matrícula, pero sí una opción válida)
@@ -103,10 +104,9 @@ class EstablecerVehiculoPorDefectoAT {
                 modoMovilidad = "bicicleta"
             )
 
-            // THEN: el modo también queda almacenado y consultable
+            // THEN: el modo también queda almacenado en su cuenta
             assertTrue(modoGuardado)
-            assertEquals("bicicleta", repoRuta.modoMovilidadPorDefecto)
-            assertEquals("bicicleta", repoRuta.consultarModoMovilidadPorDefecto())
+            assertEquals("bicicleta", repoRuta.consultarModoMovilidadPorDefecto("ana@uji.es"))
 
             // WHEN: se pide una ruta SIN indicar el método de movilidad
             registrarLugares()
@@ -120,12 +120,37 @@ class EstablecerVehiculoPorDefectoAT {
         }
     }
 
+    // ---------- HU27-E04 (Válido: preferencias aisladas por usuario) ----------
+    @Test
+    fun HU27_E04() {
+        runBlocking {
+            // GIVEN: ana guarda su vehículo por defecto con sesión activa
+            repoAut.sesionActiva = true
+            repoRuta.conexionDisponible = true
+            val vehiculoAna = vehiculoDePrueba()
+            servicioRuta.establecerVehiculoPorDefecto(vehiculoAna)
+            servicioRuta.establecerVehiculoPorDefecto(null, modoMovilidad = "a_pie")
+
+            // WHEN: inicia sesión otra persona (pedro@uji.es) y consulta
+            repoAut.usuarioEnSesion = Usuario(email = "pedro@uji.es")
+
+            // THEN: las preferencias de ANA NO SE HEREDAN: cada cuenta tiene
+            // la suya y la de otro usuario sigue sin configurar
+            assertNull(repoRuta.consultarVehiculoPorDefecto("pedro@uji.es"))
+            assertNull(repoRuta.consultarModoMovilidadPorDefecto("pedro@uji.es"))
+            // Estado: la preferencia de ana sigue intacta en su cuenta
+            assertEquals(vehiculoAna, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
+            assertEquals("a_pie", repoRuta.consultarModoMovilidadPorDefecto("ana@uji.es"))
+        }
+    }
+
     // ---------- HU27-E02 (Inválido: selección no válida) ----------
     @Test
     fun HU27_E02() {
         runBlocking {
             // GIVEN: hay conexión pero el usuario no selecciona ningún
             // vehículo/método de transporte (selección vacía)
+            repoAut.sesionActiva = true
             repoRuta.conexionDisponible = true
 
             // WHEN: se intenta guardar la preferencia sin selección válida
@@ -134,8 +159,8 @@ class EstablecerVehiculoPorDefectoAT {
                 runBlocking { servicioRuta.establecerVehiculoPorDefecto(null) }
             }
             // THEN: no se confirma ninguna preferencia por defecto
-            assertNull(repoRuta.vehiculoPorDefecto)
-            assertNull(repoRuta.modoMovilidadPorDefecto)
+            assertNull(repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
+            assertNull(repoRuta.consultarModoMovilidadPorDefecto("ana@uji.es"))
         }
     }
 
@@ -145,6 +170,7 @@ class EstablecerVehiculoPorDefectoAT {
         runBlocking {
             // GIVEN: el vehículo seleccionado es válido pero falla la
             // comunicación con la base de datos
+            repoAut.sesionActiva = true
             repoRuta.conexionDisponible = false
             val vehiculo = vehiculoDePrueba()
 
@@ -154,7 +180,7 @@ class EstablecerVehiculoPorDefectoAT {
                 runBlocking { servicioRuta.establecerVehiculoPorDefecto(vehiculo) }
             }
             // THEN: el guardado no se confirma en el servidor
-            assertNull(repoRuta.vehiculoPorDefecto)
+            assertNull(repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
         }
     }
 }

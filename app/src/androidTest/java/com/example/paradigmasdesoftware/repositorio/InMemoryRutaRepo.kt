@@ -16,40 +16,40 @@ class InMemoryRutaRepo : RutaRepo {
     /** Estado real de la conexión (lo consulta el servicio vía hayConexion). */
     var conexionDisponible = true
 
-    /** Preferencia de vehículo por defecto guardada (la consulta el servicio). */
-    var vehiculoPorDefecto: Vehiculo? = null
-
-    /** Preferencia de modo de transporte por defecto: "coche"/"a_pie"/"bicicleta" (HU27). */
-    var modoMovilidadPorDefecto: String? = null
-
-    /** Preferencia de tipo de ruta por defecto guardada (HU28). */
-    var tipoRutaPorDefecto: String? = null
+    // Preferencias por defecto, GUARDADAS POR USUARIO (HU27 y HU28):
+    // email -> preferencia. Dos cuentas nunca comparten su configuración.
+    val vehiculosPorDefecto = mutableMapOf<String, Vehiculo>()
+    val modosMovilidadPorDefecto = mutableMapOf<String, String>()
+    val tiposRutaPorDefecto = mutableMapOf<String, String>()
 
     /** Rutas guardadas del usuario (las verifica el THEN) (HU22). */
     val rutasGuardadas = mutableListOf<RutaGuardada>()
 
     override suspend fun hayConexion(): Boolean = conexionDisponible
 
-    override suspend fun guardarVehiculoPorDefecto(vehiculo: Vehiculo): Boolean {
-        vehiculoPorDefecto = vehiculo
+    override suspend fun guardarVehiculoPorDefecto(emailUsuario: String, vehiculo: Vehiculo): Boolean {
+        vehiculosPorDefecto[emailUsuario] = vehiculo
         return true
     }
 
-    override suspend fun consultarVehiculoPorDefecto(): Vehiculo? = vehiculoPorDefecto
+    override suspend fun consultarVehiculoPorDefecto(emailUsuario: String): Vehiculo? =
+        vehiculosPorDefecto[emailUsuario]
 
-    override suspend fun guardarModoMovilidadPorDefecto(modo: String): Boolean {
-        modoMovilidadPorDefecto = modo
+    override suspend fun guardarModoMovilidadPorDefecto(emailUsuario: String, modo: String): Boolean {
+        modosMovilidadPorDefecto[emailUsuario] = modo
         return true
     }
 
-    override suspend fun consultarModoMovilidadPorDefecto(): String? = modoMovilidadPorDefecto
+    override suspend fun consultarModoMovilidadPorDefecto(emailUsuario: String): String? =
+        modosMovilidadPorDefecto[emailUsuario]
 
-    override suspend fun guardarTipoRutaPorDefecto(tipo: String): Boolean {
-        tipoRutaPorDefecto = tipo
+    override suspend fun guardarTipoRutaPorDefecto(emailUsuario: String, tipo: String): Boolean {
+        tiposRutaPorDefecto[emailUsuario] = tipo
         return true
     }
 
-    override suspend fun consultarTipoRutaPorDefecto(): String? = tipoRutaPorDefecto
+    override suspend fun consultarTipoRutaPorDefecto(emailUsuario: String): String? =
+        tiposRutaPorDefecto[emailUsuario]
 
     override suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean {
         rutasGuardadas.add(rutaGuardada)

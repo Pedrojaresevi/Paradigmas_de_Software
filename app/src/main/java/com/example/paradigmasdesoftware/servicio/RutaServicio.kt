@@ -46,10 +46,14 @@ class RutaServicio(
         //   HU27-E02 -> InvalidVehicleDataException (si no hay ni vehículo ni
         //               modo, o si el vehículo tiene la matrícula vacía)
         //   HU27-E03 -> NoConnectionException (si !rutaRepo.hayConexion())
-        //   HU27-E01 -> devolver rutaRepo.guardarVehiculoPorDefecto(vehiculo)
-        //               o rutaRepo.guardarModoMovilidadPorDefecto(modoMovilidad)
+        //   HU27-E01 -> devolver rutaRepo.guardarVehiculoPorDefecto(emailUsuario, vehiculo)
+        //               o rutaRepo.guardarModoMovilidadPorDefecto(emailUsuario, modoMovilidad),
+        //               donde emailUsuario es el de
+        //               autenticacionRepo.obtenerUsuarioActual(): la
+        //               preferencia es SUYA y ninguna otra cuenta la hereda
         //   La preferencia se aplica SOLA en los futuros cálculos: si
-        //   obtenerRuta no recibe método, se usa la guardada aquí
+        //   obtenerRuta no recibe método, se usa la guardada aquí por ese
+        //   mismo usuario
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
@@ -60,14 +64,17 @@ class RutaServicio(
         //   Tipos soportados: "rapida", "corta", "economica"
         //   HU28-E02 -> InvalidRouteDataException (si el tipo no está soportado)
         //   HU28-E03 -> NoConnectionException (si !rutaRepo.hayConexion())
-        //   HU28-E01 -> devolver rutaRepo.guardarTipoRutaPorDefecto(tipo)
+        //   HU28-E01 -> devolver rutaRepo.guardarTipoRutaPorDefecto(emailUsuario, tipo),
+        //               con el email de autenticacionRepo.obtenerUsuarioActual():
+        //               el criterio por defecto es de UNA sola cuenta
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
     suspend fun obtenerTipoRutaPorDefecto(): String? {
         // TODO ATDD (HU28):
         //   Preferencia que se aplica por defecto en nuevas búsquedas de ruta;
-        //   en fase verde se delega en rutaRepo.consultarTipoRutaPorDefecto()
+        //   en fase verde se delega en
+        //   rutaRepo.consultarTipoRutaPorDefecto(email del usuario actual)
         //   y la usan obtenerRutaOptimizada / obtenerRutaEconomica (HU21)
         throw NotImplementedError("SUT sin implementar todavía")
     }
@@ -76,8 +83,10 @@ class RutaServicio(
         // TODO ATDD (HU18):
         //   El servicio comprueba internamente conexión, lugares y método de movilidad
         //   Métodos soportados: "coche", "a_pie", "bicicleta"
-        //   Si metodoMovilidad es null se aplica la preferencia guardada en la
-        //   HU27 (vehículo -> "coche", o el modo "coche"/"a_pie"/"bicicleta")
+        //   Si metodoMovilidad es null se aplica la preferencia GUARDADA POR
+        //   ESTE USUARIO en la HU27 (vehículo -> "coche", o el modo
+        //   "coche"/"a_pie"/"bicicleta" que él eligió; la de otra cuenta no
+        //   se consulta nunca)
         //   HU18-E05 -> NoConnectionException (si !enrutamientoRepo.hayConexion())
         //   HU18-E02 -> PlaceNotFoundException (si origen o destino no están dados de alta
         //               en lugarInteresRepo.listarLugares())
@@ -98,7 +107,8 @@ class RutaServicio(
         //   (la sesión SÍ se valida: aparece en los escenarios de la HU21)
         //   Orden: sesión -> datos -> API
         //   Si criterio es null se aplica el tipo de ruta por defecto de la
-        //   HU28 ("rapida" o "corta"; "economica" se resuelve con HU21b)
+        //   HU28 GUARDADO POR ESTE USUARIO ("rapida" o "corta"; "economica"
+        //   se resuelve con HU21b; el criterio de otra cuenta no se usa)
         //   HU21a-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU21a-E03 -> PlaceNotFoundException (si origen o destino no están dados de alta
         //               en lugarInteresRepo.listarLugares())
@@ -171,7 +181,12 @@ class RutaServicio(
         //   HU22-E04 -> NoConnectionException (si !rutaRepo.hayConexion())
         //   HU22-E03 -> RouteNotAvailableException (si ruta == null o distanciaKm <= 0)
         //   HU22-E02 -> InvalidRouteDataException (si nombre está vacío)
-        //   HU22-E01 -> rutaRepo.guardarRuta(RutaGuardada(nombre, ruta))
+        //   HU22-E01 -> rutaRepo.guardarRuta(RutaGuardada(nombre, ruta,
+        //               emailUsuario)), con el email de
+        //               autenticacionRepo.obtenerUsuarioActual(): la ruta
+        //               queda como SUYA y solo aparece en SU historial.
+        //               Sin sesión activa el email queda vacío (la HU22 no
+        //               exige sesión, y una ruta sin dueño no se lista)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 

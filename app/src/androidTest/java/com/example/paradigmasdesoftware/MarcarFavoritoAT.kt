@@ -205,4 +205,30 @@ class MarcarFavoritoAT {
             assertEquals(0, repoFavorito.favoritos.size)
         }
     }
+
+    // ---------- HU26-E05 (Inválido: el elemento es de otra cuenta) ----------
+    @Test
+    fun HU26_E05() {
+        runBlocking {
+            // GIVEN: hay sesión activa (ana@uji.es) y conexión, y el
+            // elemento existe en la BBDD PERO PERTENECE A OTRA PERSONA
+            repoAut.sesionActiva = true
+            repoFavorito.conexionDisponible = true
+            repoLugar.lugares["Jardín de Pedro"] = LugarInteres(
+                nombre = "Jardín de Pedro",
+                latitud = 39.8667,
+                longitud = -0.0833,
+                emailUsuario = "pedro@uji.es"
+            )
+
+            // WHEN: ana intenta marcar como favorito el lugar de pedro
+            // THEN: la existencia se comprueba sobre SUS DATOS VISIBLES, así
+            // que cuenta como inexistente → PlaceNotFoundException
+            assertThrows(PlaceNotFoundException::class.java) {
+                runBlocking { servicioFavorito.marcarFavorito("lugar", "Jardín de Pedro") }
+            }
+            // Estado: nada de otra persona queda marcado desde su cuenta
+            assertEquals(0, repoFavorito.favoritos.size)
+        }
+    }
 }

@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.DatabaseConnectionException
 import com.example.paradigmasdesoftware.excepciones.DuplicateEntityException
 import com.example.paradigmasdesoftware.excepciones.InvalidFormatException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
@@ -70,7 +71,8 @@ class ModificarCuentaAT {
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "rayan_nuevo@gmail.com"
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
 
             // WHEN: Se confirman los cambios
             val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail)
@@ -91,7 +93,8 @@ class ModificarCuentaAT {
         runBlocking {
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
             repoCuenta.usuarios[nuevoEmail] = Usuario(email = nuevoEmail)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
         }
 
         // WHEN: Intenta modificar su correo
@@ -113,7 +116,8 @@ class ModificarCuentaAT {
         val nuevoEmail = "correo-invalido-sin-arroba"
         runBlocking {
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
         }
 
         // WHEN: Intenta modificar su correo
@@ -134,7 +138,8 @@ class ModificarCuentaAT {
         val nuevoEmail = "rayan_nuevo@gmail.com"
         runBlocking {
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
         }
         repoCuenta.conexionDisponible = false
 
@@ -167,5 +172,31 @@ class ModificarCuentaAT {
         // THEN: el correo original sigue intacto (el estado no se altera)
         assertTrue(repoCuenta.usuarios.containsKey(emailActual))
         assertFalse(repoCuenta.usuarios.containsKey(nuevoEmail))
+    }
+
+    // ---------- HU05-E06 (Inválido: la cuenta es de otra persona) ----------
+    @Test
+    fun HU05_E06() {
+        // GIVEN: ana está registrada y logueada, pero se intenta cambiar el
+        // correo de OTRA persona (pedro)
+        val emailAna = "ana@uji.es"
+        val emailPedro = "pedro@uji.es"
+        val nuevoEmail = "pedro_nuevo@gmail.com"
+        runBlocking {
+            repoCuenta.usuarios[emailAna] = Usuario(email = emailAna)
+            repoCuenta.usuarios[emailPedro] = Usuario(email = emailPedro)
+            repoAuth.usuarioEnSesion = Usuario(email = emailAna)
+        }
+
+        // WHEN: se intenta modificar la cuenta de PEDRO estando logueada como ANA
+        // THEN: NO se cambia: nadie puede modificar una cuenta ajena → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking { servicioCuenta.modificarDatos(emailPedro, nuevoEmail) }
+        }
+        // THEN: ambas cuentas siguen intactas (nadie las alteró)
+        assertTrue(repoCuenta.usuarios.containsKey(emailPedro))
+        assertTrue(repoCuenta.usuarios.containsKey(emailAna))
+        assertFalse(repoCuenta.usuarios.containsKey(nuevoEmail))
+        assertEquals(2, repoCuenta.usuarios.size)
     }
 }

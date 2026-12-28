@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidRouteDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -68,8 +69,9 @@ class EstablecerTipoRutaPorDefectoAT {
     @Test
     fun HU28_E01() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD y el usuario selecciona un
-            // criterio de ruta válido (los tres tipos soportados)
+            // GIVEN: hay sesión activa (el usuario es ana@uji.es), hay
+            // conexión a la BBDD y selecciona un criterio válido (los tres)
+            repoAut.sesionActiva = true
             repoRuta.conexionDisponible = true
 
             // WHEN: se guarda la preferencia de tipo de ruta por defecto
@@ -81,14 +83,13 @@ class EstablecerTipoRutaPorDefectoAT {
             assertEquals(true, rapida)
             assertEquals(true, corta)
             assertEquals(true, economica)
-            // Estado: la última preferencia queda registrada para ser aplicada
-            // por defecto en nuevas búsquedas
-            assertEquals("economica", repoRuta.tipoRutaPorDefecto)
+            // Estado: la última preferencia queda registrada EN SU CUENTA para
+            // ser aplicada por defecto en sus nuevas búsquedas
+            assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto("ana@uji.es"))
             assertEquals("economica", servicioRuta.obtenerTipoRutaPorDefecto())
 
             // WHEN: se deja "rapida" como preferencia y se pide una ruta SIN
             // indicar el criterio a mano
-            repoAut.sesionActiva = true
             servicioRuta.establecerTipoRutaPorDefecto("rapida")
             repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
             repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto")
@@ -104,12 +105,33 @@ class EstablecerTipoRutaPorDefectoAT {
         }
     }
 
+    // ---------- HU28-E04 (Válido: preferencias aisladas por usuario) ----------
+    @Test
+    fun HU28_E04() {
+        runBlocking {
+            // GIVEN: ana deja "rapida" como tipo de ruta por defecto
+            repoAut.sesionActiva = true
+            repoRuta.conexionDisponible = true
+            servicioRuta.establecerTipoRutaPorDefecto("rapida")
+
+            // WHEN: inicia sesión otra persona (pedro@uji.es) y consulta
+            repoAut.usuarioEnSesion = Usuario(email = "pedro@uji.es")
+
+            // THEN: el criterio de ANA NO SE HEREDA: cada cuenta tiene el suyo
+            assertNull(repoRuta.consultarTipoRutaPorDefecto("pedro@uji.es"))
+            assertNull(servicioRuta.obtenerTipoRutaPorDefecto())
+            // Estado: la preferencia de ana sigue intacta en su cuenta
+            assertEquals("rapida", repoRuta.consultarTipoRutaPorDefecto("ana@uji.es"))
+        }
+    }
+
     // ---------- HU28-E02 (Inválido: tipo de ruta no soportado) ----------
     @Test
     fun HU28_E02() {
         runBlocking {
-            // GIVEN: hay conexión a la BBDD pero el tipo de ruta seleccionado
-            // no cumple las opciones válidas del sistema
+            // GIVEN: hay sesión activa y conexión a la BBDD pero el tipo de
+            // ruta seleccionado no cumple las opciones válidas del sistema
+            repoAut.sesionActiva = true
             repoRuta.conexionDisponible = true
 
             // WHEN: se intenta guardar un criterio no contemplado
@@ -118,7 +140,7 @@ class EstablecerTipoRutaPorDefectoAT {
                 runBlocking { servicioRuta.establecerTipoRutaPorDefecto("teleportacion") }
             }
             // Estado: no se guardó ninguna configuración de enrutamiento inválida
-            assertNull(repoRuta.tipoRutaPorDefecto)
+            assertNull(repoRuta.consultarTipoRutaPorDefecto("ana@uji.es"))
         }
     }
 
@@ -128,6 +150,7 @@ class EstablecerTipoRutaPorDefectoAT {
         runBlocking {
             // GIVEN: el tipo de ruta es válido pero se produce un fallo de
             // conexión con la base de datos
+            repoAut.sesionActiva = true
             repoRuta.conexionDisponible = false
 
             // WHEN: se intenta guardar la preferencia sin conexión
@@ -136,7 +159,7 @@ class EstablecerTipoRutaPorDefectoAT {
                 runBlocking { servicioRuta.establecerTipoRutaPorDefecto("rapida") }
             }
             // Estado: la preferencia no se persistió (integridad de los ajustes)
-            assertNull(repoRuta.tipoRutaPorDefecto)
+            assertNull(repoRuta.consultarTipoRutaPorDefecto("ana@uji.es"))
         }
     }
 }

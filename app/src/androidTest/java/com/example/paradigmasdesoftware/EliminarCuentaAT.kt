@@ -1,6 +1,7 @@
 package com.example.paradigmasdesoftware
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.OperationCancelledException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
@@ -101,7 +102,8 @@ class EliminarCuentaAT {
             // propios en la aplicación
             val email = "rayanD@gmail.com"
             repoCuenta.usuarios[email] = Usuario(email = email)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = email)
             val confirmacion = true
             crearDatosDelUsuario(email)
 
@@ -127,7 +129,8 @@ class EliminarCuentaAT {
         val email = "rayanD@gmail.com"
         runBlocking {
             repoCuenta.usuarios[email] = Usuario(email = email)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = email)
         }
 
         // WHEN: se intenta eliminar la cuenta sin confirmación
@@ -156,5 +159,28 @@ class EliminarCuentaAT {
         }
         // THEN: la cuenta sigue existiendo (el estado no se altera)
         assertTrue(repoCuenta.usuarios.containsKey(email))
+    }
+
+    // ---------- HU04-E04 (Inválido: la cuenta es de otra persona) ----------
+    @Test
+    fun HU04_E04() {
+        // GIVEN: ana está registrada y logueada, pero se intenta borrar la
+        // cuenta de OTRA persona (pedro)
+        val emailAna = "ana@uji.es"
+        val emailPedro = "pedro@uji.es"
+        runBlocking {
+            repoCuenta.usuarios[emailAna] = Usuario(email = emailAna)
+            repoCuenta.usuarios[emailPedro] = Usuario(email = emailPedro)
+            repoAuth.usuarioEnSesion = Usuario(email = emailPedro)
+        }
+
+        // WHEN: se intenta eliminar la cuenta de ANA estando logueado como PEDRO
+        // THEN: NO se borra: nadie puede eliminar una cuenta ajena → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking { servicioCuenta.eliminarCuenta(emailAna, true) }
+        }
+        // THEN: la cuenta ajena sigue intacta (nadie la alteró)
+        assertTrue(repoCuenta.usuarios.containsKey(emailAna))
+        assertTrue(repoCuenta.usuarios.containsKey(emailPedro))
     }
 }

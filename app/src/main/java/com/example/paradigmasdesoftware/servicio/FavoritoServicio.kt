@@ -36,8 +36,12 @@ class FavoritoServicio(
         //   Orden: sesión -> conexión -> existencia -> guardado
         //   HU26-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU26-E02 -> NoConnectionException (si !favoritoRepo.hayConexion())
-        //   Nuevo (E04) -> PlaceNotFoundException / VehicleNotFoundException /
-        //                 RouteNotAvailableException si el elemento no existe
+        //   E04 -> PlaceNotFoundException / VehicleNotFoundException /
+        //          RouteNotAvailableException si el elemento no existe
+        //   E05 -> la existencia se comprueba sobre LOS DATOS VISIBLES DEL
+        //          USUARIO ACTUAL: un lugar, vehículo o ruta de OTRA persona
+        //          cuenta como inexistente y lanza la MISMA excepción (nadie
+        //          puede marcar favorito algo que no es suyo)
         //   HU26-E01 -> devolver favoritoRepo.marcarFavorito(emailUsuario, tipo, idElemento)
         //               con el emailUsuario de autenticacionRepo.obtenerUsuarioActual()
         //               y los tipos soportados "lugar", "vehiculo" y "ruta"
@@ -54,8 +58,10 @@ class FavoritoServicio(
         //   Orden: sesión -> conexión -> existencia -> marca
         //   HU29-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU29-E02 -> NoConnectionException (si !favoritoRepo.hayConexion())
-        //   Nuevo (E05) -> PlaceNotFoundException / VehicleNotFoundException /
-        //                 RouteNotAvailableException si el elemento no existe
+        //   E05 -> la existencia se comprueba sobre LOS DATOS VISIBLES DEL
+        //          USUARIO ACTUAL: lo de otra persona cuenta como
+        //          inexistente (PlaceNotFoundException / VehicleNotFoundException /
+        //          RouteNotAvailableException), igual que en HU26
         //   HU29-E03 -> NotFavoriteException (si !favoritoRepo.esFavorito(emailUsuario, tipo, idElemento))
         //   HU29-E01 -> devolver favoritoRepo.desmarcarFavorito(emailUsuario, tipo, idElemento)
         //   El elemento sale del inicio del listado

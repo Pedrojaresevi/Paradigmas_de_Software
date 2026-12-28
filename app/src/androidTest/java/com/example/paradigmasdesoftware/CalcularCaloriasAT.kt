@@ -80,7 +80,7 @@ class CalcularCaloriasAT {
             assertEquals(12.4 * 28.0, enBici!!.kcal, 0.0001)
             assertEquals("bicicleta", enBici.metodoMovilidad)
             // Estado: el repositorio no queda alterado por el cálculo
-            assertEquals(null, repoRuta.vehiculoPorDefecto)
+            assertEquals(null, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
         }
     }
 
@@ -99,7 +99,7 @@ class CalcularCaloriasAT {
             assertNull(resultado)
             // Estado: la ruta queda intacta
             assertEquals(12.4, ruta("coche").distanciaKm, 0.0001)
-            assertEquals(null, repoRuta.vehiculoPorDefecto)
+            assertEquals(null, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
         }
     }
 
@@ -122,7 +122,7 @@ class CalcularCaloriasAT {
                 runBlocking { servicioRuta.calcularCalorias(ruta("a_pie", distanciaKm = 0.0)) }
             }
             // Estado: nada se persistió en el repositorio
-            assertEquals(null, repoRuta.vehiculoPorDefecto)
+            assertEquals(null, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
         }
     }
 
@@ -141,7 +141,7 @@ class CalcularCaloriasAT {
             }
             // Estado: la conexión sigue caída (nada la alteró)
             assertEquals(false, repoRuta.conexionDisponible)
-            assertEquals(null, repoRuta.vehiculoPorDefecto)
+            assertEquals(null, repoRuta.consultarVehiculoPorDefecto("ana@uji.es"))
         }
     }
 }

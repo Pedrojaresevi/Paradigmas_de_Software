@@ -29,8 +29,12 @@ class CuentaServicio(
     suspend fun eliminarCuenta(email: String, confirmacion: Boolean): Boolean {
         // TODO ATDD: implementar lógica
         // El servicio comprueba internamente el estado real de la sesión
+        // Orden: sesión -> confirmación -> PROPIEDAD de la cuenta
         // HU04-E02 -> throw OperationCancelledException()
         // HU04-E03 -> throw SessionNotActiveException()
+        // Nuevo (E04) -> throw NotAccountOwnerException() si el email no es
+        //             el de autenticacionRepo.obtenerUsuarioActual(): nadie
+        //             puede borrar la cuenta de otra persona
         // HU04-E01 -> eliminar la cuenta Y todos sus datos asociados:
         //             lugares, vehículos, rutas guardadas y favoritos
         throw NotImplementedError("SUT sin implementar todavía")
@@ -39,6 +43,10 @@ class CuentaServicio(
     suspend fun modificarDatos(emailActual: String, nuevoEmail: String): Boolean {
         // TODO ATDD: implementar validaciones de sesión, duplicados y llamadas al repo
         // El servicio comprueba internamente sesión y conexión (no como parámetros)
+        // Orden: sesión -> PROPIEDAD de la cuenta -> resto de validaciones
+        // Nuevo (E06) -> throw NotAccountOwnerException() si emailActual no es
+        //             el de autenticacionRepo.obtenerUsuarioActual(): nadie
+        //             puede cambiar el correo de otra persona
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }
