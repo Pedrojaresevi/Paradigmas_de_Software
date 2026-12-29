@@ -6,6 +6,13 @@ import com.example.paradigmasdesoftware.excepciones.WrongPasswordException
 import com.example.paradigmasdesoftware.modelo.Usuario
 
 /**
+ * Email del usuario de prueba que quedan logueados los AT cuando solo
+ * escriben `sesionActiva = true`. Coincide con el propietario de los datos
+ * que preparan los AT, de modo que la sesión y los datos siempre coinciden.
+ */
+const val EMAIL_SESION_PRUEBA = "ana@uji.es"
+
+/**
  * Doble en memoria de [AutenticacionRepo] para ejecutar las pruebas de
  * aceptación de forma aislada de Firebase (patrón Repository).
  *
@@ -25,8 +32,24 @@ class InMemoryAutRepo : AutenticacionRepo {
     /** Credenciales: email -> contraseña. */
     val contraseñas = mutableMapOf<String, String>()
 
-    /** Estado real de la sesión (lo consulta el servicio vía haySesionActiva). */
-    var sesionActiva = false
+    /** Usuario con la sesión abierta; null si no hay nadie logueado. */
+    var usuarioEnSesion: Usuario? = null
+
+    /**
+     * Estado real de la sesión (lo consulta el servicio vía haySesionActiva).
+     * Vive encima de [usuarioEnSesion]: no hay sesión sin un usuario detrás.
+     * Al activarla sin usuario se usa el de prueba, para que los AT no tengan
+     * que repetir la identidad en cada GIVEN.
+     */
+    var sesionActiva: Boolean
+        get() = usuarioEnSesion != null
+        set(value) {
+            when {
+                value && usuarioEnSesion == null ->
+                    usuarioEnSesion = Usuario(email = EMAIL_SESION_PRUEBA)
+                !value -> usuarioEnSesion = null
+            }
+        }
 
     /** Estado real de la credencial (lo consulta el servicio vía hayCredencialActiva). */
     var credencialActiva = true
@@ -45,12 +68,13 @@ class InMemoryAutRepo : AutenticacionRepo {
     override suspend fun iniciarSesion(email: String, contraseña: String): Usuario {
         if (!usuarios.containsKey(email)) throw UserNotFoundException()
         if (contraseñas[email] != contraseña) throw WrongPasswordException()
-        sesionActiva = true
-        return usuarios.getValue(email)
+        val usuario = usuarios.getValue(email)
+        usuarioEnSesion = usuario
+        return usuario
     }
 
     override suspend fun cerrarSesion(): Boolean {
-        sesionActiva = false
+        usuarioEnSesion = null
         return true
     }
 
@@ -59,4 +83,13 @@ class InMemoryAutRepo : AutenticacionRepo {
     override suspend fun hayCredencialActiva(): Boolean = credencialActiva
 
     override suspend fun hayConexion(): Boolean = conexionDisponible
+
+    override suspend fun obtenerUsuarioActual(): Usuario? =
+        if (sesionActiva) usuarioEnSesion else null
+
+    override suspend fun actualizarEmailSesion(nuevoEmail: String): Boolean {
+        val habiaSesion = usuarioEnSesion != null
+        usuarioEnSesion = usuarioEnSesion?.copy(email = nuevoEmail)
+        return habiaSesion
+    }
 }

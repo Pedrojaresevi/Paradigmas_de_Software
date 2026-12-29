@@ -24,6 +24,9 @@ class VehiculoServicio(
         //   y la conexión (nunca se reciben como booleanos de control)
         //   HU13-E04 → SessionNotActiveException
         //   HU13-E03 → InvalidVehicleDataException
+        //   HU13-E05 → NotAccountOwnerException (si vehiculo.emailUsuario != email
+        //               de autenticacionRepo.obtenerUsuarioActual(): nadie puede
+        //               dar de alta un vehículo A NOMBRE DE OTRA PERSONA)
         //   HU13-E02 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")
     }
@@ -32,6 +35,8 @@ class VehiculoServicio(
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
         //   El servicio comprueba internamente la conexión a la BBDD
         //   HU14-E03 → NoConnectionException
+        //   Además: solo los vehículos del usuario actual (el correo es la
+        //   llave de propiedad: los de otra persona jamás se muestran)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
