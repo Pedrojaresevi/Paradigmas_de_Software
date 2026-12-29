@@ -1,5 +1,6 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.FavoritoRepo
@@ -35,6 +36,10 @@ class LugarInteresServicio(
     ): LugarInteres {
         // TODO ATDD (HU06):
         //   HU06-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   HU06-E04 -> NotAccountOwnerException (si
+        //               autenticacionRepo.obtenerUsuarioActual()?.email != emailUsuario:
+        //               nadie puede dar de alta un lugar A NOMBRE DE OTRA PERSONA;
+        //               el correo que llega en el alta debe ser el de la sesión)
         //   HU06-E02 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
         //   HU06-E01 -> crear LugarInteres, guardarlo en lugarInteresRepo y devolverlo
         throw NotImplementedError("SUT sin implementar todavía")
@@ -47,6 +52,9 @@ class LugarInteresServicio(
         // TODO ATDD (HU07):
         //   HU07-E04 -> UserNotFoundException (si !autenticacionRepo.hayUsuarioRegistrado(emailUsuario))
         //   HU07-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
+        //   Además (tras HU07-E04 y HU07-E03, que van primero) ->
+        //   NotAccountOwnerException si autenticacionRepo.obtenerUsuarioActual()?.email
+        //   != emailUsuario: nadie puede dar de alta un lugar A NOMBRE DE OTRA PERSONA
         //   HU07-E02 -> ToponymNotFoundException (si geocodificadorRepo.geocodificar(toponimo) == null)
         //   HU07-E01 -> geocodificar, crear LugarInteres, guardarlo en lugarInteresRepo y devolverlo
         throw NotImplementedError("SUT sin implementar todavía")
@@ -91,7 +99,13 @@ class LugarInteresServicio(
     ): LugarInteres {
         // TODO ATDD (HU11):
         //   El servicio valida internamente conexión, coordenadas y datos
-        //   (la sesión NO se valida: no aparece en los escenarios de la HU11)
+        //   (la sesión NO se valida como escenario: la HU11 no tiene E de
+        //   sesión; el GIVEN del caso válido sí la activa porque el PDF dice
+        //   "está autenticado")
+        //   Además -> NotAccountOwnerException SI HAY sesión
+        //   (obtenerUsuarioActual() != null) y su email != emailUsuario:
+        //   nadie da de alta un lugar A NOMBRE DE OTRA PERSONA (HU11-E01
+        //   Then: "asociado al usuario ...")
         //   HU11-E04 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
         //   HU11-E03 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
         //   HU11-E02 -> InvalidPlaceDataException (si nombre está vacío)

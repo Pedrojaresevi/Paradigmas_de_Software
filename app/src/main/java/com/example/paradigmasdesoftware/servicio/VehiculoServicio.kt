@@ -1,5 +1,6 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.FavoritoRepo
@@ -27,6 +28,9 @@ class VehiculoServicio(
         //   y la conexión (nunca se reciben como booleanos de control)
         //   HU13-E04 → SessionNotActiveException
         //   HU13-E03 → InvalidVehicleDataException
+        //   HU13-E05 → NotAccountOwnerException (si vehiculo.emailUsuario != email
+        //               de autenticacionRepo.obtenerUsuarioActual(): nadie puede
+        //               dar de alta un vehículo A NOMBRE DE OTRA PERSONA)
         //   HU13-E02 → NoConnectionException
         throw NotImplementedError("SUT sin implementar todavía")
     }

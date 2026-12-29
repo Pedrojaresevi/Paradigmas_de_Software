@@ -22,9 +22,9 @@ import org.junit.runner.RunWith
  * Pruebas de aceptación de la HU11 (alta de un lugar de interés clicando
  * sobre el mapa). Usan dobles en memoria (InMemoryLugarInteresRepo e
  * InMemoryAutRepo): se ejecutan de forma aislada de Firebase (patrón
- * Repository). El GIVEN prepara el estado real (conexión, coordenadas del clic
- * y datos del formulario) y el THEN verifica que el lugar se persiste o que un
- * error no registra el punto en el mapa.
+ * Repository). El GIVEN prepara el estado real (sesión, conexión, coordenadas
+ * del clic y datos del formulario) y el THEN verifica que el lugar se persiste
+ * o que un error no registra el punto en el mapa.
  *
  * ATDD: estos tests deben FALLAR mientras el SUT no esté implementado.
  */
@@ -53,8 +53,9 @@ class AltaLugarPorClicMapaAT {
     @Test
     fun HU11_E01() {
         runBlocking {
-            // GIVEN: hay conexión, el clic arroja coordenadas válidas y el
-            // formulario tiene datos correctos
+            // GIVEN: hay sesión activa (ana@uji.es), conexión, el clic arroja
+            // coordenadas válidas y el formulario tiene datos correctos
+            repoAuth.sesionActiva = true
             repoLugar.conexionDisponible = true
 
             // WHEN: se envía el alta del lugar clicado en el mapa
@@ -76,8 +77,9 @@ class AltaLugarPorClicMapaAT {
     @Test
     fun HU11_E02() {
         runBlocking {
-            // GIVEN: hay conexión y las coordenadas del clic son válidas pero
-            // el usuario no introduce el nombre obligatorio
+            // GIVEN: hay sesión activa, conexión y las coordenadas del clic
+            // son válidas pero el usuario no introduce el nombre obligatorio
+            repoAuth.sesionActiva = true
             repoLugar.conexionDisponible = true
 
             // WHEN: se envía el alta sin nombre
@@ -101,8 +103,9 @@ class AltaLugarPorClicMapaAT {
     @Test
     fun HU11_E03() {
         runBlocking {
-            // GIVEN: hay conexión pero la interacción con la API cartográfica
-            // devuelve coordenadas fuera de límites
+            // GIVEN: hay sesión activa y conexión, pero la interacción con la
+            // API cartográfica devuelve coordenadas fuera de límites
+            repoAuth.sesionActiva = true
             repoLugar.conexionDisponible = true
 
             // WHEN: se envía el alta con coordenadas erróneas
@@ -126,8 +129,9 @@ class AltaLugarPorClicMapaAT {
     @Test
     fun HU11_E04() {
         runBlocking {
-            // GIVEN: NO hay comunicación con la base de datos, con coordenadas
-            // y datos correctos
+            // GIVEN: hay sesión activa pero NO hay comunicación con la base
+            // de datos, con coordenadas y datos correctos
+            repoAuth.sesionActiva = true
             repoLugar.conexionDisponible = false
 
             // WHEN: se envía el alta desde el mapa

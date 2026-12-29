@@ -3,6 +3,7 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidVehicleDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
@@ -47,13 +48,16 @@ class DarAltaVehiculoAT {
     private fun vehiculoDePrueba() = Vehiculo(
         matricula = "1234ABC",
         marca = "Seat",
-        modelo = "León"
+        modelo = "León",
+        // se da de alta en SU cuenta (la sesión es de ana@uji.es)
+        emailUsuario = "ana@uji.es"
     )
 
     private fun vehiculoInvalido() = Vehiculo(
         matricula = "",
         marca = "",
-        modelo = ""
+        modelo = "",
+        emailUsuario = "ana@uji.es"
     )
 
     // ---------- HU13-E01 (Válido: alta exitosa) ----------
@@ -114,6 +118,26 @@ class DarAltaVehiculoAT {
         // THEN: el vehículo NO se da de alta → SessionNotActiveException
         assertThrows(SessionNotActiveException::class.java) {
             runBlocking { servicioVehiculo.darAltaVehiculo(vehiculoDePrueba()) }
+        }
+        // THEN: no se almacenó ningún vehículo (el estado no se altera)
+        assertTrue(repoVehiculo.vehiculos.isEmpty())
+    }
+
+    // ---------- HU13-E05 (Inválido: el vehículo es de otra cuenta) ----------
+    @Test
+    fun HU13_E05() {
+        // GIVEN: hay sesión activa (ana@uji.es) y datos válidos, pero el
+        // vehículo se envía A NOMBRE DE OTRA PERSONA
+        repoAuth.sesionActiva = true
+
+        // WHEN: se solicita dar de alta el vehículo de otra persona
+        // THEN: el vehículo NO se da de alta → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking {
+                servicioVehiculo.darAltaVehiculo(
+                    vehiculoDePrueba().copy(emailUsuario = "pedroJ@gmail.com")
+                )
+            }
         }
         // THEN: no se almacenó ningún vehículo (el estado no se altera)
         assertTrue(repoVehiculo.vehiculos.isEmpty())

@@ -2,6 +2,7 @@ package com.example.paradigmasdesoftware
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -106,6 +107,29 @@ class AltaLugarCoordenadasAT {
             runBlocking {
                 servicioLugar.darAltaPorCoordenadas(
                     emailUsuario = "ana@uji.es",
+                    nombre = "Ciudad de las Artes",
+                    latitud = 39.4545,
+                    longitud = -0.3522
+                )
+            }
+        }
+        // THEN: no se almacenó ningún lugar (el estado no se altera)
+        assertTrue(repoLugar.lugares.isEmpty())
+    }
+
+    // ---------- HU06-E04 (Inválido: el lugar es para otra cuenta) ----------
+    @Test
+    fun HU06_E04() {
+        // GIVEN: hay sesión activa (ana@uji.es), coordenadas válidas y
+        // conexión, pero se pide el alta A NOMBRE DE OTRA PERSONA
+        repoAuth.sesionActiva = true
+
+        // WHEN: se solicita dar de alta un lugar con el correo de otra cuenta
+        // THEN: el lugar NO se da de alta → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking {
+                servicioLugar.darAltaPorCoordenadas(
+                    emailUsuario = "pedroJ@gmail.com",
                     nombre = "Ciudad de las Artes",
                     latitud = 39.4545,
                     longitud = -0.3522
