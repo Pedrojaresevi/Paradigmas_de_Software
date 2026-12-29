@@ -3,6 +3,7 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidVehicleDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -48,19 +49,39 @@ class ModificarVehiculoAT {
     private fun vehiculoOriginal() = Vehiculo(
         matricula = "1234ABC",
         marca = "Renault",
-        modelo = "Clio"
+        modelo = "Clio",
+        // pertenece al usuario de la sesión (ana@uji.es)
+        emailUsuario = "ana@uji.es"
     )
 
     private fun vehiculoDePrueba() = Vehiculo(
         matricula = "1234ABC",
         marca = "Seat",
-        modelo = "León"
+        modelo = "León",
+        emailUsuario = "ana@uji.es"
     )
 
     private fun vehiculoInvalido() = Vehiculo(
         matricula = "",
         marca = "",
-        modelo = ""
+        modelo = "",
+        emailUsuario = "ana@uji.es"
+    )
+
+    /** Vehículo de otra persona: la sesión actual no debe poder modificarlo. */
+    private fun vehiculoAjeno() = Vehiculo(
+        matricula = "9999ZZZ",
+        marca = "Renault",
+        modelo = "Clio",
+        emailUsuario = "pedroJ@gmail.com"
+    )
+
+    /** Cambios sobre el vehículo ajeno: su dueño jamás los vería aplicados. */
+    private fun vehiculoAjenoModificado() = Vehiculo(
+        matricula = "9999ZZZ",
+        marca = "Seat",
+        modelo = "León",
+        emailUsuario = "pedroJ@gmail.com"
     )
 
     // ---------- HU16-E01 (Válido: actualización exitosa) ----------
@@ -116,5 +137,26 @@ class ModificarVehiculoAT {
         }
         // THEN: el vehículo conserva sus datos originales (el estado no se altera)
         assertEquals("Renault", repoVehiculo.vehiculos["1234ABC"]?.marca)
+    }
+
+    // ---------- HU16-E04 (Inválido: el vehículo es de otra persona) ----------
+    @Test
+    fun HU16_E04() {
+        // GIVEN: hay sesión activa (ana@uji.es) y conexión, pero el vehículo
+        // que se pide modificar pertenece a OTRA PERSONA (pedroJ@gmail.com)
+        repoAuth.sesionActiva = true
+        repoVehiculo.vehiculos["9999ZZZ"] = vehiculoAjeno()
+
+        // WHEN: se solicita modificar el vehículo ajeno
+        // THEN: el vehículo NO se actualiza → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking { servicioVehiculo.modificarVehiculo(vehiculoAjenoModificado()) }
+        }
+        // THEN: el vehículo ajeno conserva sus datos originales (nadie lo alteró)
+        assertEquals("Renault", repoVehiculo.vehiculos["9999ZZZ"]?.marca)
+        assertEquals(
+            "pedroJ@gmail.com",
+            repoVehiculo.vehiculos["9999ZZZ"]?.emailUsuario
+        )
     }
 }

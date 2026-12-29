@@ -2,6 +2,7 @@ package com.example.paradigmasdesoftware
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
@@ -9,6 +10,7 @@ import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.VehiculoServicio
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -46,7 +48,17 @@ class EliminarVehiculoAT {
     private fun vehiculoDePrueba() = Vehiculo(
         matricula = "1234ABC",
         marca = "Seat",
-        modelo = "León"
+        modelo = "León",
+        // pertenece al usuario de la sesión (ana@uji.es)
+        emailUsuario = "ana@uji.es"
+    )
+
+    /** Vehículo de otra persona: la sesión actual no debe poder borrarlo. */
+    private fun vehiculoAjeno() = Vehiculo(
+        matricula = "9999ZZZ",
+        marca = "Renault",
+        modelo = "Clio",
+        emailUsuario = "pedroJ@gmail.com"
     )
 
     // ---------- HU15-E01 (Válido: eliminación exitosa) ----------
@@ -97,5 +109,26 @@ class EliminarVehiculoAT {
         }
         // THEN: el vehículo sigue almacenado (el estado no se altera)
         assertTrue(repoVehiculo.vehiculos.containsKey("1234ABC"))
+    }
+
+    // ---------- HU15-E04 (Inválido: el vehículo es de otra persona) ----------
+    @Test
+    fun HU15_E04() {
+        // GIVEN: hay sesión activa (ana@uji.es) y conexión, pero el vehículo
+        // que se pide borrar pertenece a OTRA PERSONA (pedroJ@gmail.com)
+        repoAuth.sesionActiva = true
+        repoVehiculo.vehiculos["9999ZZZ"] = vehiculoAjeno()
+
+        // WHEN: se solicita eliminar el vehículo ajeno
+        // THEN: el vehículo NO se elimina → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking { servicioVehiculo.eliminarVehiculo(vehiculoAjeno()) }
+        }
+        // THEN: el vehículo ajeno sigue almacenado (el estado no se altera)
+        assertTrue(repoVehiculo.vehiculos.containsKey("9999ZZZ"))
+        assertEquals(
+            "pedroJ@gmail.com",
+            repoVehiculo.vehiculos["9999ZZZ"]?.emailUsuario
+        )
     }
 }
