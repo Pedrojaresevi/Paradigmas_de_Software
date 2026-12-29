@@ -42,17 +42,24 @@ class VehiculoServicio(
 
     suspend fun eliminarVehiculo(vehiculo: Vehiculo): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
-        //   El servicio comprueba internamente sesión y conexión
+        //   El servicio comprueba internamente sesión, conexión y PROPIEDAD
         //   HU15-E03 → SessionNotActiveException
         //   HU15-E02 → NoConnectionException
+        //   HU15-E04 → NotAccountOwnerException (si vehiculo.emailUsuario !=
+        //               el email de autenticacionRepo.obtenerUsuarioActual():
+        //               nadie puede borrar un vehículo de OTRA PERSONA)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
     suspend fun modificarVehiculo(vehiculo: Vehiculo): Boolean {
         // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
-        //   El servicio valida internamente los atributos del vehículo y la conexión
+        //   El servicio valida internamente los atributos del vehículo, la
+        //   conexión y la PROPIEDAD
         //   HU16-E02 → InvalidVehicleDataException
         //   HU16-E03 → NoConnectionException
+        //   HU16-E04 → NotAccountOwnerException (si vehiculo.emailUsuario !=
+        //               el email de autenticacionRepo.obtenerUsuarioActual():
+        //               nadie puede modificar un vehículo de OTRA PERSONA)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
