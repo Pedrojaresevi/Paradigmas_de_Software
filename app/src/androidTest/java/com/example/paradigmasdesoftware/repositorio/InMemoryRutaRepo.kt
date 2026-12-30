@@ -63,7 +63,7 @@ class InMemoryRutaRepo : RutaRepo {
         return true
     }
 
-    override suspend fun consultarRutasGuardadas(): List<RutaGuardada> = rutasGuardadas
+    override suspend fun consultarRutasGuardadas(): List<RutaGuardada> = rutasGuardadas.toList()
 
     override suspend fun eliminarRuta(emailUsuario: String, nombre: String): Boolean {
         // Solo las rutas de ESTE usuario con ese nombre: una homónima de

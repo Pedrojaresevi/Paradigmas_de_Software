@@ -81,8 +81,10 @@ class ModificarCuentaAT {
             val otroEmail = "pedroJ@gmail.com"
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
             repoCuenta.usuarios[otroEmail] = Usuario(email = otroEmail)
-            // la sesión es SUYA: es rayanD quien está logueado
+            // la sesión es SUYA: es rayanD quien está logueado (con su
+            // sesión PERSISTIDA también, que modificarDatos debe reetiquetar)
             repoAuth.usuarioEnSesion = Usuario(email = emailActual)
+            repoAuth.sesionPersistida = Usuario(email = emailActual)
             repoLugar.lugares[claveLugar(emailActual, "Valencia")] = LugarInteres(
                 nombre = "Valencia",
                 latitud = 39.4699,
@@ -176,6 +178,9 @@ class ModificarCuentaAT {
                     it.nombre == "Ir a la playa" && it.emailUsuario == nuevoEmail
                 }
             )
+            // THEN: y la ruta bajo el correo VIEJO desaparece (una copia sin
+            // borrado dejaría datos huérfanos)
+            assertTrue(repoRuta.rutasGuardadas.none { it.emailUsuario == emailActual })
             assertEquals(true, repoFavorito.esFavorito(nuevoEmail, "lugar", "Valencia"))
             assertEquals(0, repoFavorito.listarFavoritos(emailActual).size)
             assertEquals("rapida", repoRuta.consultarTipoRutaPorDefecto(nuevoEmail))
@@ -334,7 +339,9 @@ class ModificarCuentaAT {
         runBlocking {
             repoAuth.registrar(emailViejo, contraseña)
             repoCuenta.usuarios[emailViejo] = Usuario(email = emailViejo)
-            repoAuth.usuarioEnSesion = Usuario(email = emailViejo)
+            // inicia sesión con la API real: fija la sesión ACTIVA y la
+            // PERSISTIDA, que modificarDatos debe reetiquetar ambas
+            repoAuth.iniciarSesion(emailViejo, contraseña)
 
             // WHEN: confirma el cambio de correo
             servicioCuenta.modificarDatos(emailViejo, nuevoEmail)
