@@ -89,7 +89,18 @@ class InMemoryAutRepo : AutenticacionRepo {
 
     override suspend fun actualizarEmailSesion(nuevoEmail: String): Boolean {
         val habiaSesion = usuarioEnSesion != null
+        val emailViejo = usuarioEnSesion?.email
         usuarioEnSesion = usuarioEnSesion?.copy(email = nuevoEmail)
+        // Retiqueta la cuenta en el registro (usuarios y contraseñas): si no,
+        // el usuario no podría iniciar sesión con su correo nuevo. Tolerante
+        // a cuentas ausentes del registro: los AT que solo fijan la sesión
+        // (sin registrar la cuenta) no deben romperse aquí.
+        if (emailViejo != null && emailViejo != nuevoEmail) {
+            usuarios.remove(emailViejo)?.let {
+                usuarios[nuevoEmail] = it.copy(email = nuevoEmail)
+            }
+            contraseñas.remove(emailViejo)?.let { contraseñas[nuevoEmail] = it }
+        }
         return habiaSesion
     }
 }
