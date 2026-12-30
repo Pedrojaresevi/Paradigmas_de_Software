@@ -119,6 +119,28 @@ class ModificarCuentaAT {
                 emailUsuario = otroEmail
             )
             repoRuta.guardarTipoRutaPorDefecto(otroEmail, "economica")
+            // ...y además un lugar y una ruta HOMÓNIMOS a los de rayanD
+            // (mismo nombre, distinto dueño): el reetiquetado no debe
+            // pisarlos ni colisionar con ellos
+            repoLugar.lugares[claveLugar(otroEmail, "Valencia")] = LugarInteres(
+                nombre = "Valencia",
+                latitud = 39.9999,
+                longitud = -0.1111,
+                emailUsuario = otroEmail
+            )
+            repoRuta.guardarRuta(
+                RutaGuardada(
+                    nombre = "Ir a la playa",
+                    ruta = Ruta(
+                        origen = "Bilbao",
+                        destino = "Sagunto",
+                        metodoMovilidad = "coche",
+                        distanciaKm = 5.0,
+                        duracionMinutos = 10.0
+                    ),
+                    emailUsuario = otroEmail
+                )
+            )
 
             // WHEN: Se confirman los cambios
             val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail)
@@ -137,7 +159,13 @@ class ModificarCuentaAT {
             // (el correo es la llave de propiedad: nada queda huérfano)
             assertEquals(nuevoEmail, repoLugar.lugares[claveLugar(nuevoEmail, "Valencia")]?.emailUsuario)
             assertEquals(nuevoEmail, repoVehiculo.vehiculos["1234ABC"]?.emailUsuario)
-            assertEquals(nuevoEmail, repoRuta.rutasGuardadas[0].emailUsuario)
+            // la ruta reetiquetada se busca por nombre y dueño (el índice
+            // no es estable: reetiquetar puede reordenar la lista)
+            assertTrue(
+                repoRuta.rutasGuardadas.any {
+                    it.nombre == "Ir a la playa" && it.emailUsuario == nuevoEmail
+                }
+            )
             assertEquals(true, repoFavorito.esFavorito(nuevoEmail, "lugar", "Valencia"))
             assertEquals(0, repoFavorito.listarFavoritos(emailActual).size)
             assertEquals("rapida", repoRuta.consultarTipoRutaPorDefecto(nuevoEmail))
@@ -146,6 +174,17 @@ class ModificarCuentaAT {
             // THEN: los datos de OTRA PERSONA siguen con su correo intactos
             assertEquals(otroEmail, repoLugar.lugares[claveLugar(otroEmail, "Bilbao")]?.emailUsuario)
             assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto(otroEmail))
+            // THEN: ...y sus datos HOMÓNIMOS a los de rayanD siguen siendo
+            // suyos: el reetiquetado no crea colisiones con ellos
+            assertEquals(otroEmail, repoLugar.lugares[claveLugar(otroEmail, "Valencia")]?.emailUsuario)
+            assertTrue(
+                repoRuta.rutasGuardadas.any {
+                    it.nombre == "Ir a la playa" && it.emailUsuario == otroEmail
+                }
+            )
+            // THEN: la clave vieja de sus datos ya no existe (nada queda
+            // huérfano bajo el correo anterior)
+            assertNull(repoLugar.lugares[claveLugar(emailActual, "Valencia")])
         }
     }
 

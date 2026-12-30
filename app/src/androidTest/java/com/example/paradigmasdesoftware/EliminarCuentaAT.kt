@@ -130,6 +130,15 @@ class EliminarCuentaAT {
                 matricula = "5555XYZ",
                 nombreRuta = "Ruta de Pedro"
             )
+            // ...y además datos HOMÓNIMOS a los de rayanD (mismo nombre,
+            // distinto dueño): si el borrado no respeta al propietario, los
+            // de pedro desaparecerían junto con los de rayanD
+            crearDatosDelUsuario(
+                otroEmail,
+                nombreLugar = "Valencia",
+                matricula = "7777WWW",
+                nombreRuta = "Ir a la playa"
+            )
             repoRuta.guardarTipoRutaPorDefecto(otroEmail, "economica")
 
             // WHEN: se trata de borrar la cuenta
@@ -157,6 +166,15 @@ class EliminarCuentaAT {
             assertTrue(repoRuta.rutasGuardadas.any { it.nombre == "Ruta de Pedro" })
             assertEquals(true, repoFavorito.esFavorito(otroEmail, "lugar", "Bilbao"))
             assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto(otroEmail))
+            // THEN: ...INCLUSO sus datos HOMÓNIMOS a los de rayanD (mismo
+            // nombre, distinto dueño) siguen intactos: solo se borró lo SUYO
+            assertFalse(repoLugar.lugares.containsKey(claveLugar(email, "Valencia")))
+            assertTrue(repoLugar.lugares.containsKey(claveLugar(otroEmail, "Valencia")))
+            assertTrue(
+                repoRuta.rutasGuardadas.any {
+                    it.nombre == "Ir a la playa" && it.emailUsuario == otroEmail
+                }
+            )
         }
     }
 
