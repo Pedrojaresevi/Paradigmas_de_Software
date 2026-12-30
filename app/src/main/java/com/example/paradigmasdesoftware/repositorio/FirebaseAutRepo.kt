@@ -12,4 +12,9 @@ class FirebaseAutRepo : AutenticacionRepo {
         // TODO ATDD: implementar con Firebase Authentication en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun hayConexion(): Boolean {
+        // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }
