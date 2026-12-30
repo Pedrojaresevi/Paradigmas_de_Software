@@ -120,6 +120,11 @@ class EliminarCuentaAT {
             val confirmacion = true
             crearDatosDelUsuario(email)
             repoRuta.guardarTipoRutaPorDefecto(email, "rapida")
+            repoRuta.guardarVehiculoPorDefecto(
+                email,
+                Vehiculo(matricula = "1234ABC", marca = "Seat", modelo = "León", emailUsuario = email)
+            )
+            repoRuta.guardarModoMovilidadPorDefecto(email, "bicicleta")
 
             // GIVEN: y OTRA PERSONA tiene también sus datos en la aplicación
             val otroEmail = "pedroJ@gmail.com"
@@ -140,6 +145,11 @@ class EliminarCuentaAT {
                 nombreRuta = "Ir a la playa"
             )
             repoRuta.guardarTipoRutaPorDefecto(otroEmail, "economica")
+            repoRuta.guardarVehiculoPorDefecto(
+                otroEmail,
+                Vehiculo(matricula = "5555XYZ", marca = "Renault", modelo = "Clio", emailUsuario = otroEmail)
+            )
+            repoRuta.guardarModoMovilidadPorDefecto(otroEmail, "coche")
 
             // WHEN: se trata de borrar la cuenta
             val resultado = servicioCuenta.eliminarCuenta(email, confirmacion)
@@ -154,6 +164,7 @@ class EliminarCuentaAT {
             assertEquals(0, repoFavorito.listarFavoritos(email).size)
             // ...tampoco sus preferencias por defecto (HU27 y HU28)
             assertNull(repoRuta.consultarVehiculoPorDefecto(email))
+            assertNull(repoRuta.consultarModoMovilidadPorDefecto(email))
             assertNull(repoRuta.consultarTipoRutaPorDefecto(email))
             // THEN: y se CIERRA LA SESIÓN ACTIVA (HU04-E01 Then del PDF:
             // "cierra la sesión activa")
@@ -166,6 +177,8 @@ class EliminarCuentaAT {
             assertTrue(repoRuta.rutasGuardadas.any { it.nombre == "Ruta de Pedro" })
             assertEquals(true, repoFavorito.esFavorito(otroEmail, "lugar", "Bilbao"))
             assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto(otroEmail))
+            assertEquals("5555XYZ", repoRuta.consultarVehiculoPorDefecto(otroEmail)?.matricula)
+            assertEquals("coche", repoRuta.consultarModoMovilidadPorDefecto(otroEmail))
             // THEN: ...INCLUSO sus datos HOMÓNIMOS a los de rayanD (mismo
             // nombre, distinto dueño) siguen intactos: solo se borró lo SUYO
             assertFalse(repoLugar.lugares.containsKey(claveLugar(email, "Valencia")))

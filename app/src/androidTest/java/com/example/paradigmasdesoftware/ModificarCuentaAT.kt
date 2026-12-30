@@ -110,6 +110,11 @@ class ModificarCuentaAT {
             )
             repoFavorito.marcarFavorito(emailActual, "lugar", "Valencia")
             repoRuta.guardarTipoRutaPorDefecto(emailActual, "rapida")
+            repoRuta.guardarVehiculoPorDefecto(
+                emailActual,
+                Vehiculo(matricula = "1234ABC", marca = "Seat", modelo = "León", emailUsuario = emailActual)
+            )
+            repoRuta.guardarModoMovilidadPorDefecto(emailActual, "bicicleta")
 
             // GIVEN: y OTRA PERSONA tiene también sus datos en la aplicación
             repoLugar.lugares[claveLugar(otroEmail, "Bilbao")] = LugarInteres(
@@ -141,6 +146,11 @@ class ModificarCuentaAT {
                     emailUsuario = otroEmail
                 )
             )
+            repoRuta.guardarVehiculoPorDefecto(
+                otroEmail,
+                Vehiculo(matricula = "5555XYZ", marca = "Renault", modelo = "Clio", emailUsuario = otroEmail)
+            )
+            repoRuta.guardarModoMovilidadPorDefecto(otroEmail, "coche")
 
             // WHEN: Se confirman los cambios
             val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail)
@@ -170,10 +180,18 @@ class ModificarCuentaAT {
             assertEquals(0, repoFavorito.listarFavoritos(emailActual).size)
             assertEquals("rapida", repoRuta.consultarTipoRutaPorDefecto(nuevoEmail))
             assertNull(repoRuta.consultarTipoRutaPorDefecto(emailActual))
+            // THEN: también sus PREFERENCIAS quedan reetiquetadas al correo
+            // nuevo y ya no existen bajo el viejo (nada queda huérfano)
+            assertEquals(nuevoEmail, repoRuta.consultarVehiculoPorDefecto(nuevoEmail)?.emailUsuario)
+            assertNull(repoRuta.consultarVehiculoPorDefecto(emailActual))
+            assertEquals("bicicleta", repoRuta.consultarModoMovilidadPorDefecto(nuevoEmail))
+            assertNull(repoRuta.consultarModoMovilidadPorDefecto(emailActual))
 
             // THEN: los datos de OTRA PERSONA siguen con su correo intactos
             assertEquals(otroEmail, repoLugar.lugares[claveLugar(otroEmail, "Bilbao")]?.emailUsuario)
             assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto(otroEmail))
+            assertEquals("5555XYZ", repoRuta.consultarVehiculoPorDefecto(otroEmail)?.matricula)
+            assertEquals("coche", repoRuta.consultarModoMovilidadPorDefecto(otroEmail))
             // THEN: ...y sus datos HOMÓNIMOS a los de rayanD siguen siendo
             // suyos: el reetiquetado no crea colisiones con ellos
             assertEquals(otroEmail, repoLugar.lugares[claveLugar(otroEmail, "Valencia")]?.emailUsuario)
