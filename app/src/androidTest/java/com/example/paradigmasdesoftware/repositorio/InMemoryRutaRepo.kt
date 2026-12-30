@@ -22,7 +22,8 @@ class InMemoryRutaRepo : RutaRepo {
     val modosMovilidadPorDefecto = mutableMapOf<String, String>()
     val tiposRutaPorDefecto = mutableMapOf<String, String>()
 
-    /** Rutas guardadas del usuario (las verifica el THEN) (HU22). */
+    /** Rutas guardadas de TODOS los usuarios (el filtrado por propietario
+     *  lo hace el servicio) (HU22, HU23). */
     val rutasGuardadas = mutableListOf<RutaGuardada>()
 
     override suspend fun hayConexion(): Boolean = conexionDisponible
@@ -64,11 +65,13 @@ class InMemoryRutaRepo : RutaRepo {
 
     override suspend fun consultarRutasGuardadas(): List<RutaGuardada> = rutasGuardadas
 
-    override suspend fun eliminarRuta(nombre: String): Boolean {
-        return rutasGuardadas.removeAll { it.nombre == nombre }
+    override suspend fun eliminarRuta(emailUsuario: String, nombre: String): Boolean {
+        // Solo las rutas de ESTE usuario con ese nombre: una homónima de
+        // otra cuenta jamás se elimina (propiedad de los datos, HU04/HU24)
+        return rutasGuardadas.removeAll { it.emailUsuario == emailUsuario && it.nombre == nombre }
     }
 
-    override suspend fun consultarRuta(nombre: String): RutaGuardada? {
-        return rutasGuardadas.find { it.nombre == nombre }
+    override suspend fun consultarRuta(emailUsuario: String, nombre: String): RutaGuardada? {
+        return rutasGuardadas.find { it.emailUsuario == emailUsuario && it.nombre == nombre }
     }
 }

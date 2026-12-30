@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
 import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -64,8 +65,8 @@ class AltaLugarCoordenadasAT {
             )
 
             // THEN: el lugar se da de alta y queda registrado en la BBDD
-            assertTrue(repoLugar.lugares.containsKey("Ciudad de las Artes"))
-            val guardado = repoLugar.lugares.getValue("Ciudad de las Artes")
+            assertTrue(repoLugar.lugares.containsKey(claveLugar("ana@uji.es", "Ciudad de las Artes")))
+            val guardado = repoLugar.lugares.getValue(claveLugar("ana@uji.es", "Ciudad de las Artes"))
             assertEquals(39.4545, guardado.latitud, 0.0001)
             assertEquals(-0.3522, guardado.longitud, 0.0001)
             assertEquals("ana@uji.es", guardado.emailUsuario)

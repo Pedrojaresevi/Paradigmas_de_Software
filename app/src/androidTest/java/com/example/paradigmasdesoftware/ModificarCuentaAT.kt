@@ -12,6 +12,7 @@ import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryCuentaRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -82,7 +83,7 @@ class ModificarCuentaAT {
             repoCuenta.usuarios[otroEmail] = Usuario(email = otroEmail)
             // la sesión es SUYA: es rayanD quien está logueado
             repoAuth.usuarioEnSesion = Usuario(email = emailActual)
-            repoLugar.lugares["Valencia"] = LugarInteres(
+            repoLugar.lugares[claveLugar(emailActual, "Valencia")] = LugarInteres(
                 nombre = "Valencia",
                 latitud = 39.4699,
                 longitud = -0.3763,
@@ -111,7 +112,7 @@ class ModificarCuentaAT {
             repoRuta.guardarTipoRutaPorDefecto(emailActual, "rapida")
 
             // GIVEN: y OTRA PERSONA tiene también sus datos en la aplicación
-            repoLugar.lugares["Bilbao"] = LugarInteres(
+            repoLugar.lugares[claveLugar(otroEmail, "Bilbao")] = LugarInteres(
                 nombre = "Bilbao",
                 latitud = 43.2630,
                 longitud = -2.9350,
@@ -134,7 +135,7 @@ class ModificarCuentaAT {
 
             // THEN: TODOS sus datos quedan reetiquetados con el correo nuevo
             // (el correo es la llave de propiedad: nada queda huérfano)
-            assertEquals(nuevoEmail, repoLugar.lugares["Valencia"]?.emailUsuario)
+            assertEquals(nuevoEmail, repoLugar.lugares[claveLugar(nuevoEmail, "Valencia")]?.emailUsuario)
             assertEquals(nuevoEmail, repoVehiculo.vehiculos["1234ABC"]?.emailUsuario)
             assertEquals(nuevoEmail, repoRuta.rutasGuardadas[0].emailUsuario)
             assertEquals(true, repoFavorito.esFavorito(nuevoEmail, "lugar", "Valencia"))
@@ -143,7 +144,7 @@ class ModificarCuentaAT {
             assertNull(repoRuta.consultarTipoRutaPorDefecto(emailActual))
 
             // THEN: los datos de OTRA PERSONA siguen con su correo intactos
-            assertEquals(otroEmail, repoLugar.lugares["Bilbao"]?.emailUsuario)
+            assertEquals(otroEmail, repoLugar.lugares[claveLugar(otroEmail, "Bilbao")]?.emailUsuario)
             assertEquals("economica", repoRuta.consultarTipoRutaPorDefecto(otroEmail))
         }
     }

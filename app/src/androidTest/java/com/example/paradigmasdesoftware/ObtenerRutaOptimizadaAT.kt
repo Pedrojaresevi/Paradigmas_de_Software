@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.MapServiceUnavailableExcepti
 import com.example.paradigmasdesoftware.excepciones.PlaceNotFoundException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -67,8 +68,8 @@ class ObtenerRutaOptimizadaAT {
 
     /** Los dos puntos de la ruta están dados de alta en la BBDD. */
     private fun registrarLugares() {
-        repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
-        repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Castillo de Sagunto")] = lugar("Castillo de Sagunto")
     }
 
     // ---------- HU21a-E01 (Válido: ruta optimizada según el criterio) ----------
@@ -144,7 +145,7 @@ class ObtenerRutaOptimizadaAT {
             // GIVEN: sesión activa y API disponible pero se solicita la
             // optimización sin definir correctamente el punto de destino
             repoAut.sesionActiva = true
-            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
+            repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
             repoEnrutamiento.conexionDisponible = true
 
             // WHEN: se solicita la ruta hacia un lugar no definido

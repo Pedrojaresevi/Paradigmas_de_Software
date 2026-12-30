@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.MapServiceUnavailableExcepti
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -67,8 +68,8 @@ class VerMarcadoresMapaAT {
             // GIVEN: hay sesión activa, conexión, lugares dados de alta y el
             // servicio de mapas disponible
             repoAuth.sesionActiva = true
-            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana", 39.8667, -0.0833)
-            repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto", 39.6783, -0.2767)
+            repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana", 39.8667, -0.0833)
+            repoLugar.lugares[claveLugar("ana@uji.es", "Castillo de Sagunto")] = lugar("Castillo de Sagunto", 39.6783, -0.2767)
             repoMapa.servicioDisponible = true
 
             // WHEN: se solicitan los marcadores del mapa
@@ -107,7 +108,7 @@ class VerMarcadoresMapaAT {
             // GIVEN: hay sesión activa, conexión y lugares guardados pero el
             // proveedor de cartografía NO responde
             repoAuth.sesionActiva = true
-            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana", 39.8667, -0.0833)
+            repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana", 39.8667, -0.0833)
             repoMapa.servicioDisponible = false
 
             // WHEN: se solicitan los marcadores del mapa
@@ -143,7 +144,7 @@ class VerMarcadoresMapaAT {
         runBlocking {
             // GIVEN: NO hay sesión activa (privacidad de los lugares personales)
             repoAuth.sesionActiva = false
-            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana", 39.8667, -0.0833)
+            repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana", 39.8667, -0.0833)
 
             // WHEN: se solicitan los marcadores del mapa
             // THEN: se restringe la visualización → SessionNotActiveException

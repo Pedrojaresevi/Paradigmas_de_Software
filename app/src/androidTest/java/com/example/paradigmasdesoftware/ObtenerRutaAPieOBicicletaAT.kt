@@ -6,6 +6,7 @@ import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.PlaceNotFoundException
 import com.example.paradigmasdesoftware.excepciones.RouteNotAvailableException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -68,8 +69,8 @@ class ObtenerRutaAPieOBicicletaAT {
 
     /** Los dos puntos de la ruta están dados de alta en la BBDD. */
     private fun registrarLugares() {
-        repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
-        repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Castillo de Sagunto")] = lugar("Castillo de Sagunto")
     }
 
     // ---------- HU18b-E01 (Válido: ruta a pie/bici calculada y mostrada) ----------
@@ -113,7 +114,7 @@ class ObtenerRutaAPieOBicicletaAT {
         runBlocking {
             // GIVEN: hay conexión y el método es válido pero solo el origen
             // está dado de alta (el destino no existe en la BBDD)
-            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
+            repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
             repoEnrutamiento.conexionDisponible = true
 
             // WHEN: se solicita la ruta hacia un lugar no registrado

@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -62,10 +63,10 @@ class ListarLugaresAT {
         runBlocking {
             // GIVEN: hay sesión activa, conexión y lugares guardados en la BBDD
             repoAuth.sesionActiva = true
-            repoLugar.lugares["Valencia"] = lugarDePrueba("Valencia")
-            repoLugar.lugares["Burriana"] = lugarDePrueba("Burriana")
+            repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarDePrueba("Valencia")
+            repoLugar.lugares[claveLugar("ana@uji.es", "Burriana")] = lugarDePrueba("Burriana")
             // ...y un lugar que es de OTRA persona: no es suyo, no lo verá
-            repoLugar.lugares["Madrid"] = LugarInteres(
+            repoLugar.lugares[claveLugar("otra_persona@uji.es", "Madrid")] = LugarInteres(
                 nombre = "Madrid",
                 latitud = 40.4168,
                 longitud = -3.7038,

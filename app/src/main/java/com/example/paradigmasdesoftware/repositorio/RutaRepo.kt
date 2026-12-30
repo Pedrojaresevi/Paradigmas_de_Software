@@ -56,12 +56,28 @@ interface RutaRepo {
     /** Persiste una ruta calculada con su nombre para consultarla más adelante (HU22). */
     suspend fun guardarRuta(rutaGuardada: RutaGuardada): Boolean
 
-    /** Consulta: devuelve todas las rutas guardadas del usuario (HU23). */
+    /**
+     * Consulta: devuelve TODAS las rutas persistidas, de TODOS los usuarios
+     * (el doble en memoria no filtra). El filtrado por propietario es
+     * responsabilidad del SERVICIO: la HU23 lista solo las del usuario
+     * actual y las HU24/HU25 comprueban la propiedad antes de operar.
+     */
     suspend fun consultarRutasGuardadas(): List<RutaGuardada>
 
-    /** Elimina del historial la ruta guardada con el nombre indicado (HU24). */
-    suspend fun eliminarRuta(nombre: String): Boolean
+    /**
+     * Elimina del historial la ruta con el nombre indicado DEL USUARIO
+     * indicado (HU24). El email no es opcional: sin él, dos cuentas con una
+     * ruta homónima se pisarían (borrar la de Ana borraría también la de
+     * Pedro). Si la ruta no existe de ese usuario, devuelve false.
+     */
+    suspend fun eliminarRuta(emailUsuario: String, nombre: String): Boolean
 
-    /** Consulta: devuelve la ruta guardada con el nombre indicado o null si no existe (HU25). */
-    suspend fun consultarRuta(nombre: String): RutaGuardada?
+    /**
+     * Consulta: la ruta con ese nombre DEL USUARIO indicado o null si ese
+     * usuario no la tiene (HU25). Devolver null NO distingue "no existe" de
+     * "es de otra persona": esa distinción la hace el SERVICIO consultando
+     * [consultarRutasGuardadas] y comparando el emailUsuario (para poder
+     * lanzar NotAccountOwnerException en lugar de un silencioso null).
+     */
+    suspend fun consultarRuta(emailUsuario: String, nombre: String): RutaGuardada?
 }

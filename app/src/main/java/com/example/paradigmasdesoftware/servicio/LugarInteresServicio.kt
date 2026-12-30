@@ -74,19 +74,26 @@ class LugarInteresServicio(
 
     suspend fun eliminarLugar(lugar: LugarInteres): Boolean {
         // TODO ATDD (HU09):
-        //   El servicio comprueba internamente sesión y conexión
+        //   El servicio comprueba internamente sesión, conexión y PROPIEDAD
         //   HU09-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU09-E02 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
+        //   HU09-E04 -> NotAccountOwnerException (si lugar.emailUsuario !=
+        //               el email de autenticacionRepo.obtenerUsuarioActual():
+        //               nadie puede borrar un lugar de OTRA PERSONA)
         //   HU09-E01 -> devolver lugarInteresRepo.eliminarLugar(lugar)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
     suspend fun modificarLugar(lugar: LugarInteres): Boolean {
         // TODO ATDD (HU10):
-        //   El servicio valida internamente sesión, coordenadas y conexión
+        //   El servicio valida internamente sesión, coordenadas, conexión y
+        //   PROPIEDAD
         //   HU10-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU10-E03 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
         //   HU10-E02 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
+        //   HU10-E05 -> NotAccountOwnerException (si lugar.emailUsuario !=
+        //               el email de autenticacionRepo.obtenerUsuarioActual():
+        //               nadie puede modificar un lugar de OTRA PERSONA)
         //   HU10-E01 -> devolver lugarInteresRepo.modificarLugar(lugar)
         throw NotImplementedError("SUT sin implementar todavía")
     }

@@ -9,6 +9,7 @@ import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryCuentaRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -77,7 +78,7 @@ class EliminarCuentaAT {
         matricula: String = "1234ABC",
         nombreRuta: String = "Ir a la playa"
     ) {
-        repoLugar.lugares[nombreLugar] = LugarInteres(
+        repoLugar.lugares[claveLugar(email, nombreLugar)] = LugarInteres(
             nombre = nombreLugar,
             latitud = 39.4699,
             longitud = -0.3763,
@@ -151,7 +152,7 @@ class EliminarCuentaAT {
             // THEN: los datos de OTRA PERSONA permanecen intactos (una
             // implementación que borrara todo lo que hay en la BBDD no sirve)
             assertTrue(repoCuenta.usuarios.containsKey(otroEmail))
-            assertTrue(repoLugar.lugares.containsKey("Bilbao"))
+            assertTrue(repoLugar.lugares.containsKey(claveLugar(otroEmail, "Bilbao")))
             assertTrue(repoVehiculo.vehiculos.containsKey("5555XYZ"))
             assertTrue(repoRuta.rutasGuardadas.any { it.nombre == "Ruta de Pedro" })
             assertEquals(true, repoFavorito.esFavorito(otroEmail, "lugar", "Bilbao"))

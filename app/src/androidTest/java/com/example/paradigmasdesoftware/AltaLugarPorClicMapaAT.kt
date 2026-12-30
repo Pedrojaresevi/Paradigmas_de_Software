@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
 import com.example.paradigmasdesoftware.excepciones.InvalidPlaceDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -68,8 +69,8 @@ class AltaLugarPorClicMapaAT {
 
             // THEN: el lugar se crea y persiste en el repositorio
             assertEquals("Playa de Burriana", lugar.nombre)
-            assertTrue(repoLugar.lugares.containsKey("Playa de Burriana"))
-            assertEquals(39.8667, repoLugar.lugares.getValue("Playa de Burriana").latitud, 0.0001)
+            assertTrue(repoLugar.lugares.containsKey(claveLugar("ana@uji.es", "Playa de Burriana")))
+            assertEquals(39.8667, repoLugar.lugares.getValue(claveLugar("ana@uji.es", "Playa de Burriana")).latitud, 0.0001)
         }
     }
 

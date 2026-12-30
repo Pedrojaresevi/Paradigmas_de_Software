@@ -3,8 +3,10 @@ package com.example.paradigmasdesoftware
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -70,14 +72,14 @@ class ModificarLugarAT {
             // GIVEN: hay sesión activa, conexión y el lugar está dado de alta
             // con sus datos originales
             repoAuth.sesionActiva = true
-            repoLugar.lugares["Valencia"] = lugarOriginal()
+            repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarOriginal()
 
             // WHEN: se solicita modificar el lugar con datos válidos
             val resultado = servicioLugar.modificarLugar(lugarModificado())
 
             // THEN: la modificación se persiste correctamente
             assertTrue(resultado)
-            val guardado = repoLugar.lugares.getValue("Valencia")
+            val guardado = repoLugar.lugares.getValue(claveLugar("ana@uji.es", "Valencia"))
             assertEquals(40.4168, guardado.latitud, 0.0001)
             assertEquals(-3.7038, guardado.longitud, 0.0001)
         }
@@ -89,7 +91,7 @@ class ModificarLugarAT {
         // GIVEN: hay sesión activa pero NO hay conexión a la BBDD
         repoAuth.sesionActiva = true
         repoLugar.conexionDisponible = false
-        repoLugar.lugares["Valencia"] = lugarOriginal()
+        repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarOriginal()
 
         // WHEN: se solicita modificar el lugar
         // THEN: la modificación NO se realiza → NoConnectionException
@@ -97,7 +99,7 @@ class ModificarLugarAT {
             runBlocking { servicioLugar.modificarLugar(lugarModificado()) }
         }
         // THEN: los datos originales se mantienen sin desincronizar
-        val guardado = repoLugar.lugares.getValue("Valencia")
+        val guardado = repoLugar.lugares.getValue(claveLugar("ana@uji.es", "Valencia"))
         assertEquals(39.4699, guardado.latitud, 0.0001)
         assertEquals(-0.3763, guardado.longitud, 0.0001)
     }
@@ -107,7 +109,7 @@ class ModificarLugarAT {
     fun HU10_E03() {
         // GIVEN: hay sesión activa y conexión pero el lugar está dado de alta
         repoAuth.sesionActiva = true
-        repoLugar.lugares["Valencia"] = lugarOriginal()
+        repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarOriginal()
 
         // WHEN: se solicita modificar el lugar con coordenadas fuera de límites
         // THEN: la modificación NO se realiza → InvalidCoordinatesException
@@ -116,7 +118,7 @@ class ModificarLugarAT {
             runBlocking { servicioLugar.modificarLugar(ubicacionInvalida) }
         }
         // THEN: los datos originales no se sobreescriben
-        val guardado = repoLugar.lugares.getValue("Valencia")
+        val guardado = repoLugar.lugares.getValue(claveLugar("ana@uji.es", "Valencia"))
         assertEquals(39.4699, guardado.latitud, 0.0001)
         assertEquals(-0.3763, guardado.longitud, 0.0001)
     }
@@ -126,7 +128,7 @@ class ModificarLugarAT {
     fun HU10_E04() {
         // GIVEN: NO hay sesión activa, pero el lugar está dado de alta
         repoAuth.sesionActiva = false
-        repoLugar.lugares["Valencia"] = lugarOriginal()
+        repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarOriginal()
 
         // WHEN: se solicita modificar el lugar
         // THEN: la modificación NO se realiza → SessionNotActiveException
@@ -134,7 +136,34 @@ class ModificarLugarAT {
             runBlocking { servicioLugar.modificarLugar(lugarModificado()) }
         }
         // THEN: los datos originales no se sobreescriben
-        val guardado = repoLugar.lugares.getValue("Valencia")
+        val guardado = repoLugar.lugares.getValue(claveLugar("ana@uji.es", "Valencia"))
+        assertEquals(39.4699, guardado.latitud, 0.0001)
+        assertEquals(-0.3763, guardado.longitud, 0.0001)
+    }
+
+    // ---------- HU10-E05 (Inválido: el lugar es de otra persona) ----------
+    @Test
+    fun HU10_E05() {
+        // GIVEN: hay sesión activa (ana@uji.es) y conexión, y el lugar
+        // existe en la BBDD PERO ES DE OTRA PERSONA (pedro@uji.es)
+        repoAuth.sesionActiva = true
+        val lugarAjeno = LugarInteres(
+            nombre = "Jardín de Pedro",
+            latitud = 39.4699,
+            longitud = -0.3763,
+            emailUsuario = "pedro@uji.es"
+        )
+        repoLugar.lugares[claveLugar("pedro@uji.es", "Jardín de Pedro")] = lugarAjeno
+
+        // WHEN: ana intenta modificar el lugar de pedro con datos válidos
+        // THEN: la modificación NO se realiza → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking {
+                servicioLugar.modificarLugar(lugarAjeno.copy(latitud = 40.0, longitud = -0.5))
+            }
+        }
+        // THEN: el lugar de pedro conserva sus datos originales
+        val guardado = repoLugar.lugares.getValue(claveLugar("pedro@uji.es", "Jardín de Pedro"))
         assertEquals(39.4699, guardado.latitud, 0.0001)
         assertEquals(-0.3763, guardado.longitud, 0.0001)
     }

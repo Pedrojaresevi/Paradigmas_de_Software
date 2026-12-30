@@ -10,6 +10,7 @@ import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.modelo.Ruta
 import com.example.paradigmasdesoftware.modelo.RutaGuardada
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -81,9 +82,9 @@ class DesmarcarFavoritoAT {
 
     /** Prepara el estado real: los elementos existen y están marcados. */
     private suspend fun marcarFavoritosPrevios() {
-        repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
-        repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto")
-        repoLugar.lugares["Plaza Mayor"] = lugar("Plaza Mayor")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Castillo de Sagunto")] = lugar("Castillo de Sagunto")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Plaza Mayor")] = lugar("Plaza Mayor")
         repoVehiculo.vehiculos["1234ABC"] = Vehiculo(
             matricula = "1234ABC",
             marca = "Seat",
@@ -176,7 +177,7 @@ class DesmarcarFavoritoAT {
             // elemento que ya no posee la marca de favorito
             repoAut.sesionActiva = true
             repoFavorito.conexionDisponible = true
-            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
+            repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
 
             // WHEN: se solicita desmarcar un elemento sin la marca
             // THEN: NO se completa → NotFavoriteException
@@ -245,7 +246,7 @@ class DesmarcarFavoritoAT {
             // elemento existe en la BBDD PERO ES DE OTRA PERSONA
             repoAut.sesionActiva = true
             repoFavorito.conexionDisponible = true
-            repoLugar.lugares["Jardín de Pedro"] = LugarInteres(
+            repoLugar.lugares[claveLugar("pedro@uji.es", "Jardín de Pedro")] = LugarInteres(
                 nombre = "Jardín de Pedro",
                 latitud = 39.8667,
                 longitud = -0.0833,

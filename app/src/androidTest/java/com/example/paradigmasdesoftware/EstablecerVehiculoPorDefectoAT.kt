@@ -6,6 +6,7 @@ import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.modelo.Vehiculo
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -76,8 +77,8 @@ class EstablecerVehiculoPorDefectoAT {
 
     /** Los dos puntos de una ruta de prueba están dados de alta en la BBDD. */
     private fun registrarLugares() {
-        repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
-        repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
+        repoLugar.lugares[claveLugar("ana@uji.es", "Castillo de Sagunto")] = lugar("Castillo de Sagunto")
     }
 
     // ---------- HU27-E01 (Válido: preferencia guardada con éxito) ----------

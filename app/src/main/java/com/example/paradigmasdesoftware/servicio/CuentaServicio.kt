@@ -41,6 +41,10 @@ class CuentaServicio(
         //             SOLO los datos de ESTE email: los de cualquier otra
         //             persona permanecen intactos (una implementación que
         //             borrara todo lo que hay en la BBDD no valdría)
+        //             -> para rutas, usar las firmas CON DUEÑO
+        //                (rutaRepo.eliminarRuta(email, nombre)), jamás
+        //                operaciones por nombre suelto: si no, una ruta
+        //                homónima de otra cuenta se borraría con la suya
         //             y, al terminar, CERRAR LA SESIÓN ACTIVA
         //             (HU04-E01 Then del PDF: "junto con todos sus datos
         //             asociados, cierra la sesión activa")
@@ -64,6 +68,11 @@ class CuentaServicio(
         //                preferencias por defecto (rutaRepo.limpiarPreferencias
         //                tras copiarlas). Si no, los datos quedan huérfanos y
         //                quien se registre con el correo viejo los heredaría.
+        //                Para rutas, usar las firmas CON DUEÑO
+        //                (rutaRepo.eliminarRuta(emailViejo, nombre) y
+        //                rutaRepo.guardarRuta con el correo nuevo): jamás
+        //                operaciones por nombre suelto, o una ruta homónima
+        //                de otra cuenta se reetiquetaría como si fuera suya.
         //                Los datos de otras cuentas no se tocan.
         throw NotImplementedError("SUT sin implementar todavía")
     }

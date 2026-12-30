@@ -204,21 +204,44 @@ class RutaServicio(
 
     suspend fun eliminarRuta(nombre: String): Boolean {
         // TODO ATDD (HU24):
-        //   El servicio valida internamente sesión y conexión
+        //   El servicio valida internamente sesión, conexión y PROPIEDAD
         //   HU24-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU24-E02 -> NoConnectionException (si !rutaRepo.hayConexion())
-        //   HU24-E01 -> devolver rutaRepo.eliminarRuta(nombre)
+        //   HU24-E04 -> NotAccountOwnerException: si el usuario NO tiene una
+        //               ruta con ese nombre pero SÍ existe una homónima
+        //               PERTENECIENTE A OTRA PERSONA. OJO: no basta llamar
+        //               a rutaRepo.eliminarRuta(emailActual, nombre): eso
+        //               devolvería false y no se distinguiría de "no existe".
+        //               El servicio comprueba ANTES en
+        //               rutaRepo.consultarRutasGuardadas() si hay una ruta
+        //               homónima con emailUsuario != el de
+        //               autenticacionRepo.obtenerUsuarioActual(): si la hay
+        //               y no es suya, es de otra persona →
+        //               NotAccountOwnerException. (Si él también tiene una
+        //               homónima, sí es suya → E01: se elimina SOLO la suya)
+        //   HU24-E01 -> devolver rutaRepo.eliminarRuta(emailActual, nombre)
+        //               con el email de obtenerUsuarioActual(): solo borra
+        //               las RUTAS PROPIAS (una homónima ajena sobrevive)
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
     suspend fun consultarRuta(nombre: String): RutaGuardada? {
         // TODO ATDD (HU25):
-        //   El servicio valida internamente sesión y conexión
+        //   El servicio valida internamente sesión, conexión y PROPIEDAD
         //   HU25-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
         //   HU25-E02 -> NoConnectionException (si !rutaRepo.hayConexion())
-        //   HU25-E01 -> devolver la ruta guardada con su trazado y métricas
-        //               (trazado, distancia y duración; el coste se calcula
-        //               con la HU19) o null si no existe
+        //   HU25-E04 -> NotAccountOwnerException: misma comprobación que
+        //               HU24 (consultarRutasGuardadas() filtrando por nombre
+        //               y emailUsuario ajeno). Un null de
+        //               rutaRepo.consultarRuta(emailActual, nombre) NO
+        //               basta: no distingue "no existe" de "es de otra
+        //               persona" → habría que mirar el listado completo.
+        //               (Si él también tiene una homónima, sí es suya → E01:
+        //               se devuelve la SUYA)
+        //   HU25-E01 -> devolver rutaRepo.consultarRuta(emailActual, nombre)
+        //               con su trazado y métricas (trazado, distancia y
+        //               duración; el coste se calcula con la HU19) o null si
+        //               el usuario no la tiene
         throw NotImplementedError("SUT sin implementar todavía")
     }
 }

@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.InvalidRouteDataException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.modelo.Usuario
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryEnrutamientoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
@@ -91,8 +92,8 @@ class EstablecerTipoRutaPorDefectoAT {
             // WHEN: se deja "rapida" como preferencia y se pide una ruta SIN
             // indicar el criterio a mano
             servicioRuta.establecerTipoRutaPorDefecto("rapida")
-            repoLugar.lugares["Playa de Burriana"] = lugar("Playa de Burriana")
-            repoLugar.lugares["Castillo de Sagunto"] = lugar("Castillo de Sagunto")
+            repoLugar.lugares[claveLugar("ana@uji.es", "Playa de Burriana")] = lugar("Playa de Burriana")
+            repoLugar.lugares[claveLugar("ana@uji.es", "Castillo de Sagunto")] = lugar("Castillo de Sagunto")
             val ruta = servicioRuta.obtenerRutaOptimizada(
                 origen = "Playa de Burriana",
                 destino = "Castillo de Sagunto",

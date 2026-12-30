@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.excepciones.ToponymNotFoundException
 import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
 import com.example.paradigmasdesoftware.modelo.Coordenadas
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -69,8 +70,8 @@ class AltaLugarToponimoAT {
             )
 
             // THEN: el lugar se geocodifica y queda registrado en la BBDD
-            assertTrue(repoLugar.lugares.containsKey("Valencia"))
-            val guardado = repoLugar.lugares.getValue("Valencia")
+            assertTrue(repoLugar.lugares.containsKey(claveLugar("ana@uji.es", "Valencia")))
+            val guardado = repoLugar.lugares.getValue(claveLugar("ana@uji.es", "Valencia"))
             assertEquals(39.4699, guardado.latitud, 0.0001)
             assertEquals(-0.3763, guardado.longitud, 0.0001)
             assertEquals("ana@uji.es", guardado.emailUsuario)

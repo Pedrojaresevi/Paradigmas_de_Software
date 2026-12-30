@@ -2,6 +2,7 @@ package com.example.paradigmasdesoftware
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.modelo.Ruta
@@ -18,6 +19,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -169,6 +171,34 @@ class ConsultarRutaGuardadaAT {
             }
             // Estado: el historial queda intacto
             assertEquals(1, repoRuta.rutasGuardadas.size)
+        }
+    }
+
+    // ---------- HU25-E04 (Inválido: la ruta es de otra persona) ----------
+    @Test
+    fun HU25_E04() {
+        runBlocking {
+            // GIVEN: sesión activa (ana@uji.es) y conexión, y en el
+            // historial hay una ruta con ese nombre PERO ES DE OTRA PERSONA
+            repoAut.sesionActiva = true
+            repoRuta.conexionDisponible = true
+            repoRuta.guardarRuta(
+                RutaGuardada(nombre = "Ir a la playa", ruta = ruta(), emailUsuario = "pedro@uji.es")
+            )
+
+            // WHEN: ana pide los detalles de "Ir a la playa", que no es suya
+            // THEN: NO se consulta → NotAccountOwnerException (un null
+            // silencioso no distinguiría de "no existe")
+            assertThrows(NotAccountOwnerException::class.java) {
+                runBlocking { servicioRuta.consultarRuta(nombre = "Ir a la playa") }
+            }
+            // Estado: la ruta de pedro sigue intacta en su historial
+            assertEquals(1, repoRuta.rutasGuardadas.size)
+            assertTrue(
+                repoRuta.rutasGuardadas.any {
+                    it.nombre == "Ir a la playa" && it.emailUsuario == "pedro@uji.es"
+                }
+            )
         }
     }
 }

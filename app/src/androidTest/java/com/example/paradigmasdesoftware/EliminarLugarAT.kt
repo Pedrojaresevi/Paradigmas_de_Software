@@ -2,8 +2,10 @@ package com.example.paradigmasdesoftware
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.repositorio.claveLugar
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryFavoritoRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryGeocodificadorRepo
@@ -60,7 +62,7 @@ class EliminarLugarAT {
         runBlocking {
             // GIVEN: hay sesión activa, conexión y el lugar está dado de alta
             repoAuth.sesionActiva = true
-            repoLugar.lugares["Valencia"] = lugarDePrueba()
+            repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarDePrueba()
 
             // WHEN: se solicita eliminar el lugar
             val resultado = servicioLugar.eliminarLugar(lugarDePrueba())
@@ -77,7 +79,7 @@ class EliminarLugarAT {
         // GIVEN: hay sesión activa pero NO hay conexión a la BBDD
         repoAuth.sesionActiva = true
         repoLugar.conexionDisponible = false
-        repoLugar.lugares["Valencia"] = lugarDePrueba()
+        repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarDePrueba()
 
         // WHEN: se solicita eliminar el lugar
         // THEN: el lugar NO se elimina → NoConnectionException
@@ -85,7 +87,7 @@ class EliminarLugarAT {
             runBlocking { servicioLugar.eliminarLugar(lugarDePrueba()) }
         }
         // THEN: el lugar sigue almacenado (el estado no se altera)
-        assertTrue(repoLugar.lugares.containsKey("Valencia"))
+        assertTrue(repoLugar.lugares.containsKey(claveLugar("ana@uji.es", "Valencia")))
     }
 
     // ---------- HU09-E03 (Inválido: sin sesión activa) ----------
@@ -93,7 +95,7 @@ class EliminarLugarAT {
     fun HU09_E03() {
         // GIVEN: NO hay sesión activa, pero el lugar está dado de alta
         repoAuth.sesionActiva = false
-        repoLugar.lugares["Valencia"] = lugarDePrueba()
+        repoLugar.lugares[claveLugar("ana@uji.es", "Valencia")] = lugarDePrueba()
 
         // WHEN: se solicita eliminar el lugar
         // THEN: el lugar NO se elimina → SessionNotActiveException
@@ -101,6 +103,31 @@ class EliminarLugarAT {
             runBlocking { servicioLugar.eliminarLugar(lugarDePrueba()) }
         }
         // THEN: el lugar sigue almacenado (el estado no se altera)
-        assertTrue(repoLugar.lugares.containsKey("Valencia"))
+        assertTrue(repoLugar.lugares.containsKey(claveLugar("ana@uji.es", "Valencia")))
+    }
+
+    // ---------- HU09-E04 (Inválido: el lugar es de otra persona) ----------
+    @Test
+    fun HU09_E04() {
+        // GIVEN: hay sesión activa (ana@uji.es) y conexión, y el lugar
+        // existe en la BBDD PERO ES DE OTRA PERSONA (pedro@uji.es)
+        repoAuth.sesionActiva = true
+        val lugarAjeno = LugarInteres(
+            nombre = "Jardín de Pedro",
+            latitud = 39.4699,
+            longitud = -0.3763,
+            emailUsuario = "pedro@uji.es"
+        )
+        repoLugar.lugares[claveLugar("pedro@uji.es", "Jardín de Pedro")] = lugarAjeno
+
+        // WHEN: ana intenta eliminar el lugar de pedro
+        // THEN: el lugar NO se elimina → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking { servicioLugar.eliminarLugar(lugarAjeno) }
+        }
+        // THEN: el lugar de pedro sigue almacenado (el estado no se altera)
+        assertTrue(
+            repoLugar.lugares.containsKey(claveLugar("pedro@uji.es", "Jardín de Pedro"))
+        )
     }
 }
