@@ -1,5 +1,6 @@
 package com.example.paradigmasdesoftware
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,6 +11,8 @@ import com.example.paradigmasdesoftware.servicio.AutenticacionServicio
 import com.example.paradigmasdesoftware.ui.login.LoginScreen
 import com.example.paradigmasdesoftware.ui.login.LoginViewModel
 import com.example.paradigmasdesoftware.ui.theme.ParadigmasDeSoftwareTheme
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.tasks.await
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,15 +25,26 @@ class MainActivity : ComponentActivity() {
         setContent {
             ParadigmasDeSoftwareTheme {
                 val loginViewModel: LoginViewModel = viewModel(
-                    factory = LoginViewModel.Factory(autenticacionServicio)
+                    factory = LoginViewModel.Factory(
+                        autenticacionServicio = autenticacionServicio,
+                        onEnviarRecuperacion = { correo ->
+                            FirebaseAuth.getInstance().sendPasswordResetEmail(correo).await()
+                        }
+                    )
                 )
                 LoginScreen(
                     viewModel = loginViewModel,
-                    onLoginExitoso = {
-                        // TODO: navegar a la pantalla principal cuando se integre la navegación en it-01
+                    onAbrirCorreo = {
+                        runCatching {
+                            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_EMAIL)
+                            startActivity(intent)
+                        }
                     },
                     onIrARegistro = {
-                        // TODO: navegar a HU-01 (Crear cuenta) cuando se integre en it-01
+                        // TODO: navegar a HU-01 al integrar en it-01
+                    },
+                    onIrAPerfil = {
+                        // TODO: navegar a HU-03 al integrar en it-01
                     }
                 )
             }
