@@ -15,16 +15,41 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel de la pantalla de registro (HU01).
- * No contiene reglas de negocio: delega en [AutenticacionServicio] y traduce
- * resultados y excepciones a [RegistroUiState].
+ * ViewModel del flujo de registro de HU01 (5 pantallas de Figma Nexo).
+ * Delega las reglas de negocio en [AutenticacionServicio] usando las
+ * excepciones reales del dominio.
  */
 class RegistroViewModel(
     private val autenticacionServicio: AutenticacionServicio
 ) : ViewModel() {
 
+    companion object {
+        // Código OTP de demostración (Firebase Auth envía enlace, no código de 6 dígitos)
+        const val CODIGO_VERIFICACION_DEMO = "123456"
+    }
+
     private val _uiState = MutableStateFlow(RegistroUiState())
     val uiState: StateFlow<RegistroUiState> = _uiState.asStateFlow()
+
+    fun irACrearCuenta() {
+        _uiState.update { it.copy(paso = PasoRegistro.CREAR_CUENTA, mensajeError = null) }
+    }
+
+    fun volverAtras() {
+        _uiState.update { estado ->
+            val anterior = when (estado.paso) {
+                PasoRegistro.CREAR_CUENTA -> PasoRegistro.BIENVENIDA
+                PasoRegistro.VERIFICAR_CORREO,
+                PasoRegistro.CODIGO_INVALIDO -> PasoRegistro.CREAR_CUENTA
+                else -> estado.paso
+            }
+            estado.copy(paso = anterior, mensajeError = null)
+        }
+    }
+
+    fun onNombreChange(nuevoNombre: String) {
+        _uiState.update { it.copy(nombreCompleto = nuevoNombre, mensajeError = null) }
+    }
 
     fun onEmailChange(nuevoEmail: String) {
         _uiState.update { it.copy(email = nuevoEmail, mensajeError = null) }
@@ -34,16 +59,20 @@ class RegistroViewModel(
         _uiState.update { it.copy(contraseña = nuevaContraseña, mensajeError = null) }
     }
 
-    fun onConfirmarContraseñaChange(nuevaConfirmacion: String) {
-        _uiState.update { it.copy(confirmarContraseña = nuevaConfirmacion, mensajeError = null) }
+    fun togglePasswordVisible() {
+        _uiState.update { it.copy(passwordVisible = !it.passwordVisible) }
+    }
+
+    fun onAceptaTerminosChange(acepta: Boolean) {
+        _uiState.update { it.copy(aceptaTerminos = acepta, mensajeError = null) }
     }
 
     fun registrar() {
         val estado = _uiState.value
-
-        // Validación puramente de formulario UI (campo extra del Figma)
-        if (estado.contraseña != estado.confirmarContraseña) {
-            _uiState.update { it.copy(mensajeError = "Las contraseñas no coinciden") }
+        if (!estado.aceptaTerminos) {
+            _uiState.update {
+                it.copy(mensajeError = "Debes aceptar los Términos de uso y la Política de privacidad.")
+            }
             return
         }
 
@@ -55,11 +84,17 @@ class RegistroViewModel(
                     contraseña = estado.contraseña
                 )
                 _uiState.update {
-                    it.copy(cargando = false, usuarioRegistrado = usuario)
+                    it.copy(
+                        cargando = false,
+                        usuarioRegistrado = usuario,
+                        codigoVerificacion = "",
+                        segundosReenvio = 42,
+                        paso = PasoRegistro.VERIFICAR_CORREO
+                    )
                 }
             } catch (e: NoConnectionException) {
                 _uiState.update {
-                    it.copy(cargando = false, mensajeError = e.message ?: "Sin conexión a la base de datos")
+                    it.copy(cargando = false, mensajeError = e.message ?: "No hay conexión con la base de datos")
                 }
             } catch (e: InvalidEmailException) {
                 _uiState.update {
@@ -71,13 +106,78 @@ class RegistroViewModel(
                 }
             } catch (e: UserAlreadyExistsException) {
                 _uiState.update {
-                    it.copy(cargando = false, mensajeError = e.message ?: "Ya existe una cuenta con ese correo")
+                    it.copy(cargando = false, mensajeError = e.message ?: "Ya existe un usuario con ese correo")
                 }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(cargando = false, mensajeError = e.message ?: "Error inesperado al registrar la cuenta")
                 }
             }
+        }
+    }
+
+    fun onCodigoChange(nuevoCodigo: String) {
+        val limpio = nuevoCodigo.filter { it.isDigit() }.take(6)
+        _uiState.update {
+            it.copy(
+                codigoVerificacion = limpio,
+                mensajeError = null
+            )
+        }
+    }
+
+    fun borrarCodigo() {
+        _uiState.update { it.copy(codigoVerificacion = "", mensajeError = null) }
+    }
+
+    fun verificarCodigo() {
+        val codigo = _uiState.value.codigoVerificacion
+        if (codigo.length == 6 && codigo == CODIGO_VERIFICACION_DEMO) {
+            _uiState.update {
+                it.copy(paso = PasoRegistro.COMPLETADO, mensajeError = null)
+            }
+        } else {
+            _uiState.update {
+                it.copy(paso = PasoRegistro.CODIGO_INVALIDO)
+            }
+        }
+    }
+
+    fun reintentarVerificacion() {
+        _uiState.update {
+            it.copy(
+                paso = PasoRegistro.VERIFICAR_CORREO,
+                codigoVerificacion = "",
+                mensajeError = null
+            )
+        }
+    }
+
+    fun reenviarCodigo() {
+        _uiState.update {
+            it.copy(
+                paso = PasoRegistro.VERIFICAR_CORREO,
+                codigoVerificacion = "",
+                segundosReenvio = 42,
+                mensajeError = null
+            )
+        }
+    }
+
+    fun tickReenvio() {
+        _uiState.update { estado ->
+            if (estado.segundosReenvio > 0) estado.copy(segundosReenvio = estado.segundosReenvio - 1)
+            else estado
+        }
+    }
+
+    fun cambiarCorreo() {
+        _uiState.update {
+            it.copy(
+                paso = PasoRegistro.CREAR_CUENTA,
+                codigoVerificacion = "",
+                mensajeError = null
+            )
         }
     }
 
