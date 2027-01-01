@@ -4,44 +4,39 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.paradigmasdesoftware.repositorio.FirebaseAutRepo
+import com.example.paradigmasdesoftware.servicio.AutenticacionServicio
+import com.example.paradigmasdesoftware.ui.perfil.PerfilScreen
+import com.example.paradigmasdesoftware.ui.perfil.PerfilViewModel
 import com.example.paradigmasdesoftware.ui.theme.ParadigmasDeSoftwareTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val autenticacionRepo = FirebaseAutRepo(applicationContext)
+        val autenticacionServicio = AutenticacionServicio(autenticacionRepo)
+
         setContent {
             ParadigmasDeSoftwareTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                val perfilViewModel: PerfilViewModel = viewModel(
+                    factory = PerfilViewModel.Factory(autenticacionServicio)
+                )
+                PerfilScreen(
+                    viewModel = perfilViewModel,
+                    onIrAIniciarSesion = {
+                        // TODO: navegar a HU-02 (Iniciar sesión) cuando se integre la navegación en it-01
+                    },
+                    onIrARegistro = {
+                        // TODO: navegar a HU-01 (Crear cuenta) cuando se integre en it-01
+                    },
+                    onSesionExpirada = {
+                        // TODO: redirigir a HU-02 (Iniciar sesión) al integrarse en it-01
+                    }
+                )
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ParadigmasDeSoftwareTheme {
-        Greeting("Android")
     }
 }
