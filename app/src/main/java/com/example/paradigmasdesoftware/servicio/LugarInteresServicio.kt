@@ -1,5 +1,8 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
+import com.example.paradigmasdesoftware.excepciones.InvalidPlaceDataException
+import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
@@ -76,20 +79,59 @@ class LugarInteresServicio(
         throw NotImplementedError("SUT sin implementar todavía")
     }
 
+    /**
+     * Da de alta un lugar de interés a partir de un clic sobre el mapa (HU11).
+     *
+     * El orden de las comprobaciones es el que exigen los casos de prueba:
+     * primero la conexión con la base de datos, después la validez de las
+     * coordenadas recibidas del mapa y por último el nombre del formulario;
+     * ningún fallo deja ningún estado alterado en el repositorio.
+     *
+     * La sesión NO se valida porque no aparece en los escenarios de la HU11.
+     *
+     * Patrones: Facade (fachada de dominio que usa la UI) y Repository (la
+     * persistencia va contra [LugarInteresRepo]).
+     *
+     * @param emailUsuario propietario del lugar (aislamiento por usuario).
+     * @param nombre nombre visible del lugar introducido en el formulario.
+     * @param latitud grados decimales entre -90 y 90.
+     * @param longitud grados decimales entre -180 y 180.
+     * @return el lugar de interés creado desde el clic.
+     * @throws NoConnectionException si no hay comunicación con la BBDD (HU11-E04).
+     * @throws InvalidCoordinatesException si las coordenadas del clic están
+     *         fuera de rango (HU11-E03).
+     * @throws InvalidPlaceDataException si el nombre del formulario está vacío (HU11-E02).
+     */
     suspend fun darAltaPorClicMapa(
         emailUsuario: String,
         nombre: String,
         latitud: Double,
         longitud: Double
     ): LugarInteres {
-        // TODO ATDD (HU11):
-        //   El servicio valida internamente conexión, coordenadas y datos
-        //   (la sesión NO se valida: no aparece en los escenarios de la HU11)
-        //   HU11-E04 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
-        //   HU11-E03 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
-        //   HU11-E02 -> InvalidPlaceDataException (si nombre está vacío)
-        //   HU11-E01 -> crear LugarInteres desde el clic, guardarlo y devolverlo
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU11-E04: sin comunicación con la BBDD no se persiste el punto
+        if (!lugarInteresRepo.hayConexion()) {
+            throw NoConnectionException()
+        }
+
+        // HU11-E03: validar las coordenadas devueltas por el mapa antes de guardar
+        if (latitud !in -90.0..90.0 || longitud !in -180.0..180.0) {
+            throw InvalidCoordinatesException()
+        }
+
+        // HU11-E02: el nombre del formulario es obligatorio
+        if (nombre.isBlank()) {
+            throw InvalidPlaceDataException()
+        }
+
+        // HU11-E01: se crea el lugar desde el clic, se persiste y se devuelve
+        val lugar = LugarInteres(
+            nombre = nombre,
+            latitud = latitud,
+            longitud = longitud,
+            emailUsuario = emailUsuario
+        )
+        lugarInteresRepo.darAltaLugar(lugar)
+        return lugar
     }
 
     suspend fun listarMarcadoresMapa(): List<LugarInteres> {
