@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.paradigmasdesoftware.modelo.LugarInteres
@@ -80,6 +81,7 @@ import com.example.paradigmasdesoftware.ui.common.AvisoInfo
 import com.example.paradigmasdesoftware.ui.common.BotonPrimario
 import com.example.paradigmasdesoftware.ui.common.CabeceraFlujo
 import com.example.paradigmasdesoftware.ui.common.ExitoFondo
+import com.example.paradigmasdesoftware.ui.common.MapaEstatico
 import com.example.paradigmasdesoftware.ui.common.ExitoTexto
 import com.example.paradigmasdesoftware.ui.common.FondoMapa
 import com.example.paradigmasdesoftware.ui.common.GrisClaro
@@ -652,8 +654,8 @@ fun LugarDetalleScreen(
         TarjetaInformacion(lugar)
         Spacer(Modifier.height(16.dp))
 
-        // Mapa esquemático (placeholder visual)
-        MapaEsquematico()
+        // Mapa real via Mapbox Static Images API
+        MapaEstatico(latitud = lugar.latitud, longitud = lugar.longitud, altura = 188.dp)
         Spacer(Modifier.height(16.dp))
 
         // Texto descriptivo
@@ -730,43 +732,10 @@ private fun FilaDatoInfo(etiqueta: String, valor: String) {
     }
 }
 
+/**
+ * Mapa real via Mapbox Static Images API (HU-08 detalle).
+ */
 @Composable
-private fun MapaEsquematico() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(188.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(FondoMapa)
-            .border(1.dp, Borde, RoundedCornerShape(18.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        // Simulación de manzanas/vias (rectángulos grises)
-        Row(
-            modifier = Modifier.fillMaxWidth().height(188.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            repeat(4) { i ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(Color(0xFFCFD9CC))
-                        .clip(RoundedCornerShape(6.dp))
-                        .padding(4.dp)
-                ) {}
-            }
-        }
-        // Marcador central
-        Box(
-            modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Azul)
-                .border(4.dp, Color.White, RoundedCornerShape(999.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(imageVector = Icons.Filled.Place, contentDescription = "Ubicación", tint = Color.White, modifier = Modifier.size(22.dp))
-        }
-    }
+private fun MapaPrevio(latitud: Double, longitud: Double, altura: Dp = 188.dp) {
+    MapaEstatico(latitud = latitud, longitud = longitud, altura = altura)
 }

@@ -58,6 +58,7 @@ import com.example.paradigmasdesoftware.ui.common.AvisoInfo
 import com.example.paradigmasdesoftware.ui.common.BotonPrimario
 import com.example.paradigmasdesoftware.ui.common.CabeceraFlujo
 import com.example.paradigmasdesoftware.ui.common.ExitoFondo
+import com.example.paradigmasdesoftware.ui.common.MapaEstatico
 import com.example.paradigmasdesoftware.ui.common.ExitoTexto
 import com.example.paradigmasdesoftware.ui.common.FondoMapa
 import com.example.paradigmasdesoftware.ui.common.GrisClaro
@@ -582,51 +583,11 @@ private fun FilaDato(etiqueta: String, valor: String) {
 }
 
 /**
- * Representación estática del mapa (placeholder visual).
+ * Mapa real via Mapbox Static Images API (HU-10).
  */
 @Composable
 private fun MapaPrevio(latitud: String, longitud: String, altura: androidx.compose.ui.unit.Dp) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(altura)
-            .clip(RoundedCornerShape(18.dp))
-            .background(FondoMapa)
-            .border(1.dp, Borde, RoundedCornerShape(18.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(Azul)
-                .border(4.dp, Color.White, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Place,
-                contentDescription = "Ubicación",
-                tint = Color.White,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 11.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Color.White.copy(alpha = 0.95f))
-                .padding(horizontal = 11.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Place,
-                contentDescription = null,
-                tint = Azul,
-                modifier = Modifier.size(13.dp)
-            )
-            Text(text = "$latitud, $longitud", color = TextoPrimario, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-        }
-    }
+    val lat = latitud.toDoubleOrNull() ?: 0.0
+    val lon = longitud.toDoubleOrNull() ?: 0.0
+    MapaEstatico(latitud = lat, longitud = lon, altura = altura)
 }
