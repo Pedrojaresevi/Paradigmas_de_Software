@@ -1,5 +1,9 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
+import com.example.paradigmasdesoftware.excepciones.OperationCancelledException
+import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
+import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.CuentaRepo
 import com.example.paradigmasdesoftware.repositorio.VehiculoRepo
@@ -24,26 +28,41 @@ class CuentaServicio(
     private val vehiculoRepo: VehiculoRepo
 ) {
     suspend fun eliminarCuenta(email: String, confirmacion: Boolean): Boolean {
-        // TODO ATDD: implementar lógica
-        // El servicio comprueba internamente el estado real de la sesión
-        // Orden: sesión -> confirmación -> PROPIEDAD de la cuenta
-        // HU04-E02 -> throw OperationCancelledException()
-        // HU04-E03 -> throw SessionNotActiveException()
-        // Nuevo (E04) -> throw NotAccountOwnerException() si el email no es
-        //             el de autenticacionRepo.obtenerUsuarioActual(): nadie
-        //             puede borrar la cuenta de otra persona
-        // HU04-E01 -> eliminar la cuenta Y todos sus datos asociados:
-        //             en esta iteración, cuenta y vehículos; lugares, rutas
-        //             guardadas, favoritos y preferencias por defecto cuando
-        //             entren sus repositorios en la base. SOLO los datos de
-        //             ESTE email: los de cualquier otra persona permanecen
-        //             intactos (una implementación que borrara todo lo que
-        //             hay en la BBDD no valdría) y, al terminar, CERRAR LA
-        //             SESIÓN ACTIVA (HU04-E01 Then del PDF: "junto con todos
-        //             sus datos asociados, cierra la sesión activa")
-        //             -> autenticacionRepo.cerrarSesion()
-        throw NotImplementedError("SUT sin implementar todavía")
+        // 1. HU04-E03: comprobar que existe sesión activa real
+        val usuarioActual = autenticacionRepo.obtenerUsuarioActual()
+        if (!autenticacionRepo.haySesionActiva() || usuarioActual == null) {
+            throw SessionNotActiveException()
+        }
+
+        // 2. HU04-E02: comprobar confirmación explícita del usuario
+        if (!confirmacion) {
+            throw OperationCancelledException()
+        }
+
+        // 3. HU04-E04: comprobar propiedad de la cuenta (nadie puede borrar otra cuenta)
+        val emailLimpio = email.trim()
+        if (!usuarioActual.email.equals(emailLimpio, ignoreCase = true)) {
+            throw NotAccountOwnerException()
+        }
+
+        // 4. HU04-E01: eliminar la cuenta, solo los vehículos de este usuario y cerrar sesión
+        val eliminada = cuentaRepo.eliminarCuenta(emailLimpio)
+        if (eliminada) {
+            val vehiculosPropios = vehiculoRepo
+                .listarVehiculos()
+                .filter { it.emailUsuario.equals(emailLimpio, ignoreCase = true) }
+
+            for (vehiculo in vehiculosPropios) {
+                vehiculoRepo.eliminarVehiculo(vehiculo)
+            }
+
+            autenticacionRepo.cerrarSesion()
+        }
+        return eliminada
     }
+
+    suspend fun obtenerUsuarioActual(): Usuario? = autenticacionRepo.obtenerUsuarioActual()
+
 
     suspend fun modificarDatos(emailActual: String, nuevoEmail: String): Boolean {
         // TODO ATDD: implementar validaciones de sesión, duplicados y llamadas al repo
