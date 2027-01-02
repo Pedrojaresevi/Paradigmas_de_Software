@@ -71,6 +71,8 @@ import com.example.paradigmasdesoftware.ui.lugar.AltaLugarScreen
 import com.example.paradigmasdesoftware.ui.lugar.AltaLugarViewModel
 import com.example.paradigmasdesoftware.ui.lugar.AltaToponimoScreen
 import com.example.paradigmasdesoftware.ui.lugar.AltaToponimoViewModel
+import com.example.paradigmasdesoftware.ui.lugar.EditarLugarScreen
+import com.example.paradigmasdesoftware.ui.lugar.EditarLugarViewModel
 import com.example.paradigmasdesoftware.ui.lugar.LugarDetalleScreen
 import com.example.paradigmasdesoftware.ui.lugar.LugaresListaScreen
 import com.example.paradigmasdesoftware.ui.lugar.LugaresListaViewModel
@@ -78,7 +80,7 @@ import com.example.paradigmasdesoftware.ui.login.LoginScreen
 import com.example.paradigmasdesoftware.ui.login.LoginViewModel
 import com.example.paradigmasdesoftware.ui.theme.ParadigmasDeSoftwareTheme
 
-/** Pantallas del flujo actual (navegación mínima con HU08 integrada). */
+/** Pantallas del flujo actual (navegación mínima con HU08, HU09, HU10 integradas). */
 private enum class Pantalla {
     /** Comprobando la sesión real de Firebase al arrancar. */
     COMPROBANDO,
@@ -88,7 +90,8 @@ private enum class Pantalla {
     ALTA_TOPONIMO,
     ELEGIR_METODO,
     LUGARES_LISTA,
-    LUGAR_DETALLE
+    LUGAR_DETALLE,
+    EDITAR_LUGAR
 }
 
 class MainActivity : ComponentActivity() {
@@ -197,8 +200,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onEditar = { lugar ->
                                 // Navegar a pantalla de edición (HU-10)
-                                // TODO: implementar
-                                println("Editar: ${lugar.nombre}")
+                                pantalla = Pantalla.EDITAR_LUGAR
                             },
                             onVolver = { pantalla = Pantalla.HOME }
                         )
@@ -217,6 +219,30 @@ class MainActivity : ComponentActivity() {
                             ),
                             onVolver = { pantalla = Pantalla.LUGARES_LISTA },
                             onAnadirARuta = { /* TODO: navegar a HU18 */ }
+                        )
+                    }
+
+                    Pantalla.EDITAR_LUGAR -> {
+                        val editarViewModel: EditarLugarViewModel = viewModel(
+                            factory = EditarLugarViewModel.Factory(
+                                lugarInteresServicio = lugarInteresServicio,
+                                autenticacionRepo = autenticacionRepo
+                            )
+                        )
+                        // Inicializar el formulario con LaunchedEffect al componer
+                        val lugarAEditar = com.example.paradigmasdesoftware.modelo.LugarInteres(
+                            nombre = "Mirador de Valdehierro",
+                            latitud = 40.7651,
+                            longitud = -4.0564,
+                            emailUsuario = "ana@uji.es",
+                            descripcion = "Sierra de Guadarrama · Cima · 2.008 m"
+                        )
+                        androidx.compose.runtime.LaunchedEffect(Unit) {
+                            editarViewModel.inicializar(lugarAEditar)
+                        }
+                        EditarLugarScreen(
+                            viewModel = editarViewModel,
+                            onVolver = { pantalla = Pantalla.LUGARES_LISTA }
                         )
                     }
                 }
