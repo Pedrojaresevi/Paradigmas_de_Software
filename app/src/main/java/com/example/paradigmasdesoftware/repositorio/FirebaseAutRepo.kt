@@ -74,8 +74,17 @@ class FirebaseAutRepo(
     override suspend fun haySesionActiva(): Boolean = auth.currentUser != null
 
     override suspend fun hayCredencialActiva(): Boolean {
-        // TODO ATDD: implementar consultando la credencial de Firebase en mini-iteraciones
-        throw NotImplementedError("SUT sin implementar todavía")
+        val usuario = auth.currentUser ?: return false
+        return try {
+            val resultadoToken = usuario.getIdToken(true).await()
+            !resultadoToken.token.isNullOrBlank()
+        } catch (_: FirebaseAuthInvalidUserException) {
+            false
+        } catch (_: FirebaseAuthInvalidCredentialsException) {
+            false
+        } catch (_: FirebaseNetworkException) {
+            throw NoConnectionException()
+        }
     }
 
     override suspend fun hayConexion(): Boolean {
