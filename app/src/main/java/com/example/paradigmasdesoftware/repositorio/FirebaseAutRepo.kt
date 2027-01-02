@@ -7,12 +7,15 @@ import com.example.paradigmasdesoftware.excepciones.InvalidEmailException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.UserAlreadyExistsException
 import com.example.paradigmasdesoftware.excepciones.WeakPasswordException
+import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
+import com.example.paradigmasdesoftware.excepciones.WrongPasswordException
 import com.example.paradigmasdesoftware.modelo.Usuario
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -43,8 +46,24 @@ class FirebaseAutRepo(
     }
 
     override suspend fun iniciarSesion(email: String, contraseña: String): Usuario {
-        // TODO ATDD: implementar con Firebase Authentication en mini-iteraciones
-        throw NotImplementedError("SUT sin implementar todavía")
+        return try {
+            val resultado = auth.signInWithEmailAndPassword(email, contraseña).await()
+            val firebaseUser = resultado.user ?: throw UserNotFoundException()
+            Usuario(
+                id = firebaseUser.uid,
+                email = firebaseUser.email ?: email
+            )
+        } catch (e: FirebaseAuthInvalidUserException) {
+            throw UserNotFoundException()
+        } catch (e: FirebaseAuthInvalidCredentialsException) {
+            when (e.errorCode) {
+                "ERROR_INVALID_EMAIL" -> throw InvalidEmailException()
+                "ERROR_USER_NOT_FOUND" -> throw UserNotFoundException()
+                else -> throw WrongPasswordException()
+            }
+        } catch (e: FirebaseNetworkException) {
+            throw NoConnectionException()
+        }
     }
 
     override suspend fun cerrarSesion(): Boolean {

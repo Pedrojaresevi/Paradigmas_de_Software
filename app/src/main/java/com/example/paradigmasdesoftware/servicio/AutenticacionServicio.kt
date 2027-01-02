@@ -3,6 +3,7 @@ package com.example.paradigmasdesoftware.servicio
 import com.example.paradigmasdesoftware.excepciones.InvalidEmailException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.WeakPasswordException
+import com.example.paradigmasdesoftware.excepciones.WrongPasswordException
 import com.example.paradigmasdesoftware.modelo.Usuario
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 
@@ -41,11 +42,19 @@ class AutenticacionServicio(
     }
 
     suspend fun iniciarSesion(email: String, contraseña: String): Usuario {
-        // TODO ATDD: implementar en mini-iteraciones durante la iteración 1
-        //   HU02-E03 → InvalidEmailException
-        //   HU02-E04 → UserNotFoundException
-        //   HU02-E02 → WrongPasswordException
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU02-E03: formato de email inválido
+        val correoNormalizado = email.trim()
+        if (!EMAIL_REGEX.matches(correoNormalizado)) {
+            throw InvalidEmailException()
+        }
+
+        // HU02-E02: contraseña vacía
+        if (contraseña.isEmpty()) {
+            throw WrongPasswordException()
+        }
+
+        // HU02-E04 (UserNotFoundException) y HU02-E02 (WrongPasswordException) los lanza el repo
+        return autenticacionRepo.iniciarSesion(correoNormalizado, contraseña)
     }
 
     suspend fun cerrarSesion(): Boolean {
