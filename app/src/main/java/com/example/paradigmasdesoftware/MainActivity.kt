@@ -20,8 +20,11 @@ import com.example.paradigmasdesoftware.ui.cuenta.EliminarCuentaScreen
 import com.example.paradigmasdesoftware.ui.cuenta.EliminarCuentaViewModel
 import com.example.paradigmasdesoftware.ui.theme.ParadigmasDeSoftwareTheme
 import com.google.firebase.auth.FirebaseAuth
+import com.example.paradigmasdesoftware.ui.autenticacion.LoginScreen
+import com.example.paradigmasdesoftware.ui.autenticacion.LoginViewModel
 
 private enum class PantallaApp {
+    LOGIN,
     REGISTRO,
     CUENTA
 }
@@ -41,7 +44,7 @@ class MainActivity : ComponentActivity() {
         val pantallaInicial = if (FirebaseAuth.getInstance().currentUser != null) {
             PantallaApp.CUENTA
         } else {
-            PantallaApp.REGISTRO
+            PantallaApp.LOGIN
         }
 
         setContent {
@@ -49,6 +52,21 @@ class MainActivity : ComponentActivity() {
                 var pantallaActual by remember { mutableStateOf(pantallaInicial) }
 
                 when (pantallaActual) {
+                    PantallaApp.LOGIN -> {
+                        val loginViewModel: LoginViewModel = viewModel(
+                            factory = LoginViewModel.Factory(autenticacionServicio)
+                        )
+                        LoginScreen(
+                            viewModel = loginViewModel,
+                            onSesionIniciada = {
+                                pantallaActual = PantallaApp.CUENTA
+                            },
+                            onIrARegistro = {
+                                pantallaActual = PantallaApp.REGISTRO
+                            }
+                        )
+                    }
+
                     PantallaApp.REGISTRO -> {
                         val registroViewModel: RegistroViewModel = viewModel(
                             factory = RegistroViewModel.Factory(autenticacionServicio)
@@ -56,7 +74,7 @@ class MainActivity : ComponentActivity() {
                         RegistroScreen(
                             viewModel = registroViewModel,
                             onIrAIniciarSesion = {
-                                // TODO: navegar a HU-02 (Iniciar sesión) al implementarla en it1
+                                pantallaActual = PantallaApp.LOGIN
                             },
                             onContinuarTrasRegistro = {
                                 pantallaActual = PantallaApp.CUENTA
@@ -66,6 +84,7 @@ class MainActivity : ComponentActivity() {
 
                     PantallaApp.CUENTA -> {
                         val eliminarCuentaViewModel: EliminarCuentaViewModel = viewModel(
+                            key = FirebaseAuth.getInstance().currentUser?.uid ?: "cuenta",
                             factory = EliminarCuentaViewModel.Factory(cuentaServicio)
                         )
                         EliminarCuentaScreen(
@@ -74,10 +93,10 @@ class MainActivity : ComponentActivity() {
                                 pantallaActual = PantallaApp.REGISTRO
                             },
                             onIrAIniciarSesion = {
-                                // TODO: navegar a HU-02 (Iniciar sesión) al implementarla en it1
+                                pantallaActual = PantallaApp.LOGIN
                             },
                             onCerrarSesionClick = {
-                                // TODO: navegar a HU-03 (Cerrar sesión) al implementarla en it1
+                                // TODO: enlazar HU03 al implementarla en it1
                             }
                         )
                     }
