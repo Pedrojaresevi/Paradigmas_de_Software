@@ -74,6 +74,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     // Mapa real (MapLibre) cargando los tiles de Mapbox con el token pk.
     implementation(libs.maplibre.android)
+    // Ubicación real del dispositivo para el botón «Centrar en mi ubicación».
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
