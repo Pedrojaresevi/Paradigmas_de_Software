@@ -53,6 +53,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.paradigmasdesoftware.ui.common.CabeceraFlujo
 
 // --------------------------------------------------------------------------
 // Tokens del diseño de Figma (draft "HU-06"). Son hex literales: el archivo
@@ -109,87 +110,20 @@ fun AltaLugarScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 10.dp)
     ) {
-        CabeceraAlta(paso = pasoActual, onVolver = onVolver)
+        CabeceraFlujo(
+            onVolver = onVolver,
+            textoAccion = "Cancelar",
+            contextoAccion = "Lugares",
+            etiqueta = "NUEVO LUGAR",
+            paso = pasoActual,
+            onAccion = onVolver
+        )
         Spacer(Modifier.height(12.dp))
 
         when (estado.paso) {
             PasoAltaLugar.FORMULARIO -> FormularioAlta(estado, viewModel, onVolver)
             PasoAltaLugar.PREVISUALIZACION -> PrevisualizacionAlta(estado, viewModel)
             PasoAltaLugar.EXITO -> ExitoAlta(estado, viewModel, onVolver)
-        }
-    }
-}
-
-// --------------------------------------------------------------------------
-// Cabecera común: volver, "Cancelar / Lugares" y el indicador "Paso X de 3"
-// --------------------------------------------------------------------------
-
-@Composable
-private fun CabeceraAlta(paso: Int, onVolver: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(48.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(
-            onClick = onVolver,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(GrisClaro)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.ArrowBack,
-                contentDescription = "Volver",
-                tint = TextoPrimario,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = "Cancelar",
-                color = Azul,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
-            Text(text = "Lugares", color = TextoSecundario, fontSize = 11.sp)
-        }
-    }
-
-    Spacer(Modifier.height(12.dp))
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = "NUEVO LUGAR",
-            color = TextoSecundario,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(
-            text = "Paso $paso de 3",
-            color = Azul,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium
-        )
-    }
-
-    Spacer(Modifier.height(8.dp))
-
-    Row(
-        modifier = Modifier.fillMaxWidth().height(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        repeat(3) { indice ->
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(if (indice < paso) Azul else Borde)
-            )
         }
     }
 }

@@ -6,9 +6,9 @@ import com.example.paradigmasdesoftware.excepciones.ToponymNotFoundException
 import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
-import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.GeocodificadorRepo
 import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
+import com.example.paradigmasdesoftware.repositorio.MapboxGeocodificadorRepo
 
 /**
  * SUT (System Under Test) de las HU06 (alta por coordenadas) y HU07 (alta por
@@ -25,7 +25,7 @@ import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
 class LugarInteresServicio(
     private val lugarInteresRepo: LugarInteresRepo,
     private val autenticacionRepo: AutenticacionRepo,
-    private val geocodificadorRepo: GeocodificadorRepo = FirebaseGeocodificadorRepo()
+    val geocodificadorRepo: GeocodificadorRepo = MapboxGeocodificadorRepo()
 ) {
     /**
      * Da de alta un lugar de interés a partir de sus coordenadas (HU06).
