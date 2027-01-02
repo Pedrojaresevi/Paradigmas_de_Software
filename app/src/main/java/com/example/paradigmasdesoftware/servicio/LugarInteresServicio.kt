@@ -1,5 +1,7 @@
 package com.example.paradigmasdesoftware.servicio
 
+import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
+import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
@@ -14,24 +16,59 @@ import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
  * Comprueba el estado REAL de la sesión y del registro a través de
  * [AutenticacionRepo], nunca a través de booleanos del cliente.
  *
- * ATDD: implementación mínima SIN lógica para que las pruebas de aceptación fallen.
+ * ATDD: la HU06 está implementada; las HU07-HU10 siguen sin lógica
+ * (NotImplementedError) para que sus pruebas de aceptación fallen.
  */
 class LugarInteresServicio(
     private val lugarInteresRepo: LugarInteresRepo,
     private val autenticacionRepo: AutenticacionRepo,
     private val geocodificadorRepo: GeocodificadorRepo = FirebaseGeocodificadorRepo()
 ) {
+    /**
+     * Da de alta un lugar de interés a partir de sus coordenadas (HU06).
+     *
+     * El orden de las comprobaciones es el que exigen los casos de prueba:
+     * primero la sesión activa y después la validez de las coordenadas, de
+     * modo que un error no deja ningún estado alterado en el repositorio.
+     *
+     * Patrones: Facade (la fachada de dominio que usa la UI), Repository
+     * (la persistencia va contra [LugarInteresRepo]) y Proxy (la comprobación
+     * de sesión actúa como intermediario antes de delegar).
+     *
+     * @param emailUsuario propietario del lugar (aislamiento por usuario).
+     * @param nombre nombre visible del lugar de interés.
+     * @param latitud grados decimales entre -90 y 90.
+     * @param longitud grados decimales entre -180 y 180.
+     * @return el lugar de interés dado de alta.
+     * @throws SessionNotActiveException si no hay sesión activa (HU06-E03).
+     * @throws InvalidCoordinatesException si las coordenadas están fuera de
+     *         rango (HU06-E02).
+     */
     suspend fun darAltaPorCoordenadas(
         emailUsuario: String,
         nombre: String,
         latitud: Double,
         longitud: Double
     ): LugarInteres {
-        // TODO ATDD (HU06):
-        //   HU06-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
-        //   HU06-E02 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
-        //   HU06-E01 -> crear LugarInteres, guardarlo en lugarInteresRepo y devolverlo
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU06-E03: la sesión se consulta en el repo real, nunca en un booleano del cliente
+        if (!autenticacionRepo.haySesionActiva()) {
+            throw SessionNotActiveException()
+        }
+
+        // HU06-E02: validación de coordenadas geográficas antes de persistir
+        if (latitud !in -90.0..90.0 || longitud !in -180.0..180.0) {
+            throw InvalidCoordinatesException()
+        }
+
+        // HU06-E01: se persiste el lugar y se devuelve la confirmación del alta
+        val lugar = LugarInteres(
+            nombre = nombre,
+            latitud = latitud,
+            longitud = longitud,
+            emailUsuario = emailUsuario
+        )
+        lugarInteresRepo.darAltaLugar(lugar)
+        return lugar
     }
 
     suspend fun darAltaPorToponimo(
