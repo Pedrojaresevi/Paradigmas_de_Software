@@ -42,4 +42,15 @@ class FirebaseAutRepo : AutenticacionRepo {
         // TODO ATDD: implementar comprobando la conectividad en mini-iteraciones
         throw NotImplementedError("SUT sin implementar todavía")
     }
+
+    override suspend fun obtenerUsuarioActual(): Usuario? {
+        // TODO ATDD: implementar consultando FirebaseAuth.currentUser en mini-iteraciones
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
+
+    override suspend fun actualizarEmailSesion(nuevoEmail: String): Boolean {
+        // TODO ATDD (HU05): implementar actualizando el email del usuario
+        // autenticado en mini-iteraciones (sesión y sesión persistida)
+        throw NotImplementedError("SUT sin implementar todavía")
+    }
 }

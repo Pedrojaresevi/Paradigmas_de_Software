@@ -41,7 +41,16 @@ class ListarVehiculosAT {
     private fun vehiculoDePrueba() = Vehiculo(
         matricula = "1234ABC",
         marca = "Seat",
-        modelo = "León"
+        modelo = "León",
+        emailUsuario = "ana@uji.es"
+    )
+
+    /** Vehículo de otra persona: el usuario actual no debe verlo. */
+    private fun vehiculoAjeno() = Vehiculo(
+        matricula = "9999ZZZ",
+        marca = "Renault",
+        modelo = "Clio",
+        emailUsuario = "otra_persona@uji.es"
     )
 
     // ---------- HU14-E01 (Válido: con vehículos registrados) ----------
@@ -52,13 +61,16 @@ class ListarVehiculosAT {
             // un vehículo registrado en el repositorio
             repoAuth.sesionActiva = true
             repoVehiculo.vehiculos["1234ABC"] = vehiculoDePrueba()
+            // ...además hay vehículos de otras personas en la BBDD
+            repoVehiculo.vehiculos["9999ZZZ"] = vehiculoAjeno()
 
             // WHEN: se solicita la lista de vehículos
             val lista = servicioVehiculo.listarVehiculos()
 
-            // THEN: la lista se muestra con éxito y contiene el vehículo
+            // THEN: la lista se muestra con éxito y contiene SU vehículo
             assertNotNull(lista)
             assertEquals(1, lista.size)
+            assertEquals("1234ABC", lista[0].matricula)
         }
     }
 
@@ -67,8 +79,9 @@ class ListarVehiculosAT {
     fun HU14_E02() {
         runBlocking {
             // GIVEN: hay sesión activa y conexión pero el usuario NO tiene
-            // vehículos registrados
+            // vehículos registrados (los que hay son de otras personas)
             repoAuth.sesionActiva = true
+            repoVehiculo.vehiculos["9999ZZZ"] = vehiculoAjeno()
 
             // WHEN: se solicita la lista de vehículos
             val lista = servicioVehiculo.listarVehiculos()

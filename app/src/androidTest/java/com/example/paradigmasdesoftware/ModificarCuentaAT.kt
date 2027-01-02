@@ -4,10 +4,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.paradigmasdesoftware.excepciones.DatabaseConnectionException
 import com.example.paradigmasdesoftware.excepciones.DuplicateEntityException
 import com.example.paradigmasdesoftware.excepciones.InvalidFormatException
+import com.example.paradigmasdesoftware.excepciones.NotAccountOwnerException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
+import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
 import com.example.paradigmasdesoftware.modelo.Usuario
+import com.example.paradigmasdesoftware.modelo.Vehiculo
 import com.example.paradigmasdesoftware.repositorio.InMemoryAutRepo
 import com.example.paradigmasdesoftware.repositorio.InMemoryCuentaRepo
+import com.example.paradigmasdesoftware.repositorio.InMemoryVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.CuentaServicio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -32,6 +36,7 @@ class ModificarCuentaAT {
 
     private lateinit var repoCuenta: InMemoryCuentaRepo
     private lateinit var repoAuth: InMemoryAutRepo
+    private lateinit var repoVehiculo: InMemoryVehiculoRepo
     private lateinit var servicioCuenta: CuentaServicio
 
     @Before
@@ -39,7 +44,8 @@ class ModificarCuentaAT {
         // Dobles en memoria (patrón Repository): aislados de Firebase
         repoCuenta = InMemoryCuentaRepo()
         repoAuth = InMemoryAutRepo()
-        servicioCuenta = CuentaServicio(repoCuenta, repoAuth)
+        repoVehiculo = InMemoryVehiculoRepo()
+        servicioCuenta = CuentaServicio(repoCuenta, repoAuth, repoVehiculo)
     }
 
     // ---------- HU05-E01 (Válido: Modificación exitosa) ----------
@@ -47,11 +53,29 @@ class ModificarCuentaAT {
     fun HU05_E01() {
         runBlocking {
             // GIVEN: hay sesión activa, el usuario está registrado, el formato
-            // es válido, no hay duplicados y hay conexión a la BBDD
+            // es válido, no hay duplicados y hay conexión a la BBDD; tiene
+            // además sus datos en la aplicación
             val emailActual = "rayanD@gmail.com"
             val nuevoEmail = "rayan_nuevo@gmail.com"
+            val otroEmail = "pedroJ@gmail.com"
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
-            repoAuth.sesionActiva = true
+            repoCuenta.usuarios[otroEmail] = Usuario(email = otroEmail)
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
+            repoVehiculo.vehiculos["1234ABC"] = Vehiculo(
+                matricula = "1234ABC",
+                marca = "Seat",
+                modelo = "León",
+                emailUsuario = emailActual
+            )
+
+            // GIVEN: y OTRA PERSONA tiene también sus datos en la aplicación
+            repoVehiculo.vehiculos["5555XYZ"] = Vehiculo(
+                matricula = "5555XYZ",
+                marca = "Renault",
+                modelo = "Clio",
+                emailUsuario = otroEmail
+            )
 
             // WHEN: Se confirman los cambios
             val resultado = servicioCuenta.modificarDatos(emailActual, nuevoEmail)
@@ -60,6 +84,17 @@ class ModificarCuentaAT {
             assertTrue(resultado)
             assertTrue(repoCuenta.usuarios.containsKey(nuevoEmail))
             assertFalse(repoCuenta.usuarios.containsKey(emailActual))
+
+            // THEN: la SESIÓN pasa a identificarse con el correo nuevo (si
+            // no, el usuario perdería el acceso a sus datos al cambiarlo)
+            assertEquals(nuevoEmail, repoAuth.usuarioEnSesion?.email)
+
+            // THEN: TODOS sus datos quedan reetiquetados con el correo nuevo
+            // (el correo es la llave de propiedad: nada queda huérfano)
+            assertEquals(nuevoEmail, repoVehiculo.vehiculos["1234ABC"]?.emailUsuario)
+
+            // THEN: los datos de OTRA PERSONA siguen con su correo intactos
+            assertEquals(otroEmail, repoVehiculo.vehiculos["5555XYZ"]?.emailUsuario)
         }
     }
 
@@ -72,7 +107,8 @@ class ModificarCuentaAT {
         runBlocking {
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
             repoCuenta.usuarios[nuevoEmail] = Usuario(email = nuevoEmail)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
         }
 
         // WHEN: Intenta modificar su correo
@@ -94,7 +130,8 @@ class ModificarCuentaAT {
         val nuevoEmail = "correo-invalido-sin-arroba"
         runBlocking {
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
         }
 
         // WHEN: Intenta modificar su correo
@@ -115,7 +152,8 @@ class ModificarCuentaAT {
         val nuevoEmail = "rayan_nuevo@gmail.com"
         runBlocking {
             repoCuenta.usuarios[emailActual] = Usuario(email = emailActual)
-            repoAuth.sesionActiva = true
+            // la sesión es SUYA: es rayanD quien está logueado
+            repoAuth.usuarioEnSesion = Usuario(email = emailActual)
         }
         repoCuenta.conexionDisponible = false
 
@@ -148,5 +186,69 @@ class ModificarCuentaAT {
         // THEN: el correo original sigue intacto (el estado no se altera)
         assertTrue(repoCuenta.usuarios.containsKey(emailActual))
         assertFalse(repoCuenta.usuarios.containsKey(nuevoEmail))
+    }
+
+    // ---------- HU05-E06 (Inválido: la cuenta es de otra persona) ----------
+    @Test
+    fun HU05_E06() {
+        // GIVEN: ana está registrada y logueada, pero se intenta cambiar el
+        // correo de OTRA persona (pedro)
+        val emailAna = "ana@uji.es"
+        val emailPedro = "pedro@uji.es"
+        val nuevoEmail = "pedro_nuevo@gmail.com"
+        runBlocking {
+            repoCuenta.usuarios[emailAna] = Usuario(email = emailAna)
+            repoCuenta.usuarios[emailPedro] = Usuario(email = emailPedro)
+            repoAuth.usuarioEnSesion = Usuario(email = emailAna)
+        }
+
+        // WHEN: se intenta modificar la cuenta de PEDRO estando logueada como ANA
+        // THEN: NO se cambia: nadie puede modificar una cuenta ajena → NotAccountOwnerException
+        assertThrows(NotAccountOwnerException::class.java) {
+            runBlocking { servicioCuenta.modificarDatos(emailPedro, nuevoEmail) }
+        }
+        // THEN: ambas cuentas siguen intactas (nadie las alteró)
+        assertTrue(repoCuenta.usuarios.containsKey(emailPedro))
+        assertTrue(repoCuenta.usuarios.containsKey(emailAna))
+        assertFalse(repoCuenta.usuarios.containsKey(nuevoEmail))
+        assertEquals(2, repoCuenta.usuarios.size)
+    }
+
+    // ---------- HU05-E07 (Válido: el registro reconoce el correo nuevo) ----------
+    @Test
+    fun HU05_E07() {
+        // GIVEN: rayanD está registrada con su contraseña (también en el
+        // repositorio de cuentas, que es donde modificarDatos busca la cuenta)
+        // y tiene la sesión abierta
+        val emailViejo = "rayanD@gmail.com"
+        val nuevoEmail = "rayan_nuevo@gmail.com"
+        val contraseña = "secreta123"
+        runBlocking {
+            repoAuth.registrar(emailViejo, contraseña)
+            repoCuenta.usuarios[emailViejo] = Usuario(email = emailViejo)
+            repoAuth.usuarioEnSesion = Usuario(email = emailViejo)
+
+            // WHEN: confirma el cambio de correo
+            servicioCuenta.modificarDatos(emailViejo, nuevoEmail)
+
+            // THEN: la sesión sigue siendo la del usuario, con el correo nuevo
+            assertEquals(nuevoEmail, repoAuth.usuarioEnSesion?.email)
+            // THEN: el REGISTRO de autenticación reconoce el correo nuevo y
+            // ya no contiene el viejo (usuarios y contraseña reetiquetados)
+            assertTrue(repoAuth.usuarios.containsKey(nuevoEmail))
+            assertFalse(repoAuth.usuarios.containsKey(emailViejo))
+            assertEquals(contraseña, repoAuth.contraseñas[nuevoEmail])
+            assertFalse(repoAuth.contraseñas.containsKey(emailViejo))
+
+            // WHEN: cierra sesión e intenta entrar con el correo nuevo
+            repoAuth.cerrarSesion()
+            val usuario = repoAuth.iniciarSesion(nuevoEmail, contraseña)
+            // THEN: el inicio de sesión con el correo nuevo tiene éxito
+            assertEquals(nuevoEmail, usuario.email)
+        }
+        // THEN: con el correo viejo ya no se puede entrar → UserNotFoundException
+        assertThrows(UserNotFoundException::class.java) {
+            runBlocking { repoAuth.iniciarSesion(emailViejo, contraseña) }
+        }
     }
 }
