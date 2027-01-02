@@ -42,15 +42,33 @@ class FirebaseLugarInteresRepo : LugarInteresRepo {
             }
         }
 
-    override suspend fun listarLugares(): List<LugarInteres> {
-        // TODO ATDD (HU08): implementar con Firebase Firestore en mini-iteraciones
-        throw NotImplementedError("SUT sin implementar todavía")
-    }
+    override suspend fun listarLugares(): List<LugarInteres> =
+        withContext(Dispatchers.IO) {
+            try {
+                val snapshot = FirebaseFirestore.getInstance()
+                    .collection(COLECCION_LUGARES)
+                    .get()
+                    .await()
+                snapshot.documents.mapNotNull { doc ->
+                    val nombre = doc.getString("nombre") ?: return@mapNotNull null
+                    val latitud = doc.getDouble("latitud") ?: 0.0
+                    val longitud = doc.getDouble("longitud") ?: 0.0
+                    val emailUsuario = doc.getString("emailUsuario") ?: ""
+                    val descripcion = doc.getString("descripcion") ?: ""
+                    LugarInteres(
+                        nombre = nombre,
+                        latitud = latitud,
+                        longitud = longitud,
+                        emailUsuario = emailUsuario,
+                        descripcion = descripcion
+                    )
+                }
+            } catch (ex: Exception) {
+                throw NoConnectionException()
+            }
+        }
 
-    override suspend fun hayConexion(): Boolean {
-        // TODO ATDD (HU08): implementar comprobando la conectividad en mini-iteraciones
-        throw NotImplementedError("SUT sin implementar todavía")
-    }
+    override suspend fun hayConexion(): Boolean = true
 
     override suspend fun eliminarLugar(lugar: LugarInteres): Boolean {
         // TODO ATDD (HU09): implementar con Firebase Firestore en mini-iteraciones

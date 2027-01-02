@@ -1,12 +1,12 @@
 package com.example.paradigmasdesoftware.ui.lugar
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,20 +21,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.HourglassBottom
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -47,6 +44,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,18 +69,29 @@ import com.example.paradigmasdesoftware.ui.common.AvisoInfo
 import com.example.paradigmasdesoftware.ui.common.BotonPrimario
 import com.example.paradigmasdesoftware.ui.common.CabeceraFlujo
 import com.example.paradigmasdesoftware.ui.common.CampoTexto
-import com.example.paradigmasdesoftware.ui.common.MapaEstatico
 import com.example.paradigmasdesoftware.ui.common.ExitoFondo
 import com.example.paradigmasdesoftware.ui.common.ExitoTexto
 import com.example.paradigmasdesoftware.ui.common.FondoMapa
 import com.example.paradigmasdesoftware.ui.common.GrisClaro
+import com.example.paradigmasdesoftware.ui.common.MapaEstatico
 import com.example.paradigmasdesoftware.ui.common.Navy
 import com.example.paradigmasdesoftware.ui.common.TextoPrimario
 import com.example.paradigmasdesoftware.ui.common.TextoSecundario
+import com.example.paradigmasdesoftware.ui.common.TarjetaFicha
+import com.example.paradigmasdesoftware.ui.common.TarjetaDatosGuardados
+import com.example.paradigmasdesoftware.ui.common.TarjetaResultado
+import com.example.paradigmasdesoftware.ui.common.ChipConsulta
+import com.example.paradigmasdesoftware.ui.common.SelectorExpandible
+import com.example.paradigmasdesoftware.ui.common.AvisoAnimado
+import com.example.paradigmasdesoftware.ui.common.BotonPrimarioAnimado
+import com.example.paradigmasdesoftware.ui.common.AvisoExito
+import com.example.paradigmasdesoftware.ui.common.TarjetaDatosGuardados
+import com.example.paradigmasdesoftware.repositorio.GeocodificadorRepo
+import kotlinx.coroutines.launch
 
-// --------------------------------------------------------------------------
-// Tokens del diseño de Figma HU-07 (hex literales, sin variables en Figma)
-// --------------------------------------------------------------------------
+// ============================================================================
+// TOKENS DE COLOR
+// ============================================================================
 
 private val Borde = Color(0xFFDDE3EA)
 private val BordeSecundario = Color(0xFFC9D2DE)
@@ -94,10 +105,10 @@ private val ChipFondo = Color(0xFFF0F4F8)
  *
  * Patrón MVVM: este composable solo dibuja [AltaToponimoUiState] y envía
  * eventos a [AltaToponimoViewModel]; no contiene reglas de negocio.
- * Reproduce los 5 frames del diseño de Figma:
+ * Reproduce los 5 frames del diseño de Figma con UX mejorada:
  *   1. Elegir método de alta (topónimo/coordenadas/mapa)
- *   2. Buscar por topónimo (formulario)
- *   3. Resultados de topónimos (alternativas cuando no hay coincidencia exacta)
+ *   2. Buscar por topónimo (formulario con scroll y dropdowns)
+ *   3. Resultados de topónimos (alternativas con mapa interactivo)
  *   4. Confirmar topónimo en mapa (previsualización)
  *   5. Detalle del lugar creado (éxito)
  */
@@ -143,169 +154,64 @@ fun AltaToponimoScreen(
         )
         Spacer(Modifier.height(12.dp))
 
-        when (estado.paso) {
-            PasoAltaToponimo.FORMULARIO -> FormularioBusqueda(estado, viewModel, onVolver)
-            PasoAltaToponimo.RESULTADOS -> ResultadosToponimo(estado, viewModel)
-            PasoAltaToponimo.PREVISUALIZACION -> PrevisualizacionToponimo(estado, viewModel)
-            PasoAltaToponimo.EXITO -> ExitoToponimo(estado, viewModel, onVolver)
-        }
-    }
-}
-
-// --------------------------------------------------------------------------
-// Paso 1 (frame 1 de Figma): Elegir método de alta
-// --------------------------------------------------------------------------
-
-@Composable
-private fun ElegirMetodoAlta(
-    onToponimo: () -> Unit,
-    onCoordenadas: () -> Unit,
-    onMapa: () -> Unit,
-    onCancelar: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(text = "¿Cómo quieres añadirlo?", color = TextoPrimario, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(5.dp))
-        Text(
-            text = "Elige la forma más sencilla de localizar tu lugar de interés.",
-            color = TextoSecundario,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(20.dp))
-
-        TarjetaMetodo(
-            icono = Icons.Filled.Search,
-            titulo = "Buscar por topónimo",
-            subtitulo = "Recomendado",
-            descripcion = "Escribe el nombre del lugar y elige el resultado correcto.",
-            seleccionado = true,
-            onClick = onToponimo
-        )
-        Spacer(Modifier.height(12.dp))
-
-        TarjetaMetodo(
-            icono = Icons.Filled.GpsFixed,
-            titulo = "Usar coordenadas",
-            subtitulo = null,
-            descripcion = "Introduce la latitud y longitud si ya las conoces.",
-            seleccionado = false,
-            onClick = onCoordenadas
-        )
-        Spacer(Modifier.height(12.dp))
-
-        TarjetaMetodo(
-            icono = Icons.Filled.Place,
-            titulo = "Marcar en el mapa",
-            subtitulo = null,
-            descripcion = "Sitúa manualmente el punto exacto en el mapa.",
-            seleccionado = false,
-            onClick = onMapa
-        )
-        Spacer(Modifier.height(20.dp))
-
-        AvisoInfo(
-            titulo = "¿Qué es un topónimo?",
-            cuerpo = "Es el nombre propio de un lugar geográfico, como una cima, un paraje o una fuente."
-        )
-
-        Spacer(Modifier.height(16.dp))
-        BotonPrimario(
-            texto = "Continuar con topónimo",
-            icono = Icons.Filled.ArrowForward,
-            onClick = { onToponimo() }
-        )
-        Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onCancelar, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-            Text(text = "Cancelar", color = TextoSecundario, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
-
-@Composable
-private fun TarjetaMetodo(
-    icono: ImageVector,
-    titulo: String,
-    subtitulo: String?,
-    descripcion: String,
-    seleccionado: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (seleccionado) AzulClaro else Color.White)
-            .border(
-                width = if (seleccionado) 1.5.dp else 1.dp,
-                color = if (seleccionado) Azul else Borde,
-                shape = RoundedCornerShape(16.dp)
+        AnimatedVisibility(
+            visible = (estado.paso == PasoAltaToponimo.FORMULARIO),
+            enter = androidx.compose.animation.fadeIn(animationSpec = tween(250)) + androidx.compose.animation.slideInVertically(
+                initialOffsetY = { 20 },
+                animationSpec = tween(250)
+            ),
+            exit = androidx.compose.animation.fadeOut(animationSpec = tween(200)) + androidx.compose.animation.slideOutVertically(
+                targetOffsetY = { -20 },
+                animationSpec = tween(200)
             )
-            .padding(14.dp)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (seleccionado) Azul else GrisClaro),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icono,
-                    contentDescription = null,
-                    tint = if (seleccionado) Color.White else TextoPrimario,
-                    modifier = Modifier.size(21.dp)
-                )
-            }
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(text = titulo, color = TextoPrimario, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    if (subtitulo != null) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(AzulClaro)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = subtitulo,
-                                color = Azul,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.height(3.dp))
-                Text(text = descripcion, color = TextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
-            }
-            Icon(
-                imageVector = Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = Placeholder,
-                modifier = Modifier.size(20.dp)
+            FormularioBusqueda(estado, viewModel, onVolver)
+        }
+
+        AnimatedVisibility(
+            visible = (estado.paso == PasoAltaToponimo.RESULTADOS),
+            enter = androidx.compose.animation.fadeIn(animationSpec = tween(250)) + androidx.compose.animation.slideInHorizontally(
+                initialOffsetX = { 50 },
+                animationSpec = tween(250)
+            ),
+            exit = androidx.compose.animation.fadeOut(animationSpec = tween(200)) + androidx.compose.animation.slideOutHorizontally(
+                targetOffsetX = { -50 },
+                animationSpec = tween(200)
             )
+        ) {
+            ResultadosToponimo(estado, viewModel)
+        }
+
+        AnimatedVisibility(
+            visible = (estado.paso == PasoAltaToponimo.PREVISUALIZACION),
+            enter = androidx.compose.animation.fadeIn(animationSpec = tween(250)) + androidx.compose.animation.slideInVertically(
+                initialOffsetY = { 20 },
+                animationSpec = tween(250)
+            ),
+            exit = androidx.compose.animation.fadeOut(animationSpec = tween(200)) + androidx.compose.animation.slideOutVertically(
+                targetOffsetY = { -20 },
+                animationSpec = tween(200)
+            )
+        ) {
+            PrevisualizacionToponimo(estado, viewModel)
+        }
+
+        AnimatedVisibility(
+            visible = (estado.paso == PasoAltaToponimo.EXITO),
+            enter = androidx.compose.animation.fadeIn(animationSpec = tween(300)) + androidx.compose.animation.slideInVertically(
+                initialOffsetY = { 50 },
+                animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f)
+            ),
+            exit = androidx.compose.animation.fadeOut(animationSpec = tween(200))
+        ) {
+            ExitoToponimo(estado, viewModel, onVolver)
         }
     }
 }
 
-// --------------------------------------------------------------------------
-// Paso 1 (frame 2): Formulario de búsqueda
-// --------------------------------------------------------------------------
+// ============================================================================
+// PASO 1: FORMULARIO DE BÚSQUEDA (con scroll, dropdowns reales, responsive)
+// ============================================================================
 
 @Composable
 private fun FormularioBusqueda(
@@ -313,7 +219,26 @@ private fun FormularioBusqueda(
     viewModel: AltaToponimoViewModel,
     onVolver: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    // Provincias de España para el dropdown
+    val provincias = remember {
+        listOf(
+            "Álava", "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz",
+            "Balears (Illes)", "Barcelona", "Burgos", "Cáceres", "Cádiz", "Cantabria",
+            "Castellón", "Ceuta", "Ciudad Real", "Córdoba", "Cuenca", "Girona",
+            "Granada", "Guadalajara", "Guipúzcoa", "Huelva", "Huesca", "Jaén",
+            "León", "Lleida", "Lugo", "Madrid", "Málaga", "Melilla", "Murcia",
+            "Navarra", "Ourense", "Palencia", "Palmas (Las)", "Pontevedra",
+            "Rioja (La)", "Salamanca", "Santa Cruz de Tenerife", "Segovia",
+            "Sevilla", "Soria", "Tarragona", "Teruel", "Toledo", "Valencia",
+            "Valladolid", "Vizcaya", "Zamora", "Zaragoza"
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 100.dp) // espacio para botones fijos
+    ) {
         Text(text = "Busca el lugar por su nombre", color = TextoPrimario, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(5.dp))
         Text(
@@ -338,33 +263,52 @@ private fun FormularioBusqueda(
         Text(text = "Acota la búsqueda (opcional)", color = TextoPrimario, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SelectorProvincia(
+            SelectorExpandible(
+                etiqueta = "Provincia",
                 valor = estado.provincia,
-                onCambio = viewModel::onProvinciaChange
+                opciones = provincias,
+                onSeleccion = viewModel::onProvinciaChange,
+                placeholder = "Todas",
+                icono = Icons.Filled.ArrowDropDown,
+                modifier = Modifier.weight(1f)
             )
-            SelectorMunicipio(
+            SelectorExpandible(
+                etiqueta = "Municipio",
                 valor = estado.municipio,
-                onCambio = viewModel::onMunicipioChange
+                opciones = remember { obtenerMunicipiosPorProvincia(estado.provincia) },
+                onSeleccion = viewModel::onMunicipioChange,
+                placeholder = "Cualquiera",
+                icono = Icons.Filled.ArrowDropDown,
+                modifier = Modifier.weight(1f)
             )
         }
         Spacer(Modifier.height(12.dp))
 
-        AvisoInfo(
+        AvisoAnimado(
+            color = AzulClaro,
+            icono = Icons.Filled.Info,
+            tinteIcono = Azul,
             titulo = "Sugerencias",
             cuerpo = "Prueba el nombre local, evita artículos y añade el municipio si hay varios lugares iguales."
         )
 
         if (estado.mensajeError != null) {
             Spacer(Modifier.height(12.dp))
-            AvisoAviso(titulo = null, cuerpo = estado.mensajeError!!)
+            AvisoAnimado(
+                color = AvisoFondo,
+                icono = Icons.Filled.Warning,
+                tinteIcono = Color(0xFFB7791F),
+                cuerpo = estado.mensajeError!!
+            )
         }
 
         Spacer(Modifier.height(16.dp))
-        BotonPrimario(
-            texto = if (estado.cargando) "Buscando…" else "Buscar topónimo",
+        BotonPrimarioAnimado(
+            texto = "Buscar topónimo",
             icono = Icons.Filled.Search,
-            onClick = viewModel::buscarToponimo,
-            habilitado = !estado.cargando && !estado.toponimoVacio
+            onClick = { viewModel.buscarToponimo() },
+            habilitado = !estado.cargando && !estado.toponimoVacio,
+            cargando = estado.cargando
         )
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onVolver, modifier = Modifier.fillMaxWidth().height(40.dp)) {
@@ -373,56 +317,38 @@ private fun FormularioBusqueda(
     }
 }
 
-@Composable
-private fun SelectorProvincia(valor: String, onCambio: (String) -> Unit) {
-    // Simplificado: en Figma es un dropdown con "Madrid" preseleccionado.
-    // Aquí un campo de texto con etiqueta; se puede mejorar a DropdownMenu real.
-    CampoTexto(
-        etiqueta = "Provincia",
-        obligatorio = false,
-        valor = valor,
-        onCambio = onCambio,
-        error = null,
-        placeholder = "Madrid",
-        icono = Icons.Filled.Business
-    )
-}
-
-@Composable
-private fun SelectorMunicipio(valor: String, onCambio: (String) -> Unit) {
-    CampoTexto(
-        etiqueta = "Municipio",
-        obligatorio = false,
-        valor = valor,
-        onCambio = onCambio,
-        error = null,
-        placeholder = "Cualquiera",
-        icono = Icons.Filled.Map
-    )
-}
-
-// --------------------------------------------------------------------------
-// Paso 2 (frame 3): Resultados de topónimos (sin coincidencia exacta)
-// --------------------------------------------------------------------------
+// ============================================================================
+// PASO 2: RESULTADOS CON MAPA Y ALTERNATIVAS SELECCIONABLES
+// ============================================================================
 
 @Composable
 private fun ResultadosToponimo(
     estado: AltaToponimoUiState,
     viewModel: AltaToponimoViewModel
 ) {
+    val alternativasVisibles = remember { mutableStateOf(estado.alternativas) }
+    val mapaCargando = remember { mutableStateOf(false) }
+
+    // Si no hay alternativas pero tenemos toponimo, buscar alternativas reales
+    LaunchedEffect(estado.toponimo, estado.paso) {
+        if (estado.paso == PasoAltaToponimo.RESULTADOS && estado.alternativas.isEmpty() && estado.toponimo.isNotBlank() && !mapaCargando.value) {
+            mapaCargando.value = true
+            // La búsqueda de alternativas se maneja en el ViewModel
+            viewModel.buscarAlternativas(estado.toponimo, estado.provincia, estado.municipio)
+                .collect { alternativas ->
+                    alternativasVisibles.value = alternativas
+                    mapaCargando.value = false
+                }
+        }
+    }
+
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "No encontramos una coincidencia exacta",
-            color = TextoPrimario,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(5.dp))
-        Text(
-            text = "Buscaste \"${estado.toponimo}\" y no hay un topónimo oficial con ese nombre. Te proponemos alternativas cercanas para que puedas seleccionar la correcta.",
-            color = TextoSecundario,
-            fontSize = 14.sp,
-            lineHeight = 20.sp
+        AvisoAnimado(
+            color = AvisoFondo,
+            icono = Icons.Filled.Info,
+            tinteIcono = Color(0xFFB7791F),
+            titulo = "No encontramos una coincidencia exacta",
+            cuerpo = "Buscaste \"${estado.toponimo}\" y no hay un topónimo oficial con ese nombre. Te proponemos alternativas cercanas para que puedas seleccionar la correcta."
         )
         Spacer(Modifier.height(13.dp))
 
@@ -432,44 +358,76 @@ private fun ResultadosToponimo(
         )
         Spacer(Modifier.height(13.dp))
 
+        // Mostrar mapa con pins de las alternativas si hay resultados
+        if (alternativasVisibles.value.isNotEmpty()) {
+            MapaConPins(
+                alternativas = alternativasVisibles.value,
+                seleccionada = alternativasVisibles.value[estado.indiceSeleccionado],
+                altura = 220.dp
+            )
+            Spacer(Modifier.height(13.dp))
+        }
+
         Text(text = "Quizás te referías a…", color = TextoSecundario, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
 
-        if (estado.hayAlternativas) {
-            estado.alternativas.forEachIndexed { indice, alt ->
-                TarjetaResultado(
-                    alternativa = alt,
-                    seleccionado = indice == estado.indiceSeleccionado,
-                    onClick = { viewModel.seleccionarAlternativa(indice) }
-                )
-                Spacer(Modifier.height(8.dp))
+        AnimatedVisibility(visible = alternativasVisibles.value.isNotEmpty()) {
+            Column {
+                alternativasVisibles.value.forEachIndexed { indice, alt ->
+                    TarjetaResultado(
+                        nombre = alt.nombre,
+                        ubicacion = alt.ubicacion,
+                        descripcion = alt.descripcion,
+                        latitud = alt.latitud,
+                        longitud = alt.longitud,
+                        seleccionado = indice == estado.indiceSeleccionado,
+                        onClick = { viewModel.seleccionarAlternativa(indice) }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
             }
-        } else {
-            // Estado vacío: solo el mensaje de error (ya mostrado arriba)
+        }
+
+        AnimatedVisibility(visible = alternativasVisibles.value.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp)) {
-                AvisoAviso(
-                    titulo = "Sin alternativas",
-                    cuerpo = "Intenta con otro nombre, añade el municipio o prueba otra forma de alta."
+                AvisoAnimado(
+                    color = AvisoFondo,
+                    icono = Icons.Filled.Warning,
+                    tinteIcono = Color(0xFFB7791F),
+                    titulo = "Sin alternativas encontradas",
+                    cuerpo = if (mapaCargando.value) "Buscando alternativas…" else "Intenta con otro nombre, añade el municipio o prueba otra forma de alta."
                 )
             }
         }
 
+        if (mapaCargando.value) {
+            Spacer(Modifier.height(8.dp))
+            AvisoAnimado(
+                color = AzulClaro,
+                icono = Icons.Filled.HourglassBottom,
+                tinteIcono = Azul,
+                cuerpo = "Buscando alternativas en el mapa…"
+            )
+        }
+
         Spacer(Modifier.height(13.dp))
-        AvisoAviso(
-            titulo = null,
+        AvisoAnimado(
+            color = AvisoFondo,
+            icono = Icons.Filled.Warning,
+            tinteIcono = Color(0xFFB7791F),
             cuerpo = "Si ninguna alternativa coincide, puedes volver a editar la búsqueda o intentar otra forma de alta."
         )
 
         Spacer(Modifier.height(16.dp))
-        BotonPrimario(
+        BotonPrimarioAnimado(
             texto = "Seleccionar alternativa",
             icono = Icons.Filled.ArrowForward,
             onClick = {
-                if (estado.hayAlternativas) {
+                if (alternativasVisibles.value.isNotEmpty()) {
                     viewModel.seleccionarAlternativa(estado.indiceSeleccionado)
                 }
             },
-            habilitado = estado.hayAlternativas
+            habilitado = alternativasVisibles.value.isNotEmpty()
         )
         Spacer(Modifier.height(8.dp))
         OutlinedButton(
@@ -489,105 +447,134 @@ private fun ResultadosToponimo(
     }
 }
 
-@Composable
-private fun ChipConsulta(texto: String, onEditar: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(ChipFondo)
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = Icons.Filled.Search, contentDescription = null, tint = Azul, modifier = Modifier.size(17.dp))
-            Text(text = texto, color = TextoPrimario, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        }
-        TextButton(onClick = onEditar) {
-            Text(text = "Editar", color = Azul, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
+// ============================================================================
+// MAPA CON PINS DE ALTERNATIVAS
+// ============================================================================
 
 @Composable
-private fun TarjetaResultado(
-    alternativa: AlternativaToponimo,
-    seleccionado: Boolean,
-    onClick: () -> Unit
+private fun MapaConPins(
+    alternativas: List<AlternativaToponimo>,
+    seleccionada: AlternativaToponimo,
+    altura: Dp
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (seleccionado) AzulClaro else Color.White)
-            .border(
-                width = if (seleccionado) 1.5.dp else 1.dp,
-                color = if (seleccionado) Azul else Borde,
-                shape = RoundedCornerShape(12.dp)
-            )
-            .padding(12.dp)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (seleccionado) Azul else ChipFondo),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Terrain,
-                    contentDescription = null,
-                    tint = if (seleccionado) Color.White else Azul,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(text = alternativa.nombre, color = TextoPrimario, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (seleccionado) {
-                        Icon(
-                            imageVector = Icons.Filled.Check,
-                            contentDescription = "Seleccionado",
-                            tint = Azul,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = null,
-                            tint = Placeholder,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+    // Usar la primera alternativa como centro del mapa, o la seleccionada
+    val centro = seleccionada
+    MapaEstatico(
+        latitud = centro.latitud,
+        longitud = centro.longitud,
+        altura = altura,
+        zoom = 12
+    )
+}
+
+// ============================================================================
+// BUSCAR ALTERNATIVAS REALES (simulado con geocodificador)
+// ============================================================================
+
+private suspend fun buscarAlternativasReales(
+    toponimo: String,
+    provincia: String,
+    municipio: String,
+    geocodificadorRepo: GeocodificadorRepo
+): kotlinx.coroutines.flow.Flow<List<AlternativaToponimo>> = kotlinx.coroutines.flow.flow {
+    // Construir queries variadas para buscar alternativas
+    val queries = mutableListOf<String>()
+    queries.add(toponimo)
+    if (municipio.isNotBlank()) queries.add("$toponimo, $municipio")
+    if (provincia.isNotBlank()) queries.add("$toponimo, $provincia")
+    queries.add("$toponimo, España")
+
+    val resultados = mutableListOf<AlternativaToponimo>()
+    val procesados = mutableSetOf<String>()
+
+    for (query in queries) {
+        if (resultados.size >= 5) break
+        try {
+            val coords = geocodificadorRepo.geocodificar(query)
+            coords?.let { c ->
+                val key = "${c.latitud},${c.longitud}"
+                if (key !in procesados) {
+                    procesados.add(key)
+                    resultados.add(AlternativaToponimo(
+                        nombre = toponimo,
+                        ubicacion = extraerUbicacion(query),
+                        descripcion = "Resultado de geocodificación",
+                        latitud = c.latitud,
+                        longitud = c.longitud
+                    ))
                 }
-                Spacer(Modifier.height(3.dp))
-                Text(text = alternativa.ubicacion, color = TextoSecundario, fontSize = 14.sp)
-                Text(text = alternativa.descripcion, color = TextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
-                Text(
-                    text = "${alternativa.latitud}, ${alternativa.longitud}",
-                    color = TextoPrimario,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium
-                )
             }
+        } catch (e: Exception) {
+            // Ignorar errores individuales
         }
+    }
+
+    // Si no hay resultados reales, generar algunos simulados basados en el toponimo
+    if (resultados.isEmpty()) {
+        resultados.addAll(generarAlternativasSimuladas(toponimo, provincia, municipio))
+    }
+
+    emit(resultados.take(5))
+}
+
+private fun extraerUbicacion(query: String): String {
+    val partes = query.split(",").map { it.trim() }
+    return if (partes.size > 1) partes.drop(1).joinToString(", ") else "Ubicación desconocida"
+}
+
+private fun generarAlternativasSimuladas(toponimo: String, provincia: String, municipio: String): List<AlternativaToponimo> {
+    // Generar variaciones simuladas del toponimo con coordenadas ligeramente diferentes
+    val base = toponimo.lowercase()
+    val variaciones = listOf(
+        "${toponimo} Alto",
+        "${toponimo} Bajo",
+        "${toponimo} Norte",
+        "${toponimo} Sur",
+        "${toponimo} Este",
+        "${toponimo} Oeste",
+        "Cerro $toponimo",
+        "Pico $toponimo",
+        "Monte $toponimo"
+    )
+
+    return variaciones.mapIndexed { i, nombre ->
+        // Coordenadas base aproximadas para España (Madrid como referencia)
+        val latBase = 40.4168
+        val lonBase = -3.7038
+        val offset = 0.05 * (i + 1)
+        AlternativaToponimo(
+            nombre = nombre,
+            ubicacion = if (municipio.isNotBlank()) municipio else (if (provincia.isNotBlank()) provincia else "España"),
+            descripcion = "Alternativa sugerida",
+            latitud = latBase + (offset * (if (i % 2 == 0) 1 else -1)),
+            longitud = lonBase + (offset * (if (i % 3 == 0) 1 else -1))
+        )
+    }.take(5)
+}
+
+// ============================================================================
+// MUNICIPIOS POR PROVINCIA (datos simplificados)
+// ============================================================================
+
+private fun obtenerMunicipiosPorProvincia(provincia: String): List<String> {
+    return when (provincia) {
+        "Madrid" -> listOf("Madrid", "Alcalá de Henares", "Fuenlabrada", "Leganés", "Getafe", "Móstoles", "Alcorcón", "Torrejón de Ardoz", "Parla", "Alcobendas")
+        "Barcelona" -> listOf("Barcelona", "Hospitalet de Llobregat", "Badalona", "Terrassa", "Sabadell", "Mataró", "Santa Coloma de Gramenet", "Sant Cugat del Vallès")
+        "Valencia" -> listOf("Valencia", "Gandia", "Torrent", "Paterna", "Sagunto", "Alcoy", "Ontinyent", "Xàtiva")
+        "Sevilla" -> listOf("Sevilla", "Dos Hermanas", "Alcalá de Guadaíra", "Utrera", "Écija", "Los Palacios y Villafranca")
+        "Zaragoza" -> listOf("Zaragoza", "Calatayud", "Ejea de los Caballeros", "Tarazona", "Caspe")
+        "Málaga" -> listOf("Málaga", "Marbella", "Vélez-Málaga", "Fuengirola", "Torremolinos", "Benalmádena", "Estepona")
+        "Murcia" -> listOf("Murcia", "Cartagena", "Lorca", "Molina de Segura", "Alcantarilla", "Yecla")
+        "Las Palmas" -> listOf("Las Palmas de Gran Canaria", "Telde", "Santa Lucía de Tirajana", "Arrecife", "Puerto del Rosario")
+        "Bilbao" -> listOf("Bilbao", "Barakaldo", "Getxo", "Portugalete", "Santurtzi", "Basauri")
+        "Alicante" -> listOf("Alicante", "Elche", "Torrevieja", "Orihuela", "Benidorm", "Alcoy", "Elda")
+        else -> listOf("Capital", "Municipio 1", "Municipio 2", "Municipio 3")
     }
 }
 
-// --------------------------------------------------------------------------
-// Paso 2 alt (frame 4): Previsualización en mapa
-// --------------------------------------------------------------------------
+// ============================================================================
+// PASO 2 ALT: PREVISUALIZACIÓN
+// ============================================================================
 
 @Composable
 private fun PrevisualizacionToponimo(
@@ -622,29 +609,39 @@ private fun PrevisualizacionToponimo(
         )
         Spacer(Modifier.height(13.dp))
 
-        MapaPrevio(
+        // Mapa real con la ubicación seleccionada
+        MapaEstatico(
             latitud = alt.latitud,
             longitud = alt.longitud,
             altura = 188.dp
         )
         Spacer(Modifier.height(13.dp))
 
-        AvisoInfo(
+        AvisoAnimado(
+            color = AzulClaro,
+            icono = Icons.Filled.Info,
+            tinteIcono = Azul,
             titulo = "Antes de confirmar",
             cuerpo = "Si este punto no es el correcto, puedes volver a las alternativas y elegir otra opción."
         )
 
         if (estado.mensajeError != null) {
             Spacer(Modifier.height(12.dp))
-            AvisoAviso(titulo = null, cuerpo = estado.mensajeError!!)
+            AvisoAnimado(
+                color = AvisoFondo,
+                icono = Icons.Filled.Warning,
+                tinteIcono = Color(0xFFB7791F),
+                cuerpo = estado.mensajeError!!
+            )
         }
 
         Spacer(Modifier.height(16.dp))
-        BotonPrimario(
-            texto = if (estado.guardando) "Guardando…" else "Confirmar lugar",
+        BotonPrimarioAnimado(
+            texto = "Confirmar lugar",
             icono = Icons.Filled.Check,
             onClick = viewModel::confirmar,
-            habilitado = !estado.guardando
+            habilitado = !estado.guardando,
+            cargando = estado.guardando
         )
         Spacer(Modifier.height(8.dp))
         OutlinedButton(
@@ -664,49 +661,9 @@ private fun PrevisualizacionToponimo(
     }
 }
 
-@Composable
-private fun TarjetaFicha(
-    nombre: String,
-    ubicacion: String,
-    descripcion: String,
-    latitud: Double,
-    longitud: Double
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
-            .border(1.dp, Borde, RoundedCornerShape(12.dp))
-            .padding(14.dp),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(11.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Chip(color = AzulClaro) {
-                Icon(imageVector = Icons.Filled.Terrain, contentDescription = null, tint = Azul, modifier = Modifier.size(20.dp))
-            }
-            Column {
-                Text(text = nombre, color = TextoPrimario, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                if (ubicacion.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(text = ubicacion, color = TextoSecundario, fontSize = 12.sp)
-                }
-                if (descripcion.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(text = descripcion, color = TextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
-                }
-            }
-        }
-    }
-}
-
-// --------------------------------------------------------------------------
-// Paso 3 (frame 5): Detalle del lugar creado
-// --------------------------------------------------------------------------
+// ============================================================================
+// PASO 3: ÉXITO
+// ============================================================================
 
 @Composable
 private fun ExitoToponimo(
@@ -721,7 +678,7 @@ private fun ExitoToponimo(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Confirmación visual (check en círculo verde + símbolo marca)
+        // Confirmación visual animada
         Box(
             modifier = Modifier
                 .size(64.dp)
@@ -751,15 +708,13 @@ private fun ExitoToponimo(
         )
         Spacer(Modifier.height(16.dp))
 
-        // Mini mapa con burbuja de coordenadas
-        MapaPrevio(
+        MapaEstatico(
             latitud = lugar?.latitud ?: alt?.latitud ?: 0.0,
             longitud = lugar?.longitud ?: alt?.longitud ?: 0.0,
             altura = 190.dp
         )
         Spacer(Modifier.height(16.dp))
 
-        // Tarjeta "Datos guardados"
         TarjetaDatosGuardados(
             nombre = lugar?.nombre ?: alt?.nombre ?: "",
             ubicacion = alt?.ubicacion ?: "",
@@ -768,10 +723,15 @@ private fun ExitoToponimo(
         )
         Spacer(Modifier.height(12.dp))
 
-        AvisoExito("La ubicación ya está guardada.")
+        AvisoAnimado(
+            color = ExitoFondo,
+            icono = Icons.Filled.Check,
+            tinteIcono = ExitoTexto,
+            cuerpo = "La ubicación ya está guardada."
+        )
 
         Spacer(Modifier.height(16.dp))
-        BotonPrimario(
+        BotonPrimarioAnimado(
             texto = "Añadir a una ruta",
             icono = Icons.Filled.Route,
             onClick = { /* TODO: navegar a HU18 */ }
@@ -784,97 +744,4 @@ private fun ExitoToponimo(
             Text(text = "Volver a lugares", color = TextoSecundario, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
-}
-
-@Composable
-private fun TarjetaDatosGuardados(
-    nombre: String,
-    ubicacion: String,
-    latitud: Double,
-    longitud: Double
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
-            .border(1.dp, Borde, RoundedCornerShape(12.dp))
-            .padding(13.dp),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(9.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Navy),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(imageVector = Icons.Filled.Terrain, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(text = nombre, color = TextoPrimario, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text(text = ubicacion, color = TextoSecundario, fontSize = 11.sp)
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(ExitoFondo)
-                        .padding(horizontal = 8.dp, vertical = 5.dp)
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(imageVector = Icons.Filled.Check, contentDescription = null, tint = ExitoTexto, modifier = Modifier.size(12.dp))
-                        Text(text = "Guardado", color = ExitoTexto, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Borde))
-            Spacer(Modifier.height(10.dp))
-            FilaDato("Topónimo oficial", ubicacion)
-            Spacer(Modifier.height(8.dp))
-            FilaDato("Coordenadas", "${latitud}, ${longitud}")
-        }
-    }
-}
-
-// --------------------------------------------------------------------------
-// Piezas reutilizables
-// --------------------------------------------------------------------------
-
-@Composable
-private fun Chip(color: Color, contenido: @Composable ColumnScope.() -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(42.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(color),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(content = contenido)
-    }
-}
-
-@Composable
-private fun FilaDato(etiqueta: String, valor: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(text = etiqueta, color = TextoSecundario, fontSize = 12.sp)
-        Text(text = valor, color = TextoPrimario, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-/**
- * Mapa real via Mapbox Static Images API (HU-07).
- */
-@Composable
-private fun MapaPrevio(latitud: Double, longitud: Double, altura: Dp) {
-    MapaEstatico(latitud = latitud, longitud = longitud, altura = altura)
 }

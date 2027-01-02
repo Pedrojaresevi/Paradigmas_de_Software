@@ -126,6 +126,10 @@ fun LugaresListaScreen(
 ) {
     val estado by viewModel.uiState.collectAsState()
 
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.cargar()
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()

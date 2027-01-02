@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,7 +61,9 @@ import com.example.paradigmasdesoftware.repositorio.FirebaseLugarInteresRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
 import com.example.paradigmasdesoftware.ui.common.Azul
 import com.example.paradigmasdesoftware.ui.common.AzulClaro
+import com.example.paradigmasdesoftware.ui.common.AvisoAnimado
 import com.example.paradigmasdesoftware.ui.common.BotonPrimario
+import com.example.paradigmasdesoftware.ui.common.BotonPrimarioAnimado
 import com.example.paradigmasdesoftware.ui.common.CabeceraFlujo
 import com.example.paradigmasdesoftware.ui.common.ExitoFondo
 import com.example.paradigmasdesoftware.ui.common.ExitoTexto
@@ -91,7 +95,8 @@ private enum class Pantalla {
     ELEGIR_METODO,
     LUGARES_LISTA,
     LUGAR_DETALLE,
-    EDITAR_LUGAR
+    EDITAR_LUGAR,
+    MARCAR_MAPA
 }
 
 class MainActivity : ComponentActivity() {
@@ -147,7 +152,7 @@ class MainActivity : ComponentActivity() {
                     Pantalla.ELEGIR_METODO -> ElegirMetodoAlta(
                         onToponimo = { pantalla = Pantalla.ALTA_TOPONIMO },
                         onCoordenadas = { pantalla = Pantalla.ALTA_COORDENADAS },
-                        onMapa = { /* TODO: HU futura */ },
+                        onMapa = { pantalla = Pantalla.MARCAR_MAPA },
                         onCancelar = { pantalla = Pantalla.HOME }
                     )
 
@@ -244,6 +249,11 @@ class MainActivity : ComponentActivity() {
                             viewModel = editarViewModel,
                             onVolver = { pantalla = Pantalla.LUGARES_LISTA }
                         )
+                    }
+
+                    Pantalla.MARCAR_MAPA -> {
+                        // Placeholder para HU-11 (Marcar en el mapa)
+                        MarcarMapaPlaceholder(onVolver = { pantalla = Pantalla.HOME })
                     }
                 }
             }
@@ -489,6 +499,66 @@ private fun AvisoInfo(titulo: String?, cuerpo: String) {
                 androidx.compose.foundation.layout.Spacer(Modifier.height(3.dp))
             }
             Text(text = cuerpo, color = TextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
+        }
+    }
+}
+
+/** Placeholder para HU-11: Marcar en el mapa (próximamente). */
+@Composable
+private fun MarcarMapaPlaceholder(onVolver: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .background(Color.White)
+            .padding(horizontal = 24.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        CabeceraFlujo(
+            onVolver = onVolver,
+            textoAccion = "Cancelar",
+            contextoAccion = "Lugares",
+            etiqueta = "MARCAR EN MAPA",
+            paso = null,
+            onAccion = onVolver
+        )
+        Spacer(Modifier.height(12.dp))
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(48.dp))
+            Icon(
+                imageVector = Icons.Filled.Map,
+                contentDescription = null,
+                tint = Azul,
+                modifier = Modifier.size(64.dp)
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(text = "Marcar en el mapa", color = TextoPrimario, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Esta funcionalidad estará disponible próximamente.\nPermitirá situar manualmente el punto exacto en el mapa.",
+                color = TextoSecundario,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(24.dp))
+            AvisoAnimado(
+                color = AzulClaro,
+                icono = Icons.Filled.Info,
+                tinteIcono = Azul,
+                titulo = "Próximamente (HU-11)",
+                cuerpo = "La funcionalidad de marcar en el mapa se implementará en una futura iteración."
+            )
+            Spacer(Modifier.height(24.dp))
+            BotonPrimarioAnimado(
+                texto = "Volver a elegir método",
+                icono = Icons.Filled.ArrowBack,
+                onClick = onVolver
+            )
         }
     }
 }
