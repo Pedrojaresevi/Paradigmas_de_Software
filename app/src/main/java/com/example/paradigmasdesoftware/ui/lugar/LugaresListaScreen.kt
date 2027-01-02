@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,8 +25,10 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Map
@@ -43,6 +46,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -77,6 +84,7 @@ import com.example.paradigmasdesoftware.ui.common.ExitoTexto
 import com.example.paradigmasdesoftware.ui.common.FondoMapa
 import com.example.paradigmasdesoftware.ui.common.GrisClaro
 import com.example.paradigmasdesoftware.ui.common.Navy
+import com.example.paradigmasdesoftware.ui.common.Rojo
 import com.example.paradigmasdesoftware.ui.common.TextoPrimario
 import com.example.paradigmasdesoftware.ui.common.TextoSecundario
 
@@ -109,6 +117,8 @@ fun LugaresListaScreen(
     viewModel: LugaresListaViewModel,
     onNavegarAlta: () -> Unit,
     onNavegarDetalle: (LugarInteres) -> Unit,
+    onEliminar: (LugarInteres) -> Unit,
+    onEditar: (LugarInteres) -> Unit,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -136,7 +146,7 @@ fun LugaresListaScreen(
 
         // Contenido principal según estado
         when (uiState) {
-            is LugaresListaUiState.ConDatos -> ContenidoListaConDatos(uiState, onNavegarDetalle)
+            is LugaresListaUiState.ConDatos -> ContenidoListaConDatos(uiState, onNavegarDetalle, onEliminar, onEditar)
             is LugaresListaUiState.Vacio -> ContenidoVacio(onNavegarAlta)
             is LugaresListaUiState.Cargando -> ContenidoCargando()
             is LugaresListaUiState.Error -> ContenidoError(uiState, viewModel::cargar)
@@ -289,13 +299,17 @@ private fun CabeceraError(estado: LugaresListaUiState.Error, onNavegarAlta: () -
 @Composable
 private fun ContenidoListaConDatos(
     estado: LugaresListaUiState.ConDatos,
-    onNavegarDetalle: (LugarInteres) -> Unit
+    onNavegarDetalle: (LugarInteres) -> Unit,
+    onEliminar: (LugarInteres) -> Unit,
+    onEditar: (LugarInteres) -> Unit
 ) {
     Column(modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth()) {
         estado.lugares.forEachIndexed { index, lugar ->
             TarjetaLugar(
                 lugar = lugar,
-                onClick = { onNavegarDetalle(lugar) }
+                onClick = { onNavegarDetalle(lugar) },
+                onEliminar = { onEliminar(lugar) },
+                onEditar = { onEditar(lugar) }
             )
             if (index < estado.lugares.size - 1) {
                 Spacer(Modifier.height(8.dp))
@@ -470,7 +484,9 @@ private fun Chip(
 @Composable
 private fun TarjetaLugar(
     lugar: LugarInteres,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onEliminar: (() -> Unit)? = null,
+    onEditar: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
@@ -523,12 +539,47 @@ private fun TarjetaLugar(
                     Text(text = "${lugar.latitud}, ${lugar.longitud}", color = Placeholder, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            Icon(
-                imageVector = Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = Placeholder,
-                modifier = Modifier.size(20.dp)
-            )
+            // Menú de acciones (editar/eliminar) si hay callbacks
+            if (onEliminar != null || onEditar != null) {
+                val expanded = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { expanded.value = !expanded.value }) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = "Más opciones",
+                            tint = Placeholder,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = expanded.value,
+                        onDismissRequest = { expanded.value = false },
+                        modifier = Modifier.width(160.dp)
+                    ) {
+                        if (onEditar != null) {
+                            DropdownMenuItem(
+                                onClick = { onEditar(); expanded.value = false },
+                                text = { Text(text = "Editar", fontSize = 14.sp) },
+                                leadingIcon = { Icon(imageVector = Icons.Filled.Edit, contentDescription = null, tint = TextoPrimario, modifier = Modifier.size(20.dp)) }
+                            )
+                        }
+                        if (onEliminar != null) {
+                            DropdownMenuItem(
+                                onClick = { onEliminar(); expanded.value = false },
+                                text = { Text(text = "Eliminar", color = Rojo, fontSize = 14.sp) },
+                                leadingIcon = { Icon(imageVector = Icons.Filled.Delete, contentDescription = null, tint = Rojo, modifier = Modifier.size(20.dp)) }
+                            )
+                        }
+                    }
+                }
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = null,
+                    tint = Placeholder,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }

@@ -190,6 +190,16 @@ class MainActivity : ComponentActivity() {
                                 // (en una app real usaríamos remember o ViewModel compartido)
                                 pantalla = Pantalla.LUGAR_DETALLE
                             },
+                            onEliminar = { lugar ->
+                                // Llamar al servicio para eliminar
+                                // TODO: integrar con ViewModel
+                                println("Eliminar: ${lugar.nombre}")
+                            },
+                            onEditar = { lugar ->
+                                // Navegar a pantalla de edición (HU-10)
+                                // TODO: implementar
+                                println("Editar: ${lugar.nombre}")
+                            },
                             onVolver = { pantalla = Pantalla.HOME }
                         )
                     }
