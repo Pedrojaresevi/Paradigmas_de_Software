@@ -14,19 +14,22 @@ import com.example.paradigmasdesoftware.repositorio.FirebaseCuentaRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseVehiculoRepo
 import com.example.paradigmasdesoftware.servicio.AutenticacionServicio
 import com.example.paradigmasdesoftware.servicio.CuentaServicio
+import com.example.paradigmasdesoftware.ui.autenticacion.LoginScreen
+import com.example.paradigmasdesoftware.ui.autenticacion.LoginViewModel
 import com.example.paradigmasdesoftware.ui.autenticacion.RegistroScreen
 import com.example.paradigmasdesoftware.ui.autenticacion.RegistroViewModel
 import com.example.paradigmasdesoftware.ui.cuenta.EliminarCuentaScreen
 import com.example.paradigmasdesoftware.ui.cuenta.EliminarCuentaViewModel
+import com.example.paradigmasdesoftware.ui.perfil.PerfilScreen
+import com.example.paradigmasdesoftware.ui.perfil.PerfilViewModel
 import com.example.paradigmasdesoftware.ui.theme.ParadigmasDeSoftwareTheme
 import com.google.firebase.auth.FirebaseAuth
-import com.example.paradigmasdesoftware.ui.autenticacion.LoginScreen
-import com.example.paradigmasdesoftware.ui.autenticacion.LoginViewModel
 
 private enum class PantallaApp {
     LOGIN,
     REGISTRO,
-    CUENTA
+    CUENTA,
+    PERFIL
 }
 
 class MainActivity : ComponentActivity() {
@@ -50,6 +53,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ParadigmasDeSoftwareTheme {
                 var pantallaActual by remember { mutableStateOf(pantallaInicial) }
+                val uidActual = FirebaseAuth.getInstance().currentUser?.uid ?: "sin_sesion"
 
                 when (pantallaActual) {
                     PantallaApp.LOGIN -> {
@@ -58,12 +62,8 @@ class MainActivity : ComponentActivity() {
                         )
                         LoginScreen(
                             viewModel = loginViewModel,
-                            onSesionIniciada = {
-                                pantallaActual = PantallaApp.CUENTA
-                            },
-                            onIrARegistro = {
-                                pantallaActual = PantallaApp.REGISTRO
-                            }
+                            onSesionIniciada = { pantallaActual = PantallaApp.CUENTA },
+                            onIrARegistro = { pantallaActual = PantallaApp.REGISTRO }
                         )
                     }
 
@@ -73,31 +73,36 @@ class MainActivity : ComponentActivity() {
                         )
                         RegistroScreen(
                             viewModel = registroViewModel,
-                            onIrAIniciarSesion = {
-                                pantallaActual = PantallaApp.LOGIN
-                            },
-                            onContinuarTrasRegistro = {
-                                pantallaActual = PantallaApp.CUENTA
-                            }
+                            onIrAIniciarSesion = { pantallaActual = PantallaApp.LOGIN },
+                            onContinuarTrasRegistro = { pantallaActual = PantallaApp.CUENTA }
                         )
                     }
 
                     PantallaApp.CUENTA -> {
                         val eliminarCuentaViewModel: EliminarCuentaViewModel = viewModel(
-                            key = FirebaseAuth.getInstance().currentUser?.uid ?: "cuenta",
+                            key = "cuenta_$uidActual",
                             factory = EliminarCuentaViewModel.Factory(cuentaServicio)
                         )
                         EliminarCuentaScreen(
                             viewModel = eliminarCuentaViewModel,
-                            onIrARegistro = {
-                                pantallaActual = PantallaApp.REGISTRO
-                            },
-                            onIrAIniciarSesion = {
-                                pantallaActual = PantallaApp.LOGIN
-                            },
-                            onCerrarSesionClick = {
-                                // TODO: enlazar HU03 al implementarla en it1
-                            }
+                            onIrARegistro = { pantallaActual = PantallaApp.REGISTRO },
+                            onIrAIniciarSesion = { pantallaActual = PantallaApp.LOGIN },
+                            onCerrarSesionClick = { pantallaActual = PantallaApp.PERFIL }
+                        )
+                    }
+
+                    PantallaApp.PERFIL -> {
+                        val perfilViewModel: PerfilViewModel = viewModel(
+                            key = "perfil_$uidActual",
+                            factory = PerfilViewModel.Factory(autenticacionServicio)
+                        )
+                        PerfilScreen(
+                            viewModel = perfilViewModel,
+                            onVolver = { pantallaActual = PantallaApp.CUENTA },
+                            onIrAIniciarSesion = { pantallaActual = PantallaApp.LOGIN },
+                            onIrARegistro = { pantallaActual = PantallaApp.REGISTRO },
+                            onSesionExpirada = { pantallaActual = PantallaApp.LOGIN },
+                            onIrAInicio = { pantallaActual = PantallaApp.CUENTA }
                         )
                     }
                 }
