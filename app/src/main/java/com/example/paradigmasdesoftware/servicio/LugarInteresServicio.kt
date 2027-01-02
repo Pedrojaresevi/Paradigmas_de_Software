@@ -98,6 +98,7 @@ class LugarInteresServicio(
      * @param nombre nombre visible del lugar introducido en el formulario.
      * @param latitud grados decimales entre -90 y 90.
      * @param longitud grados decimales entre -180 y 180.
+     * @param descripcion nota opcional del usuario (campo opcional del formulario).
      * @return el lugar de interés creado desde el clic.
      * @throws NoConnectionException si no hay comunicación con la BBDD (HU11-E04).
      * @throws InvalidCoordinatesException si las coordenadas del clic están
@@ -108,7 +109,8 @@ class LugarInteresServicio(
         emailUsuario: String,
         nombre: String,
         latitud: Double,
-        longitud: Double
+        longitud: Double,
+        descripcion: String = ""
     ): LugarInteres {
         // HU11-E04: sin comunicación con la BBDD no se persiste el punto
         if (!lugarInteresRepo.hayConexion()) {
@@ -130,7 +132,8 @@ class LugarInteresServicio(
             nombre = nombre,
             latitud = latitud,
             longitud = longitud,
-            emailUsuario = emailUsuario
+            emailUsuario = emailUsuario,
+            descripcion = descripcion
         )
         lugarInteresRepo.darAltaLugar(lugar)
         return lugar
