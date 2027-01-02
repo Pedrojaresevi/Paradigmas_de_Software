@@ -1,6 +1,7 @@
 package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
+import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.excepciones.ToponymNotFoundException
 import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
@@ -123,12 +124,34 @@ class LugarInteresServicio(
         return lugar
     }
 
+    /**
+     * Devuelve la lista de lugares de interés del usuario (HU08).
+     *
+     * El orden de las comprobaciones es el que exigen los casos de prueba:
+     * primero la sesión activa (E04) y después la conexión a la BBDD (E03);
+     * ningún fallo deja estado alterado en el repositorio.
+     *
+     * Patrones: Facade (fachada de dominio), Repository (la consulta va
+     * contra [LugarInteresRepo]) y Proxy (sesión y conexión actúan como
+     * intermediarios antes de delegar).
+     *
+     * @return lista de lugares de interés (puede ser vacía HU08-E02).
+     * @throws SessionNotActiveException si no hay sesión activa (HU08-E04).
+     * @throws NoConnectionException si no hay conexión a la BBDD (HU08-E03).
+     */
     suspend fun listarLugares(): List<LugarInteres> {
-        // TODO ATDD (HU08):
-        //   HU08-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
-        //   HU08-E03 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
-        //   HU08-E01/E02 -> devolver lugarInteresRepo.listarLugares() (lista con datos o vacía)
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU08-E04: consulta solo para usuarios autenticados
+        if (!autenticacionRepo.haySesionActiva()) {
+            throw SessionNotActiveException()
+        }
+
+        // HU08-E03: sin conexión no se puede consultar la BBDD
+        if (!lugarInteresRepo.hayConexion()) {
+            throw NoConnectionException()
+        }
+
+        // HU08-E01/E02: se devuelve la lista (con datos o vacía)
+        return lugarInteresRepo.listarLugares()
     }
 
     suspend fun eliminarLugar(lugar: LugarInteres): Boolean {
