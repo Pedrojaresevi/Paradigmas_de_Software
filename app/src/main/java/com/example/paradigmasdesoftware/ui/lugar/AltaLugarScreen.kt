@@ -1,5 +1,12 @@
 package com.example.paradigmasdesoftware.ui.lugar
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -106,13 +114,18 @@ fun AltaLugarScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .safeDrawingPadding()
             .background(Color.White)
+            .safeDrawingPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 10.dp)
+            .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
         CabeceraFlujo(
-            onVolver = onVolver,
+            onVolver = if (estado.paso == PasoAltaLugar.PREVISUALIZACION) {
+                viewModel::volverAlFormulario
+            } else {
+                onVolver
+            },
             textoAccion = "Cancelar",
             contextoAccion = "Lugares",
             etiqueta = "NUEVO LUGAR",
@@ -121,10 +134,27 @@ fun AltaLugarScreen(
         )
         Spacer(Modifier.height(12.dp))
 
-        when (estado.paso) {
-            PasoAltaLugar.FORMULARIO -> FormularioAlta(estado, viewModel, onVolver)
-            PasoAltaLugar.PREVISUALIZACION -> PrevisualizacionAlta(estado, viewModel)
-            PasoAltaLugar.EXITO -> ExitoAlta(estado, viewModel, onVolver)
+        AnimatedContent(
+            targetState = estado.paso,
+            transitionSpec = {
+                val adelante = targetState.ordinal >= initialState.ordinal
+                if (adelante) {
+                    (fadeIn(tween(240)) + slideInHorizontally(tween(240)) { it / 5 }) togetherWith
+                        (fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { -it / 5 })
+                } else {
+                    (fadeIn(tween(240)) + slideInHorizontally(tween(240)) { -it / 5 }) togetherWith
+                        (fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { it / 5 })
+                }
+            },
+            label = "transicion_alta_coordenadas"
+        ) { paso ->
+            Column(modifier = Modifier.fillMaxWidth()) {
+                when (paso) {
+                    PasoAltaLugar.FORMULARIO -> FormularioAlta(estado, viewModel, onVolver)
+                    PasoAltaLugar.PREVISUALIZACION -> PrevisualizacionAlta(estado, viewModel)
+                    PasoAltaLugar.EXITO -> ExitoAlta(estado, viewModel, onVolver)
+                }
+            }
         }
     }
 }

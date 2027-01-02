@@ -1,13 +1,16 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-
 package com.example.paradigmasdesoftware.ui.common
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,29 +18,27 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.HourglassBottom
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,21 +54,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.paradigmasdesoftware.ui.common.Azul
-import com.example.paradigmasdesoftware.ui.common.AzulClaro
-import com.example.paradigmasdesoftware.ui.common.Borde
-import com.example.paradigmasdesoftware.ui.common.BordeSecundario
-import com.example.paradigmasdesoftware.ui.common.GrisClaro
-import com.example.paradigmasdesoftware.ui.common.Placeholder
-import com.example.paradigmasdesoftware.ui.common.Rojo
-import com.example.paradigmasdesoftware.ui.common.TextoPrimario
-import com.example.paradigmasdesoftware.ui.common.TextoSecundario
+import java.util.Locale
 
 // ============================================================================
-// TARJETA DE MÉTODO REUTILIZABLE (Elegir método de alta)
+// TARJETA DE MÉTODO REUTILIZABLE (Elegir método de alta - Figma HU-07 2:1121)
 // ============================================================================
 
 @Composable
@@ -80,18 +74,39 @@ fun TarjetaMetodo(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val fondo by animateColorAsState(
+        targetValue = if (seleccionado) AzulClaro else Color.White,
+        animationSpec = tween(200),
+        label = "metodo_fondo"
+    )
+    val colorBorde by animateColorAsState(
+        targetValue = if (seleccionado) Azul else Borde,
+        animationSpec = tween(200),
+        label = "metodo_borde"
+    )
+    val fondoIcono by animateColorAsState(
+        targetValue = if (seleccionado) Azul else GrisClaro,
+        animationSpec = tween(200),
+        label = "metodo_icono_fondo"
+    )
+    val tinteIcono by animateColorAsState(
+        targetValue = if (seleccionado) Color.White else Azul,
+        animationSpec = tween(200),
+        label = "metodo_icono_tinte"
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (seleccionado) AzulClaro else Color.White)
+            .background(fondo)
             .border(
                 width = if (seleccionado) 1.5.dp else 1.dp,
-                color = if (seleccionado) Azul else Borde,
+                color = colorBorde,
                 shape = RoundedCornerShape(16.dp)
             )
+            .clickable(onClick = onClick)
             .padding(14.dp)
-            .fillMaxWidth()
             .animateContentSize(animationSpec = tween(200)),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -104,137 +119,208 @@ fun TarjetaMetodo(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (seleccionado) Azul else GrisClaro)
-                    .animateContentSize(animationSpec = tween(200)),
+                    .background(fondoIcono),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icono,
                     contentDescription = null,
-                    tint = if (seleccionado) Color.White else TextoPrimario,
-                    modifier = Modifier.size(21.dp)
+                    tint = tinteIcono,
+                    modifier = Modifier.size(22.dp)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = titulo, color = TextoPrimario, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = titulo,
+                        color = TextoPrimario,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
                     if (subtitulo != null) {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(999.dp))
-                                .background(AzulClaro)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                .animateContentSize(animationSpec = tween(150))
+                                .background(ExitoFondo)
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
-                            Text(text = subtitulo, color = Azul, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                text = subtitulo,
+                                color = ExitoTexto,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
                 Spacer(Modifier.height(3.dp))
-                Text(text = descripcion, color = TextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
-            }
-            AnimatedVisibility(visible = !seleccionado) {
-                Icon(
-                    imageVector = Icons.Filled.ChevronRight,
-                    contentDescription = null,
-                    tint = Placeholder,
-                    modifier = Modifier.size(20.dp)
+                Text(
+                    text = descripcion,
+                    color = TextoSecundario,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp
                 )
             }
+            Icon(
+                imageVector = if (seleccionado) Icons.Filled.CheckCircle else Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = if (seleccionado) Azul else Placeholder,
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
 
 // ============================================================================
-// DROPDOWN EXPANDIBLE REUTILIZABLE (Provincia / Municipio)
+// DROPDOWN EXPANDIBLE REUTILIZABLE (Provincia / Municipio - Figma HU-07 2:1054)
 // ============================================================================
 
 @Composable
 fun SelectorExpandible(
-    etiqueta: String,
+    etiqueta: String?,
     valor: String,
     opciones: List<String>,
     onSeleccion: (String) -> Unit,
     placeholder: String = "Seleccionar",
-    icono: ImageVector = Icons.Filled.ArrowDropDown,
+    iconoIzquierda: ImageVector = Icons.Filled.Map,
     obligatorio: Boolean = false,
+    habilitado: Boolean = true,
     error: String? = null,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val textoMostrar = if (valor.isBlank()) placeholder else valor
+    val hayValor = valor.isNotBlank()
+    val textoMostrar = if (hayValor) valor else placeholder
+    val colorBorde by animateColorAsState(
+        targetValue = when {
+            error != null -> Rojo
+            expanded -> Azul
+            else -> Borde
+        },
+        animationSpec = tween(180),
+        label = "selector_borde"
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Etiqueta
-        Text(
-            text = buildAnnotatedString {
-                append(etiqueta)
-                if (obligatorio) {
-                    append(" ")
-                    withStyle(androidx.compose.ui.text.SpanStyle(color = Rojo)) { append("*") }
-                }
-            },
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (error != null) Rojo else TextoPrimario
-        )
-        Spacer(Modifier.height(6.dp))
-
-        // Dropdown simple sin APIs experimentales
-        val expanded = remember { mutableStateOf(false) }
-        Box(modifier = Modifier.fillMaxWidth()) {
-            // Botón principal del dropdown
-            androidx.compose.material3.OutlinedTextField(
-                value = if (valor.isBlank()) placeholder else valor,
-                onValueChange = {},
-                readOnly = true,
-                singleLine = true,
-                label = { Text(text = etiqueta, color = Placeholder, fontSize = 15.sp) },
-                leadingIcon = { Icon(imageVector = Icons.Filled.Map, contentDescription = null, tint = Placeholder, modifier = Modifier.size(18.dp)) },
-                trailingIcon = {
-                    if (!expanded.value) {
-                        Icon(imageVector = Icons.Filled.ExpandMore, contentDescription = null, tint = Placeholder, modifier = Modifier.size(20.dp))
-                    } else {
-                        Icon(imageVector = Icons.Filled.ExpandLess, contentDescription = null, tint = Azul, modifier = Modifier.size(20.dp))
+        if (!etiqueta.isNullOrBlank()) {
+            Text(
+                text = buildAnnotatedString {
+                    append(etiqueta)
+                    if (obligatorio) {
+                        append(" ")
+                        withStyle(SpanStyle(color = Rojo)) { append("*") }
                     }
                 },
-                isError = error != null,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (error != null) Rojo else TextoPrimario,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(6.dp))
+        }
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .animateContentSize(animationSpec = tween(200))
-            )
-            
-            // Dropdown menu simple
-            androidx.compose.material3.DropdownMenu(
-                expanded = expanded.value,
-                onDismissRequest = { expanded.value = false },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                opciones.forEach { opcion ->
-                    DropdownMenuItem(
-                        text = { Text(text = opcion, fontSize = 14.sp) },
-                        onClick = {
-                            onSeleccion(opcion)
-                            expanded.value = false
-                        },
-                        leadingIcon = { if (opcion == valor) Icon(imageVector = Icons.Filled.Check, contentDescription = null, tint = Azul, modifier = Modifier.size(20.dp)) }
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (habilitado) Color.White else GrisClaro)
+                    .border(
+                        width = if (expanded) 1.5.dp else 1.dp,
+                        color = colorBorde,
+                        shape = RoundedCornerShape(12.dp)
                     )
-                }
-                if (valor.isNotBlank()) {
+                    .clickable(enabled = habilitado) { expanded = !expanded }
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = iconoIzquierda,
+                    contentDescription = null,
+                    tint = if (hayValor && habilitado) Azul else Placeholder,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = textoMostrar,
+                    color = if (hayValor && habilitado) TextoPrimario else Placeholder,
+                    fontSize = 14.sp,
+                    fontWeight = if (hayValor && habilitado) FontWeight.Medium else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                    tint = if (expanded) Azul else Placeholder,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier
+                    .background(Color.White)
+                    .heightIn(max = 280.dp)
+            ) {
+                if (hayValor) {
                     DropdownMenuItem(
-                        text = { Text(text = "Limpiar", color = Rojo, fontSize = 14.sp) },
+                        text = { Text(text = "Limpiar selección", color = Rojo, fontSize = 14.sp) },
                         onClick = {
                             onSeleccion("")
-                            expanded.value = false
+                            expanded = false
                         },
-                        leadingIcon = { Icon(imageVector = Icons.Filled.Close, contentDescription = null, tint = Rojo, modifier = Modifier.size(20.dp)) }
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = null,
+                                tint = Rojo,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    )
+                }
+                opciones.forEach { opcion ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = opcion,
+                                color = if (opcion == valor) Azul else TextoPrimario,
+                                fontWeight = if (opcion == valor) FontWeight.SemiBold else FontWeight.Normal,
+                                fontSize = 14.sp
+                            )
+                        },
+                        onClick = {
+                            onSeleccion(opcion)
+                            expanded = false
+                        },
+                        trailingIcon = if (opcion == valor) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = Azul,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        } else null
                     )
                 }
             }
         }
+
         if (error != null) {
             Spacer(Modifier.height(6.dp))
             Text(text = error, color = Rojo, fontSize = 12.sp, lineHeight = 16.sp)
@@ -257,23 +343,44 @@ fun ChipConsulta(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFF0F4F8))
-            .padding(12.dp)
+            .background(GrisClaro)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
             .animateContentSize(animationSpec = tween(200)),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = Icons.Filled.Search, contentDescription = null, tint = Azul, modifier = Modifier.size(17.dp))
-            Text(text = texto, color = TextoPrimario, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = null,
+                tint = Azul,
+                modifier = Modifier.size(17.dp)
+            )
+            Text(
+                text = texto,
+                color = TextoPrimario,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onEditar) {
                 Text(text = "Editar", color = Azul, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             onEliminar?.let {
                 TextButton(onClick = it) {
-                    Icon(imageVector = Icons.Filled.Close, contentDescription = "Eliminar", tint = com.example.paradigmasdesoftware.ui.common.Rojo, modifier = Modifier.size(16.dp))
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = "Eliminar",
+                        tint = Rojo,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }
@@ -281,7 +388,7 @@ fun ChipConsulta(
 }
 
 // ============================================================================
-// TARJETA DE RESULTADO REUTILIZABLE
+// TARJETA DE RESULTADO REUTILIZABLE (Figma HU-07 2:972)
 // ============================================================================
 
 @Composable
@@ -296,18 +403,34 @@ fun TarjetaResultado(
     mostrarCheck: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val fondo by animateColorAsState(
+        targetValue = if (seleccionado) AzulClaro else Color.White,
+        animationSpec = tween(200),
+        label = "resultado_fondo"
+    )
+    val colorBorde by animateColorAsState(
+        targetValue = if (seleccionado) Azul else Borde,
+        animationSpec = tween(200),
+        label = "resultado_borde"
+    )
+    val fondoIcono by animateColorAsState(
+        targetValue = if (seleccionado) Azul else GrisClaro,
+        animationSpec = tween(200),
+        label = "resultado_icono_fondo"
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (seleccionado) AzulClaro else Color.White)
+            .clip(RoundedCornerShape(14.dp))
+            .background(fondo)
             .border(
                 width = if (seleccionado) 1.5.dp else 1.dp,
-                color = if (seleccionado) Azul else Borde,
-                shape = RoundedCornerShape(12.dp)
+                color = colorBorde,
+                shape = RoundedCornerShape(14.dp)
             )
+            .clickable(onClick = onClick)
             .padding(12.dp)
-            .fillMaxWidth()
             .animateContentSize(animationSpec = tween(200)),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -318,42 +441,83 @@ fun TarjetaResultado(
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(if (seleccionado) Azul else Color(0xFFF0F4F8))
-                    .animateContentSize(animationSpec = tween(200)),
+                    .background(fondoIcono),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.Terrain,
                     contentDescription = null,
                     tint = if (seleccionado) Color.White else Azul,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = nombre, color = TextoPrimario, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(
+                        text = nombre,
+                        color = TextoPrimario,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
                     if (seleccionado && mostrarCheck) {
-                        Icon(imageVector = Icons.Filled.Check, contentDescription = "Seleccionado", tint = Azul, modifier = Modifier.size(20.dp))
+                        Icon(
+                            imageVector = Icons.Filled.CheckCircle,
+                            contentDescription = "Seleccionado",
+                            tint = Azul,
+                            modifier = Modifier.size(20.dp)
+                        )
                     } else if (!seleccionado) {
-                        Icon(imageVector = Icons.Filled.ChevronRight, contentDescription = null, tint = Placeholder, modifier = Modifier.size(20.dp))
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = Placeholder,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
-                Spacer(Modifier.height(3.dp))
-                Text(text = ubicacion, color = TextoSecundario, fontSize = 14.sp)
-                Text(text = descripcion, color = TextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
-                Text(text = "${latitud}, ${longitud}", color = TextoPrimario, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                if (ubicacion.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = ubicacion,
+                        color = TextoSecundario,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (descripcion.isNotBlank()) {
+                    Text(
+                        text = descripcion,
+                        color = TextoSecundario,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = String.format(Locale.US, "%.4f, %.4f", latitud, longitud),
+                    color = TextoPrimario,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
 }
 
 // ============================================================================
-// TARJETA FICHA REUTILIZABLE
+// TARJETA FICHA REUTILIZABLE (Figma HU-07 2:888)
 // ============================================================================
 
 @Composable
@@ -368,9 +532,9 @@ fun TarjetaFicha(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
-            .border(1.dp, Borde, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(AzulClaro)
+            .border(1.5.dp, Azul, RoundedCornerShape(14.dp))
             .padding(14.dp)
             .animateContentSize(animationSpec = tween(200)),
         contentAlignment = Alignment.CenterStart
@@ -384,22 +548,58 @@ fun TarjetaFicha(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(AzulClaro),
+                    .background(Azul),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(imageVector = Icons.Filled.Terrain, contentDescription = null, tint = Azul, modifier = Modifier.size(20.dp))
+                Icon(
+                    imageVector = Icons.Filled.Terrain,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
+                )
             }
-            Column {
-                Text(text = nombre, color = TextoPrimario, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = nombre,
+                    color = TextoPrimario,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 if (ubicacion.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(text = ubicacion, color = TextoSecundario, fontSize = 12.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = ubicacion,
+                        color = TextoSecundario,
+                        fontSize = 12.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 if (descripcion.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(text = descripcion, color = TextoSecundario, fontSize = 12.sp, lineHeight = 17.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = descripcion,
+                        color = TextoSecundario,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
                 }
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = String.format(Locale.US, "%.4f, %.4f", latitud, longitud),
+                    color = TextoPrimario,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = Azul,
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
@@ -415,8 +615,8 @@ fun TarjetaDatosGuardados(
     latitud: Double,
     longitud: Double,
     estado: String = "Guardado",
-    colorEstado: Color = com.example.paradigmasdesoftware.ui.common.ExitoTexto,
-    fondoEstado: Color = com.example.paradigmasdesoftware.ui.common.ExitoFondo,
+    colorEstado: Color = ExitoTexto,
+    fondoEstado: Color = ExitoFondo,
     iconoEstado: ImageVector = Icons.Filled.Check,
     modifier: Modifier = Modifier
 ) {
@@ -439,35 +639,67 @@ fun TarjetaDatosGuardados(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(com.example.paradigmasdesoftware.ui.common.Navy),
+                        .clip(CircleShape)
+                        .background(Navy),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(imageVector = Icons.Filled.Terrain, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
+                    Icon(
+                        imageVector = Icons.Filled.Terrain,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp)
+                    )
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = nombre, color = TextoPrimario, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text(text = ubicacion, color = TextoSecundario, fontSize = 11.sp)
+                    Text(
+                        text = nombre,
+                        color = TextoPrimario,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = ubicacion.ifBlank { "Lugar de interés" },
+                        color = TextoSecundario,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
                         .background(fondoEstado)
                         .padding(horizontal = 8.dp, vertical = 5.dp)
-                        .animateContentSize(animationSpec = tween(200))
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(imageVector = iconoEstado, contentDescription = null, tint = colorEstado, modifier = Modifier.size(12.dp))
-                        Text(text = estado, color = colorEstado, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = iconoEstado,
+                            contentDescription = null,
+                            tint = colorEstado,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = estado,
+                            color = colorEstado,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Borde))
             Spacer(Modifier.height(10.dp))
-            FilaDato("Topónimo oficial", ubicacion)
-            Spacer(Modifier.height(8.dp))
-            FilaDato("Coordenadas", "${latitud}, ${longitud}")
+            if (ubicacion.isNotBlank()) {
+                FilaDato("Topónimo oficial", ubicacion)
+                Spacer(Modifier.height(8.dp))
+            }
+            FilaDato("Coordenadas", String.format(Locale.US, "%.4f, %.4f", latitud, longitud))
         }
     }
 }
@@ -476,10 +708,20 @@ fun TarjetaDatosGuardados(
 private fun FilaDato(etiqueta: String, valor: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(text = etiqueta, color = TextoSecundario, fontSize = 12.sp)
-        Text(text = valor, color = TextoPrimario, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = valor,
+            color = TextoPrimario,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -498,12 +740,12 @@ fun AvisoAnimado(
 ) {
     AnimatedVisibility(
         visible = true,
-        enter = androidx.compose.animation.fadeIn(animationSpec = tween(300)) + androidx.compose.animation.slideInVertically(
-            initialOffsetY = { -20 },
-            animationSpec = tween(300)
+        enter = fadeIn(animationSpec = tween(250)) + slideInVertically(
+            initialOffsetY = { -12 },
+            animationSpec = tween(250)
         ),
-        exit = androidx.compose.animation.fadeOut(animationSpec = tween(200)) + androidx.compose.animation.slideOutVertically(
-            targetOffsetY = { -20 },
+        exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(
+            targetOffsetY = { -12 },
             animationSpec = tween(200)
         )
     ) {
@@ -514,10 +756,16 @@ fun AvisoAnimado(
                 .background(color)
                 .padding(12.dp)
                 .animateContentSize(animationSpec = tween(200)),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top
         ) {
-            Icon(imageVector = icono, contentDescription = null, tint = tinteIcono, modifier = Modifier.size(18.dp))
-            Column {
+            Icon(
+                imageVector = icono,
+                contentDescription = null,
+                tint = tinteIcono,
+                modifier = Modifier.size(18.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
                 if (titulo != null) {
                     Text(text = titulo, color = TextoPrimario, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
@@ -541,36 +789,39 @@ fun BotonPrimarioAnimado(
     cargando: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val textoFinal = if (cargando) "Cargando…" else texto
-    val iconoFinal = if (cargando) Icons.Filled.Refresh else icono
-
-    androidx.compose.material3.Button(
+    Button(
         onClick = onClick,
         enabled = habilitado && !cargando,
         modifier = modifier
             .fillMaxWidth()
-            .height(54.dp)
+            .height(52.dp)
             .animateContentSize(animationSpec = tween(200)),
         shape = RoundedCornerShape(12.dp),
-        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+        colors = ButtonDefaults.buttonColors(
             containerColor = Azul,
             contentColor = Color.White,
             disabledContainerColor = Azul.copy(alpha = 0.5f),
             disabledContentColor = Color.White
         ),
-        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = textoFinal, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = if (cargando) "Cargando…" else texto,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold
+            )
             if (cargando) {
-                androidx.compose.material3.CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp))
-            } else if (iconoFinal != null) {
-                AnimatedVisibility(visible = iconoFinal != null) {
-                    Icon(imageVector = iconoFinal, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(18.dp)
+                )
+            } else if (icono != null) {
+                Icon(imageVector = icono, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
     }

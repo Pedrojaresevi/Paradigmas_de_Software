@@ -56,7 +56,8 @@ class EditarLugarViewModel(
                 errorLongitud = null,
                 mensajeError = null,
                 guardando = false,
-                lugarGuardado = false
+                lugarGuardado = false,
+                paso = PasoEdicion.FORMULARIO
             )
         }
     }
@@ -87,7 +88,49 @@ class EditarLugarViewModel(
         }
     }
 
-    /** Guarda los cambios (llama al servicio SUT). */
+    // ---------- Navegación entre pasos (HU10) ----------
+
+    /** Valida localmente los campos del Paso 1 y avanza al Paso 2 (Revisión de ubicación). */
+    fun revisarUbicacion() {
+        val estado = _uiState.value
+        val errorNombre = if (estado.nombre.isBlank()) MSG_NOMBRE_OBLIGATORIO else null
+        val errorLat = coordenadaConError(estado.latitud, -90.0, 90.0, MSG_LATITUD)
+        val errorLon = coordenadaConError(estado.longitud, -180.0, 180.0, MSG_LONGITUD)
+
+        if (errorNombre != null || errorLat != null || errorLon != null) {
+            _uiState.update {
+                it.copy(
+                    errorNombre = errorNombre,
+                    errorLatitud = errorLat,
+                    errorLongitud = errorLon,
+                    mensajeError = null
+                )
+            }
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                errorNombre = null,
+                errorLatitud = null,
+                errorLongitud = null,
+                mensajeError = null,
+                paso = PasoEdicion.REVISION_UBICACION
+            )
+        }
+    }
+
+    /** Vuelve del Paso 2 (Revisión) al Paso 1 (Formulario) para seguir editando. */
+    fun volverAEditar() {
+        _uiState.update {
+            it.copy(
+                paso = PasoEdicion.FORMULARIO,
+                mensajeError = null
+            )
+        }
+    }
+
+    /** Guarda los cambios (llama al servicio SUT) y pasa al Paso 3 (Éxito). */
     fun guardar() {
         val estado = _uiState.value
         if (!estado.formularioValido) return
@@ -99,12 +142,18 @@ class EditarLugarViewModel(
                 val lugarActualizado = estado.lugarOriginal!!.copy(
                     nombre = estado.nombre.trim(),
                     descripcion = estado.descripcion,
-                    latitud = estado.latitud.toDouble(),
-                    longitud = estado.longitud.toDouble()
+                    latitud = estado.latitud.trim().toDouble(),
+                    longitud = estado.longitud.trim().toDouble()
                 )
                 lugarInteresServicio.modificarLugar(lugarActualizado)
 
-                _uiState.update { it.copy(guardando = false, lugarGuardado = true) }
+                _uiState.update {
+                    it.copy(
+                        guardando = false,
+                        lugarGuardado = true,
+                        paso = PasoEdicion.EXITO
+                    )
+                }
             } catch (sesion: SessionNotActiveException) {
                 _uiState.update {
                     it.copy(guardando = false, mensajeError = MSG_SESION)

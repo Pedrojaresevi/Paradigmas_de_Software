@@ -117,7 +117,8 @@ class AltaLugarViewModel(
                     emailUsuario = autenticacionRepo.obtenerUsuarioActual()?.email ?: "",
                     nombre = estado.nombre.trim(),
                     latitud = estado.latitud.toDouble(),
-                    longitud = estado.longitud.toDouble()
+                    longitud = estado.longitud.toDouble(),
+                    descripcion = estado.descripcion.trim()
                 )
                 _uiState.update {
                     it.copy(

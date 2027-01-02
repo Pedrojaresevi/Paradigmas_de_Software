@@ -1,12 +1,17 @@
 package com.example.paradigmasdesoftware.ui.common
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -15,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,13 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Cabecera común de los flujos de alta (formato Figma): botón volver a la
- * izquierda, acción con su contexto a la derecha ("Cancelar / Lugares",
- * "Creado / Lugar guardado"...), etiqueta del flujo con el paso y la barra
- * de progreso de 3 tramos.
+ * Cabecera común de los flujos de alta/edición/detalle (formato Figma):
+ * botón volver a la izquierda, acción interactiva con su contexto a la derecha,
+ * etiqueta del flujo con el paso y barra de progreso animada.
  *
- * Si [paso] es null no se pinta ni el contador ni la barra (pantallas que no
- * son un flujo por pasos, como el listado de la HU08).
+ * Si [paso] es null no se pinta ni el contador ni la barra.
  */
 @Composable
 fun CabeceraFlujo(
@@ -42,8 +46,8 @@ fun CabeceraFlujo(
     totalPasos: Int = 3
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(48.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth().height(44.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(
@@ -60,24 +64,33 @@ fun CabeceraFlujo(
                 modifier = Modifier.size(20.dp)
             )
         }
-        Column(horizontalAlignment = Alignment.End) {
-            if (onAccion != null) {
-                Text(
-                    text = textoAccion,
-                    color = Azul,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
+        Column(
+            horizontalAlignment = Alignment.End,
+            modifier = if (onAccion != null) {
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onAccion)
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            } else {
+                Modifier
             }
+        ) {
+            Text(
+                text = textoAccion,
+                color = Azul,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium
+            )
             Text(text = contextoAccion, color = TextoSecundario, fontSize = 11.sp)
         }
     }
 
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(10.dp))
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = etiqueta,
@@ -99,15 +112,20 @@ fun CabeceraFlujo(
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth().height(4.dp),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             repeat(totalPasos) { indice ->
+                val colorTramo by animateColorAsState(
+                    targetValue = if (indice < paso) Azul else Borde,
+                    animationSpec = tween(250),
+                    label = "progreso_tramo_$indice"
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(4.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .background(if (indice < paso) Azul else Borde)
+                        .background(colorTramo)
                 )
             }
         }

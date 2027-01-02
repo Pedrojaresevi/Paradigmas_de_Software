@@ -5,6 +5,7 @@ import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.excepciones.ToponymNotFoundException
 import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
+import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.GeocodificadorRepo
@@ -52,7 +53,8 @@ class LugarInteresServicio(
         emailUsuario: String,
         nombre: String,
         latitud: Double,
-        longitud: Double
+        longitud: Double,
+        descripcion: String = ""
     ): LugarInteres {
         // HU06-E03: la sesión se consulta en el repo real, nunca en un booleano del cliente
         if (!autenticacionRepo.haySesionActiva()) {
@@ -69,7 +71,8 @@ class LugarInteresServicio(
             nombre = nombre,
             latitud = latitud,
             longitud = longitud,
-            emailUsuario = emailUsuario
+            emailUsuario = emailUsuario,
+            descripcion = descripcion
         )
         lugarInteresRepo.darAltaLugar(lugar)
         return lugar
@@ -97,7 +100,9 @@ class LugarInteresServicio(
      */
     suspend fun darAltaPorToponimo(
         emailUsuario: String,
-        toponimo: String
+        toponimo: String,
+        coordenadasResueltas: Coordenadas? = null,
+        descripcion: String = ""
     ): LugarInteres {
         // HU07-E04: funciones de búsqueda y guardado solo para cuentas registradas
         if (!autenticacionRepo.hayUsuarioRegistrado(emailUsuario)) {
@@ -109,16 +114,20 @@ class LugarInteresServicio(
             throw SessionNotActiveException()
         }
 
-        // HU07-E02: sin resultados geográficos no se guarda ningún registro
-        val coordenadas = geocodificadorRepo.geocodificar(toponimo)
+        // HU07-E02: si la alternativa ya fue geocodificada y seleccionada en UI,
+        // respetamos exactamente sus coordenadas para evitar re-geocodificaciones
+        // ambiguas; si no, resolvemos el topónimo contra el geocodificador.
+        val coordenadas = coordenadasResueltas
+            ?: geocodificadorRepo.geocodificar(toponimo)
             ?: throw ToponymNotFoundException()
 
-        // HU07-E01: se geocodifica, se persiste y se devuelve el alta
+        // HU07-E01: se persiste y se devuelve el alta
         val lugar = LugarInteres(
             nombre = toponimo,
             latitud = coordenadas.latitud,
             longitud = coordenadas.longitud,
-            emailUsuario = emailUsuario
+            emailUsuario = emailUsuario,
+            descripcion = descripcion
         )
         lugarInteresRepo.darAltaLugar(lugar)
         return lugar

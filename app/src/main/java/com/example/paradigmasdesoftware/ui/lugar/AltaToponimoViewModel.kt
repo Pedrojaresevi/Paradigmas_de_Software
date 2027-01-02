@@ -7,7 +7,7 @@ import com.example.paradigmasdesoftware.excepciones.NoConnectionException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.excepciones.ToponymNotFoundException
 import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
-import com.example.paradigmasdesoftware.modelo.LugarInteres
+import com.example.paradigmasdesoftware.modelo.Coordenadas
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.GeocodificadorRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
@@ -21,8 +21,8 @@ import kotlinx.coroutines.launch
  * ViewModel del flujo de alta por topónimo (HU07).
  *
  * Patrón MVVM: traduce las excepciones del dominio a estado de UI
- * ([AltaToponimoUiState]) y delega la lógica en [LugarInteresServicio]
- * (SUT) y el geocodificador para la búsqueda (Paso 1→2).
+ * ([AltaToponimoUiState]) y delega la búsqueda real en [GeocodificadorRepo]
+ * (Mapbox Geocoding v6, hasta 5 alternativas) y el alta en [LugarInteresServicio].
  */
 class AltaToponimoViewModel(
     private val lugarInteresServicio: LugarInteresServicio,
@@ -53,7 +53,13 @@ class AltaToponimoViewModel(
     }
 
     fun onProvinciaChange(nuevaProvincia: String) {
-        _uiState.update { it.copy(provincia = nuevaProvincia, mensajeError = null) }
+        _uiState.update {
+            it.copy(
+                provincia = nuevaProvincia,
+                municipio = if (nuevaProvincia != it.provincia) "" else it.municipio,
+                mensajeError = null
+            )
+        }
     }
 
     fun onMunicipioChange(nuevoMunicipio: String) {
@@ -61,10 +67,9 @@ class AltaToponimoViewModel(
     }
 
     /**
-     * Paso 1 → 2: busca el topónimo en el geocodificador (Mapbox).
-     * Si hay coincidencia exacta → previsualización (Paso 2 alt).
-     * Si no hay coincidencia exacta → muestra alternativas (Resultados).
-     * Si el geocodificador no devuelve nada → ToponymNotFoundException.
+     * Paso 1 → 2: consulta a Mapbox Geocoding API v6 hasta 5 alternativas reales.
+     * Muestra la pantalla de resultados con mapa interactivo de pines para que el
+     * usuario pueda seleccionar y localizar cualquiera de las opciones en el mapa.
      */
     fun buscarToponimo() {
         val estado = _uiState.value
@@ -76,35 +81,53 @@ class AltaToponimoViewModel(
 
         viewModelScope.launch {
             try {
-                val consulta = construirConsulta(estado)
-                val coordenadas = geocodificadorRepo.geocodificar(consulta)
-                    ?: throw ToponymNotFoundException()
-
-                // Coincidencia exacta → previsualización directa
-                val alternativa = AlternativaToponimo(
-                    nombre = estado.toponimo.trim(),
-                    ubicacion = "", // se llenaría con reverse geocoding si hace falta
-                    descripcion = "",
-                    latitud = coordenadas.latitud,
-                    longitud = coordenadas.longitud
+                val resultados = geocodificadorRepo.buscarAlternativas(
+                    consulta = estado.toponimo.trim(),
+                    limite = 10,
+                    provincia = estado.provincia.trim(),
+                    municipio = estado.municipio.trim()
                 )
-                _uiState.update {
-                    it.copy(
-                        paso = PasoAltaToponimo.PREVISUALIZACION,
-                        alternativaSeleccionada = alternativa,
-                        cargando = false
+
+                if (resultados.isEmpty()) {
+                    val ambito = listOf(estado.municipio.trim(), estado.provincia.trim())
+                        .filter { it.isNotBlank() }
+                        .joinToString(", ")
+                    val msgNoEncontrado = if (ambito.isNotBlank()) {
+                        "No se encontraron resultados para \"${estado.toponimo.trim()}\" en $ambito."
+                    } else {
+                        MSG_TOPONIMO_NO_ENCONTRADO
+                    }
+                    _uiState.update {
+                        it.copy(
+                            paso = PasoAltaToponimo.RESULTADOS,
+                            alternativas = emptyList(),
+                            indiceSeleccionado = 0,
+                            alternativaSeleccionada = null,
+                            cargando = false,
+                            mensajeError = msgNoEncontrado
+                        )
+                    }
+                    return@launch
+                }
+
+                val alternativas = resultados.map { r ->
+                    AlternativaToponimo(
+                        nombre = r.nombre,
+                        ubicacion = r.ubicacion,
+                        descripcion = r.descripcion,
+                        latitud = r.latitud,
+                        longitud = r.longitud
                     )
                 }
-            } catch (toponym: ToponymNotFoundException) {
-                // Sin resultados → intentamos buscar sugerencias (búsqueda más amplia)
-                // En Mapbox el límite=1 no da alternativas; para el demo usamos
-                // la búsqueda exacta: si falla, mostramos error + alternativas vacías.
+
                 _uiState.update {
                     it.copy(
                         paso = PasoAltaToponimo.RESULTADOS,
-                        alternativas = emptyList(),
+                        alternativas = alternativas,
+                        indiceSeleccionado = 0,
+                        alternativaSeleccionada = alternativas.first(),
                         cargando = false,
-                        mensajeError = MSG_TOPONIMO_NO_ENCONTRADO
+                        mensajeError = null
                     )
                 }
             } catch (conexion: NoConnectionException) {
@@ -119,21 +142,44 @@ class AltaToponimoViewModel(
         }
     }
 
-    // ---------- Paso 2: lista de alternativas ----------
+    // ---------- Paso 2: lista de alternativas con mapa ----------
 
-    /** Usuario toca una alternativa → la selecciona y avanza a previsualización. */
-    fun seleccionarAlternativa(indice: Int) {
+    /**
+     * Resalta una alternativa en la lista y la localiza inmediatamente en el mapa
+     * (sin salir todavía del paso de resultados).
+     */
+    fun resaltarAlternativa(indice: Int) {
         val estado = _uiState.value
         if (indice in estado.alternativas.indices) {
             _uiState.update {
                 it.copy(
                     indiceSeleccionado = indice,
                     alternativaSeleccionada = estado.alternativas[indice],
-                    paso = PasoAltaToponimo.PREVISUALIZACION,
                     mensajeError = null
                 )
             }
         }
+    }
+
+    /** Avanza a la pantalla de confirmación con la alternativa actualmente resaltada. */
+    fun avanzarAPrevisualizacion() {
+        val estado = _uiState.value
+        val elegida = estado.alternativas.getOrNull(estado.indiceSeleccionado)
+            ?: estado.alternativaSeleccionada
+            ?: return
+        _uiState.update {
+            it.copy(
+                alternativaSeleccionada = elegida,
+                paso = PasoAltaToponimo.PREVISUALIZACION,
+                mensajeError = null
+            )
+        }
+    }
+
+    /** Selecciona una alternativa y avanza directamente a previsualización. */
+    fun seleccionarAlternativa(indice: Int) {
+        resaltarAlternativa(indice)
+        avanzarAPrevisualizacion()
     }
 
     /** Volver a editar la búsqueda (Paso 2 → Paso 1). */
@@ -161,9 +207,15 @@ class AltaToponimoViewModel(
 
         viewModelScope.launch {
             try {
+                val email = autenticacionRepo.obtenerUsuarioActual()?.email ?: ""
                 val lugar = lugarInteresServicio.darAltaPorToponimo(
-                    emailUsuario = autenticacionRepo.obtenerUsuarioActual()?.email ?: "",
-                    toponimo = alternativa.nombre
+                    emailUsuario = email,
+                    toponimo = alternativa.nombre,
+                    coordenadasResueltas = Coordenadas(
+                        latitud = alternativa.latitud,
+                        longitud = alternativa.longitud
+                    ),
+                    descripcion = alternativa.ubicacion
                 )
                 _uiState.update {
                     it.copy(
@@ -188,10 +240,13 @@ class AltaToponimoViewModel(
                 _uiState.update {
                     it.copy(
                         paso = PasoAltaToponimo.RESULTADOS,
-                        alternativas = emptyList(),
                         guardando = false,
                         mensajeError = MSG_TOPONIMO_NO_ENCONTRADO
                     )
+                }
+            } catch (conexion: NoConnectionException) {
+                _uiState.update {
+                    it.copy(guardando = false, mensajeError = MSG_SIN_CONEXION)
                 }
             } catch (pendiente: NotImplementedError) {
                 _uiState.update {
@@ -218,95 +273,15 @@ class AltaToponimoViewModel(
     }
 
     /**
-     * Busca alternativas reales para un topónimo cuando no hay coincidencia exacta.
-     * Emite una lista de alternativas a través de un Flow.
-     */
-    fun buscarAlternativas(
-        toponimo: String,
-        provincia: String,
-        municipio: String
-    ): kotlinx.coroutines.flow.Flow<List<AlternativaToponimo>> = kotlinx.coroutines.flow.flow {
-        // Construir queries variadas para buscar alternativas
-        val queries = mutableListOf<String>()
-        queries.add(toponimo)
-        if (municipio.isNotBlank()) queries.add("$toponimo, $municipio")
-        else if (provincia.isNotBlank()) queries.add("$toponimo, $provincia")
-        queries.add("$toponimo, España")
-
-        val resultados = mutableListOf<AlternativaToponimo>()
-        val procesados = mutableSetOf<String>()
-
-        for (query in queries) {
-            if (resultados.size >= 5) break
-            try {
-                val coords = geocodificadorRepo.geocodificar(query)
-                coords?.let { c ->
-                    val key = "${c.latitud},${c.longitud}"
-                    if (key !in procesados) {
-                        procesados.add(key)
-                        resultados.add(AlternativaToponimo(
-                            nombre = toponimo,
-                            ubicacion = extraerUbicacion(query),
-                            descripcion = "Resultado de geocodificación",
-                            latitud = c.latitud,
-                            longitud = c.longitud
-                        ))
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignorar errores individuales
-            }
-        }
-
-        // Si no hay resultados reales, generar algunos simulados basados en el toponimo
-        if (resultados.isEmpty()) {
-            resultados.addAll(generarAlternativasSimuladas(toponimo, provincia, municipio))
-        }
-
-        emit(resultados.take(5))
-    }
-
-    private fun extraerUbicacion(query: String): String {
-        val partes = query.split(",").map { it.trim() }
-        return if (partes.size > 1) partes.drop(1).joinToString(", ") else "Ubicación desconocida"
-    }
-
-    private fun generarAlternativasSimuladas(toponimo: String, provincia: String, municipio: String): List<AlternativaToponimo> {
-        val base = toponimo.lowercase()
-        val variaciones = listOf(
-            "${toponimo} Alto",
-            "${toponimo} Bajo",
-            "${toponimo} Norte",
-            "${toponimo} Sur",
-            "${toponimo} Este",
-            "${toponimo} Oeste",
-            "Cerro $toponimo",
-            "Pico $toponimo",
-            "Monte $toponimo"
-        )
-
-        return variaciones.mapIndexed { i, nombre ->
-            val latBase = 40.4168
-            val lonBase = -3.7038
-            val offset = 0.05 * (i + 1)
-            AlternativaToponimo(
-                nombre = nombre,
-                ubicacion = if (municipio.isNotBlank()) municipio else (if (provincia.isNotBlank()) provincia else "España"),
-                descripcion = "Alternativa sugerida",
-                latitud = latBase + (offset * (if (i % 2 == 0) 1 else -1)),
-                longitud = lonBase + (offset * (if (i % 3 == 0) 1 else -1))
-            )
-        }.take(5)
-    }
-
-    /**
      * Construye la consulta completa para el geocodificador combinando
-     * topónimo + provincia + municipio (si se rellenan).
+     * topónimo + municipio + provincia (si se rellenan).
      */
     private fun construirConsulta(estado: AltaToponimoUiState): String {
         val partes = mutableListOf(estado.toponimo.trim())
         if (estado.municipio.isNotBlank()) partes.add(estado.municipio.trim())
-        else if (estado.provincia.isNotBlank()) partes.add(estado.provincia.trim())
+        if (estado.provincia.isNotBlank() && !estado.provincia.equals(estado.municipio, ignoreCase = true)) {
+            partes.add(estado.provincia.trim())
+        }
         return partes.joinToString(", ")
     }
 
