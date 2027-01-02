@@ -3,21 +3,43 @@ package com.example.paradigmasdesoftware.repositorio
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import com.example.paradigmasdesoftware.excepciones.InvalidEmailException
+import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.UserAlreadyExistsException
+import com.example.paradigmasdesoftware.excepciones.WeakPasswordException
 import com.example.paradigmasdesoftware.modelo.Usuario
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import kotlinx.coroutines.tasks.await
 
 /**
  * Implementación real contra Firebase Authentication.
- * ATDD: sin implementar todavía, lanza error para que las pruebas de aceptación fallen.
  */
 class FirebaseAutRepo(
     private val context: Context? = null,
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
-    ) : AutenticacionRepo {
+) : AutenticacionRepo {
 
     override suspend fun registrar(email: String, contraseña: String): Usuario {
-        // TODO ATDD: implementar con Firebase Authentication en mini-iteraciones
-        throw NotImplementedError("SUT sin implementar todavía")
+        try {
+            val resultado = auth.createUserWithEmailAndPassword(email, contraseña).await()
+            val usuarioFirebase = resultado.user
+            return Usuario(
+                id = usuarioFirebase?.uid ?: "",
+                email = usuarioFirebase?.email ?: email
+            )
+        } catch (e: FirebaseAuthUserCollisionException) {
+            throw UserAlreadyExistsException()
+        } catch (e: FirebaseAuthWeakPasswordException) {
+            throw WeakPasswordException()
+        } catch (e: FirebaseAuthInvalidCredentialsException) {
+            throw InvalidEmailException()
+        } catch (e: FirebaseNetworkException) {
+            throw NoConnectionException()
+        }
     }
 
     override suspend fun iniciarSesion(email: String, contraseña: String): Usuario {
@@ -30,9 +52,7 @@ class FirebaseAutRepo(
         return true
     }
 
-
     override suspend fun haySesionActiva(): Boolean = auth.currentUser != null
-
 
     override suspend fun hayCredencialActiva(): Boolean {
         // TODO ATDD: implementar consultando la credencial de Firebase en mini-iteraciones
