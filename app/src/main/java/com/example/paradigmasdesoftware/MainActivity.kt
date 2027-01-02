@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.FirebaseAutRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseLugarInteresRepo
 import com.example.paradigmasdesoftware.servicio.LugarInteresServicio
@@ -70,11 +71,14 @@ import com.example.paradigmasdesoftware.ui.lugar.AltaLugarScreen
 import com.example.paradigmasdesoftware.ui.lugar.AltaLugarViewModel
 import com.example.paradigmasdesoftware.ui.lugar.AltaToponimoScreen
 import com.example.paradigmasdesoftware.ui.lugar.AltaToponimoViewModel
+import com.example.paradigmasdesoftware.ui.lugar.LugarDetalleScreen
+import com.example.paradigmasdesoftware.ui.lugar.LugaresListaScreen
+import com.example.paradigmasdesoftware.ui.lugar.LugaresListaViewModel
 import com.example.paradigmasdesoftware.ui.login.LoginScreen
 import com.example.paradigmasdesoftware.ui.login.LoginViewModel
 import com.example.paradigmasdesoftware.ui.theme.ParadigmasDeSoftwareTheme
 
-/** Pantallas del flujo actual (navegación mínima hasta integrar HU08). */
+/** Pantallas del flujo actual (navegación mínima con HU08 integrada). */
 private enum class Pantalla {
     /** Comprobando la sesión real de Firebase al arrancar. */
     COMPROBANDO,
@@ -82,7 +86,9 @@ private enum class Pantalla {
     HOME,
     ALTA_COORDENADAS,
     ALTA_TOPONIMO,
-    ELEGIR_METODO
+    ELEGIR_METODO,
+    LUGARES_LISTA,
+    LUGAR_DETALLE
 }
 
 class MainActivity : ComponentActivity() {
@@ -130,9 +136,10 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    Pantalla.HOME -> EntradaLugares(
-                        onElegirMetodo = { pantalla = Pantalla.ELEGIR_METODO }
-                    )
+                    Pantalla.HOME -> {
+                        // La pantalla principal de lugares es el listado (HU08)
+                        pantalla = Pantalla.LUGARES_LISTA
+                    }
 
                     Pantalla.ELEGIR_METODO -> ElegirMetodoAlta(
                         onToponimo = { pantalla = Pantalla.ALTA_TOPONIMO },
@@ -165,6 +172,41 @@ class MainActivity : ComponentActivity() {
                         AltaToponimoScreen(
                             viewModel = altaToponimoViewModel,
                             onVolver = { pantalla = Pantalla.HOME }
+                        )
+                    }
+
+                    Pantalla.LUGARES_LISTA -> {
+                        val lugaresViewModel: LugaresListaViewModel = viewModel(
+                            factory = LugaresListaViewModel.Factory(
+                                lugarInteresServicio = lugarInteresServicio,
+                                autenticacionRepo = autenticacionRepo
+                            )
+                        )
+                        LugaresListaScreen(
+                            viewModel = lugaresViewModel,
+                            onNavegarAlta = { pantalla = Pantalla.ELEGIR_METODO },
+                            onNavegarDetalle = { lugar ->
+                                // Guardamos el lugar seleccionado y navegamos
+                                // (en una app real usaríamos remember o ViewModel compartido)
+                                pantalla = Pantalla.LUGAR_DETALLE
+                            },
+                            onVolver = { pantalla = Pantalla.HOME }
+                        )
+                    }
+
+                    Pantalla.LUGAR_DETALLE -> {
+                        // En implementación real el lugar vendría del ViewModel/argumento de navegación
+                        // Aquí usamos un placeholder del último lugar creado o lista
+                        LugarDetalleScreen(
+                            lugar = com.example.paradigmasdesoftware.modelo.LugarInteres(
+                                nombre = "Mirador de Valdehierro",
+                                latitud = 40.7651,
+                                longitud = -4.0564,
+                                emailUsuario = "ana@uji.es",
+                                descripcion = "Sierra de Guadarrama · Cima · 2.008 m"
+                            ),
+                            onVolver = { pantalla = Pantalla.LUGARES_LISTA },
+                            onAnadirARuta = { /* TODO: navegar a HU18 */ }
                         )
                     }
                 }
