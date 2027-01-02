@@ -2,6 +2,8 @@ package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
 import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
+import com.example.paradigmasdesoftware.excepciones.ToponymNotFoundException
+import com.example.paradigmasdesoftware.excepciones.UserNotFoundException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
@@ -16,8 +18,9 @@ import com.example.paradigmasdesoftware.repositorio.LugarInteresRepo
  * Comprueba el estado REAL de la sesión y del registro a través de
  * [AutenticacionRepo], nunca a través de booleanos del cliente.
  *
- * ATDD: la HU06 está implementada; las HU07-HU10 siguen sin lógica
- * (NotImplementedError) para que sus pruebas de aceptación fallen.
+ * ATDD: las HU06 (coordenadas) y HU07 (topónimo) están implementadas;
+ * la HU08-HU10 siguen sin lógica (NotImplementedError) para que sus
+ * pruebas de aceptación fallen.
  */
 class LugarInteresServicio(
     private val lugarInteresRepo: LugarInteresRepo,
@@ -71,16 +74,53 @@ class LugarInteresServicio(
         return lugar
     }
 
+    /**
+     * Da de alta un lugar de interés a partir de su topónimo (HU07).
+     *
+     * El orden de las comprobaciones es el que exigen los casos de prueba:
+     * primero que el usuario esté registrado (E04), después la sesión activa
+     * (E03) y por último la geocodificación (E02); ningún fallo deja estado
+     * alterado en el repositorio.
+     *
+     * Patrones: Facade (fachada de dominio), Repository (la persistencia va
+     * contra [LugarInteresRepo] y la búsqueda contra [GeocodificadorRepo]) y
+     * Proxy (registro y sesión actúan como intermediarios antes de delegar).
+     *
+     * @param emailUsuario propietario del lugar (aislamiento por usuario).
+     * @param toponimo texto libre a geocodificar (ej. "Valencia").
+     * @return el lugar de interés dado de alta con las coordenadas resueltas.
+     * @throws UserNotFoundException si el usuario no está registrado (HU07-E04).
+     * @throws SessionNotActiveException si no hay sesión activa (HU07-E03).
+     * @throws ToponymNotFoundException si el topónimo no corresponde a ninguna
+     *         ubicación real (HU07-E02).
+     */
     suspend fun darAltaPorToponimo(
         emailUsuario: String,
         toponimo: String
     ): LugarInteres {
-        // TODO ATDD (HU07):
-        //   HU07-E04 -> UserNotFoundException (si !autenticacionRepo.hayUsuarioRegistrado(emailUsuario))
-        //   HU07-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
-        //   HU07-E02 -> ToponymNotFoundException (si geocodificadorRepo.geocodificar(toponimo) == null)
-        //   HU07-E01 -> geocodificar, crear LugarInteres, guardarlo en lugarInteresRepo y devolverlo
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU07-E04: funciones de búsqueda y guardado solo para cuentas registradas
+        if (!autenticacionRepo.hayUsuarioRegistrado(emailUsuario)) {
+            throw UserNotFoundException()
+        }
+
+        // HU07-E03: denegar el alta sin sesión autenticada
+        if (!autenticacionRepo.haySesionActiva()) {
+            throw SessionNotActiveException()
+        }
+
+        // HU07-E02: sin resultados geográficos no se guarda ningún registro
+        val coordenadas = geocodificadorRepo.geocodificar(toponimo)
+            ?: throw ToponymNotFoundException()
+
+        // HU07-E01: se geocodifica, se persiste y se devuelve el alta
+        val lugar = LugarInteres(
+            nombre = toponimo,
+            latitud = coordenadas.latitud,
+            longitud = coordenadas.longitud,
+            emailUsuario = emailUsuario
+        )
+        lugarInteresRepo.darAltaLugar(lugar)
+        return lugar
     }
 
     suspend fun listarLugares(): List<LugarInteres> {
