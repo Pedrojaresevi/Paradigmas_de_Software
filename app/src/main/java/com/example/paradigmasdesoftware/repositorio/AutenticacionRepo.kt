@@ -21,4 +21,11 @@ interface AutenticacionRepo {
     suspend fun haySesionActiva(): Boolean
     suspend fun hayCredencialActiva(): Boolean
     suspend fun hayConexion(): Boolean
+
+    /**
+     * Consulta: devuelve el usuario de la sesión activa o null si no hay nadie
+     * logueado. La UI lo usa para saber con qué email se guarda cada dato
+     * (por ejemplo el lugar de interés de la HU11).
+     */
+    suspend fun obtenerUsuarioActual(): Usuario?
 }

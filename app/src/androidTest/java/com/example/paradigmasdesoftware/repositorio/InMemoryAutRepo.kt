@@ -34,6 +34,9 @@ class InMemoryAutRepo : AutenticacionRepo {
     /** Estado real de la conexión (lo consulta el servicio vía hayConexion). */
     var conexionDisponible = true
 
+    /** Usuario de la sesión activa (lo consulta la UI vía obtenerUsuarioActual). */
+    var usuarioActual: Usuario? = null
+
     override suspend fun registrar(email: String, contraseña: String): Usuario {
         if (usuarios.containsKey(email)) throw UserAlreadyExistsException()
         val usuario = Usuario(email = email)
@@ -46,11 +49,13 @@ class InMemoryAutRepo : AutenticacionRepo {
         if (!usuarios.containsKey(email)) throw UserNotFoundException()
         if (contraseñas[email] != contraseña) throw WrongPasswordException()
         sesionActiva = true
+        usuarioActual = usuarios.getValue(email)
         return usuarios.getValue(email)
     }
 
     override suspend fun cerrarSesion(): Boolean {
         sesionActiva = false
+        usuarioActual = null
         return true
     }
 
@@ -61,4 +66,7 @@ class InMemoryAutRepo : AutenticacionRepo {
     override suspend fun hayCredencialActiva(): Boolean = credencialActiva
 
     override suspend fun hayConexion(): Boolean = conexionDisponible
+
+    override suspend fun obtenerUsuarioActual(): Usuario? =
+        if (sesionActiva) usuarioActual else null
 }
