@@ -154,22 +154,74 @@ class LugarInteresServicio(
         return lugarInteresRepo.listarLugares()
     }
 
+    /**
+     * Elimina un lugar de interés (HU09).
+     *
+     * El orden de las comprobaciones es el que exigen los casos de prueba:
+     * primero la sesión activa (E03) y después la conexión a la BBDD (E02);
+     * ningún fallo deja estado alterado en el repositorio.
+     *
+     * Patrones: Facade (fachada de dominio), Repository (la persistencia va
+     * contra [LugarInteresRepo]) y Proxy (sesión y conexión actúan como
+     * intermediarios antes de delegar).
+     *
+     * @param lugar lugar a eliminar (se usa su nombre como clave).
+     * @return true si se eliminó, false si no existía.
+     * @throws SessionNotActiveException si no hay sesión activa (HU09-E03).
+     * @throws NoConnectionException si no hay conexión a la BBDD (HU09-E02).
+     */
     suspend fun eliminarLugar(lugar: LugarInteres): Boolean {
-        // TODO ATDD (HU09):
-        //   El servicio comprueba internamente sesión y conexión
-        //   HU09-E03 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
-        //   HU09-E02 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
-        //   HU09-E01 -> devolver lugarInteresRepo.eliminarLugar(lugar)
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU09-E03: eliminación solo para usuarios autenticados
+        if (!autenticacionRepo.haySesionActiva()) {
+            throw SessionNotActiveException()
+        }
+
+        // HU09-E02: sin conexión no se puede modificar la BBDD
+        if (!lugarInteresRepo.hayConexion()) {
+            throw NoConnectionException()
+        }
+
+        // HU09-E01: se elimina el lugar del repositorio
+        return lugarInteresRepo.eliminarLugar(lugar)
     }
 
+    /**
+     * Modifica un lugar de interés existente (HU10).
+     *
+     * El orden de las comprobaciones es el que exigen los casos de prueba:
+     * primero la sesión activa (E04), después la validez de las coordenadas
+     * (E03) y por último la conexión (E02); ningún fallo deja estado
+     * alterado en el repositorio (los datos originales se conservan).
+     *
+     * Patrones: Facade (fachada de dominio), Repository (la persistencia va
+     * contra [LugarInteresRepo]) y Proxy (sesión, validación y conexión
+     * actúan como intermediarios antes de delegar).
+     *
+     * @param lugar lugar con los nuevos datos (nombre debe coincidir con el
+     *        lugar original para identificarlo).
+     * @return true si se modificó, false si no existía.
+     * @throws SessionNotActiveException si no hay sesión activa (HU10-E04).
+     * @throws InvalidCoordinatesException si las coordenadas están fuera de
+     *         rango (HU10-E03).
+     * @throws NoConnectionException si no hay conexión a la BBDD (HU10-E02).
+     */
     suspend fun modificarLugar(lugar: LugarInteres): Boolean {
-        // TODO ATDD (HU10):
-        //   El servicio valida internamente sesión, coordenadas y conexión
-        //   HU10-E04 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
-        //   HU10-E03 -> InvalidCoordinatesException (si latitud !in -90.0..90.0 || longitud !in -180.0..180.0)
-        //   HU10-E02 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
-        //   HU10-E01 -> devolver lugarInteresRepo.modificarLugar(lugar)
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU10-E04: modificación solo para usuarios autenticados
+        if (!autenticacionRepo.haySesionActiva()) {
+            throw SessionNotActiveException()
+        }
+
+        // HU10-E03: validación de coordenadas geográficas antes de persistir
+        if (lugar.latitud !in -90.0..90.0 || lugar.longitud !in -180.0..180.0) {
+            throw InvalidCoordinatesException()
+        }
+
+        // HU10-E02: sin conexión no se puede modificar la BBDD
+        if (!lugarInteresRepo.hayConexion()) {
+            throw NoConnectionException()
+        }
+
+        // HU10-E01: se modifica el lugar en el repositorio
+        return lugarInteresRepo.modificarLugar(lugar)
     }
 }
