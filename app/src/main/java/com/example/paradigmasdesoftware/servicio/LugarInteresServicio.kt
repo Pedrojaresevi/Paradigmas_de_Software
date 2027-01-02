@@ -2,7 +2,9 @@ package com.example.paradigmasdesoftware.servicio
 
 import com.example.paradigmasdesoftware.excepciones.InvalidCoordinatesException
 import com.example.paradigmasdesoftware.excepciones.InvalidPlaceDataException
+import com.example.paradigmasdesoftware.excepciones.MapServiceUnavailableException
 import com.example.paradigmasdesoftware.excepciones.NoConnectionException
+import com.example.paradigmasdesoftware.excepciones.SessionNotActiveException
 import com.example.paradigmasdesoftware.modelo.LugarInteres
 import com.example.paradigmasdesoftware.repositorio.AutenticacionRepo
 import com.example.paradigmasdesoftware.repositorio.FirebaseGeocodificadorRepo
@@ -134,13 +136,44 @@ class LugarInteresServicio(
         return lugar
     }
 
+    /**
+     * Devuelve los lugares de interés que deben mostrarse como marcadores en
+     * el mapa (HU12).
+     *
+     * El orden de las comprobaciones es el que exigen los casos de prueba:
+     * primero la sesión activa (privacidad de los lugares personales), después
+     * la conexión con la base de datos y por último la disponibilidad del
+     * proveedor de cartografía; ningún fallo deja estado alterado.
+     *
+     * Patrones: Facade (fachada de dominio que usa la UI), Repository (los
+     * lugares vienen de [LugarInteresRepo] y el estado del mapa de [MapaRepo])
+     * y Proxy (sesión y disponibilidad actúan como intermediarios antes de
+     * delegar).
+     *
+     * @return todos los lugares de interés registrados, o una lista vacía si
+     *         aún no hay ninguno.
+     * @throws SessionNotActiveException si no hay sesión activa (HU12-E05).
+     * @throws NoConnectionException si no hay comunicación con la BBDD (HU12-E04).
+     * @throws MapServiceUnavailableException si el servicio de mapas no
+     *         responde (HU12-E03).
+     */
     suspend fun listarMarcadoresMapa(): List<LugarInteres> {
-        // TODO ATDD (HU12):
-        //   El servicio comprueba internamente sesión, conexión y servicio de mapas
-        //   HU12-E05 -> SessionNotActiveException (si !autenticacionRepo.haySesionActiva())
-        //   HU12-E04 -> NoConnectionException (si !lugarInteresRepo.hayConexion())
-        //   HU12-E03 -> MapServiceUnavailableException (si !mapaRepo.hayDisponible())
-        //   HU12-E01/E02 -> devolver lugarInteresRepo.listarLugares() (con datos o vacía)
-        throw NotImplementedError("SUT sin implementar todavía")
+        // HU12-E05: los lugares personales solo se muestran con sesión activa
+        if (!autenticacionRepo.haySesionActiva()) {
+            throw SessionNotActiveException()
+        }
+
+        // HU12-E04: sin comunicación con la BBDD no se recuperan los lugares
+        if (!lugarInteresRepo.hayConexion()) {
+            throw NoConnectionException()
+        }
+
+        // HU12-E03: el proveedor de cartografía debe estar operativo
+        if (!mapaRepo.hayDisponible()) {
+            throw MapServiceUnavailableException()
+        }
+
+        // HU12-E01/E02: se devuelven todos los lugares (con datos o vacía)
+        return lugarInteresRepo.listarLugares()
     }
 }
